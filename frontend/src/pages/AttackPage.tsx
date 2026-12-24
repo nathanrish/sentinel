@@ -3,7 +3,9 @@ import { Link, useSearchParams } from "react-router";
 import { api, type AttackPage as Page } from "../api/client";
 import { attackPath, KIND_LABELS, KINDS, parseKind } from "../attack";
 import { AttackNotice, ReleasePicker } from "../components/AttackRelease";
+import { MatrixGrid, MatrixLegend, matrixTable } from "../components/charts/TechniqueMatrix";
 import { PageButtons } from "../components/PageButtons";
+import { ChartPanel } from "../components/Panel";
 import { QueryState } from "../components/QueryState";
 import { SearchField } from "../components/SearchField";
 import { SourceNotice } from "../components/SourceNotice";
@@ -55,7 +57,7 @@ export function AttackPage() {
   return (
     <>
       <SourceNotice />
-      <h1 className="text-2xl font-semibold">ATT&amp;CK</h1>
+      <h1 className="text-3xl font-semibold">ATT&amp;CK</h1>
       <p className="mt-2 max-w-2xl text-muted">
         MITRE's catalogue of how attackers work: their techniques, the groups and software that use
         them, and what helps against them.
@@ -66,7 +68,7 @@ export function AttackPage() {
           <select
             value={kind}
             onChange={(event) => change("kind", event.target.value)}
-            className="rounded-md border border-line bg-panel px-3 py-2"
+            className="field"
           >
             {KINDS.map((value) => (
               <option key={value} value={value}>
@@ -90,6 +92,7 @@ export function AttackPage() {
           Include retired
         </label>
       </search>
+      {kind === "technique" && !search && !retired && page === 1 && <Matrix version={version} />}
       <QueryState query={query} loadingLabel="Loading ATT&CK…">
         {(data) => (
           <>
@@ -109,10 +112,37 @@ export function AttackPage() {
   );
 }
 
+function Matrix({ version }: { version: string | undefined }) {
+  const query = useQuery({
+    queryKey: ["attack-matrix", version],
+    queryFn: ({ signal }) => api.attackMatrix(version, signal),
+  });
+  return (
+    <div className="mb-8">
+      <QueryState query={query} loadingLabel="Loading the matrix…">
+        {(matrix) =>
+          matrix.release && (
+            <ChartPanel
+              title="Matrix"
+              basis={`MITRE ATT&CK for Enterprise ${matrix.release.version}, all current techniques under their tactics. The number is how many groups MITRE says use a technique or its sub-techniques. It counts reports, so well-studied techniques stand out.`}
+              table={matrixTable(matrix)}
+            >
+              <div className="mb-3">
+                <MatrixLegend matrix={matrix} />
+              </div>
+              <MatrixGrid matrix={matrix} version={version} />
+            </ChartPanel>
+          )
+        }
+      </QueryState>
+    </div>
+  );
+}
+
 function Results({ data, version }: { data: Page; version: string | undefined }) {
   if (data.items.length === 0) {
     return (
-      <p className="rounded-lg border border-line p-8 font-semibold">
+      <p className="rounded-xl border border-line p-8 font-semibold">
         {data.release ? "Nothing matches" : "ATT&CK has not been collected yet"}
       </p>
     );
@@ -133,9 +163,9 @@ function Results({ data, version }: { data: Page; version: string | undefined })
         {formatCount(data.offset + 1)} to {formatCount(data.offset + data.items.length)} of{" "}
         {formatCount(data.total)}, by ID
       </p>
-      <div className="overflow-x-auto rounded-lg border border-line">
+      <div className="panel overflow-x-auto">
         <table className="w-full min-w-2xl text-left">
-          <thead className="bg-panel text-sm text-muted">
+          <thead className="bg-raised/50 text-sm text-muted">
             <tr>
               {headings.map((heading) => (
                 <th key={heading} scope="col" className="px-4 py-3 font-medium">
@@ -146,7 +176,10 @@ function Results({ data, version }: { data: Page; version: string | undefined })
           </thead>
           <tbody>
             {data.items.map((item) => (
-              <tr key={item.attack_id} className="border-t border-line align-top">
+              <tr
+                key={item.attack_id}
+                className="border-t border-line align-top hover:bg-raised/40"
+              >
                 <th scope="row" className="whitespace-nowrap px-4 py-3 font-medium">
                   <Link
                     to={attackPath(item.kind, item.attack_id, version)}

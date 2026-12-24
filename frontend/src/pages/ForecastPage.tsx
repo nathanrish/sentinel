@@ -1,9 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import type { ReactNode } from "react";
 import { api, type Forecast, type ForecastOverview } from "../api/client";
+import { AdditionsChart, AdditionsLegend } from "../components/charts/AdditionsChart";
+import { Distribution } from "../components/charts/Distribution";
+import { Fact } from "../components/Fact";
+import { ChartPanel } from "../components/Panel";
 import { QueryState } from "../components/QueryState";
 import { SourceNotice } from "../components/SourceNotice";
 import { formatCount, formatDate, formatDecimal, formatShare, formatTime } from "../format";
+import { binAdditions, filterExploited } from "../overview/data";
 
 export function ForecastPage() {
   const query = useQuery({
@@ -12,7 +16,7 @@ export function ForecastPage() {
   });
   return (
     <>
-      <h1 className="text-2xl font-semibold">KEV forecast</h1>
+      <h1 className="text-3xl font-semibold">KEV forecast</h1>
       <p className="mt-2 mb-6 max-w-prose text-muted">
         How many CVEs CISA will add to its exploited vulnerabilities catalogue next week. This
         measures CISA's listing activity, not attacks.
@@ -20,8 +24,9 @@ export function ForecastPage() {
       <SourceNotice />
       <QueryState query={query} loadingLabel="Loading the forecast…">
         {(overview) => (
-          <div className="grid gap-8">
+          <div className="grid gap-10">
             <NextWeek overview={overview} />
+            <History overview={overview} />
             <TrackRecord record={overview.track_record} />
             <Earlier forecasts={overview.earlier} />
           </div>
@@ -39,7 +44,7 @@ function NextWeek({ overview }: { overview: ForecastOverview }) {
   const { next, withheld } = overview;
   if (!next) {
     return (
-      <section aria-label="Next week" className="rounded-lg border border-line bg-panel p-5">
+      <section aria-label="Next week" className="panel p-6">
         <h2 className="text-xl font-semibold">
           No forecast for the week of {formatDate(overview.next_week_start)}
         </h2>
@@ -52,31 +57,66 @@ function NextWeek({ overview }: { overview: ForecastOverview }) {
     );
   }
   return (
-    <section aria-label="Next week" className="rounded-lg border border-line bg-panel p-5">
+    <section aria-label="Next week" className="panel p-6">
       <h2 className="font-semibold">{week(next)}</h2>
-      <p className="mt-2 text-3xl font-semibold tabular-nums">
-        {next.lower} to {next.upper} additions
-      </p>
-      <p className="mt-2 text-muted">
-        The model gives this range at least an {formatShare(next.interval_level)} chance of holding
-        the result. It expects about {formatDecimal(next.expected, 0)}.
-      </p>
-      <dl className="mt-5 grid gap-4 sm:grid-cols-3">
-        <Fact label="Issued">{formatTime(next.issued_at)}</Fact>
-        <Fact label="Uses data up to">{formatTime(next.data_cutoff)}</Fact>
-        <Fact label="Model">{next.model_version}</Fact>
-      </dl>
+      <div className="mt-3 grid items-end gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
+        <div>
+          <p className="figure text-5xl">
+            {next.lower} to {next.upper} <span className="text-2xl">additions</span>
+          </p>
+          <p className="mt-4 text-muted">
+            The model gives this range at least an {formatShare(next.interval_level)} chance of
+            holding the result. It expects about {formatDecimal(next.expected, 0)}.
+          </p>
+          <dl className="mt-6 grid gap-4 tabular-nums">
+            <Fact label="Issued">{formatTime(next.issued_at)}</Fact>
+            <Fact label="Uses data up to">{formatTime(next.data_cutoff)}</Fact>
+            <Fact label="Model">{next.model_version}</Fact>
+          </dl>
+        </div>
+        <Distribution forecast={next} />
+      </div>
       <Corrections forecast={next} />
     </section>
   );
 }
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
+/** What was observed in the last year, with each forecast for the same weeks. */
+function History({ overview }: { overview: ForecastOverview }) {
+  const query = useQuery({ queryKey: ["overview"], queryFn: ({ signal }) => api.overview(signal) });
+  if (!query.data) {
+    return (
+      <QueryState query={query} loadingLabel="Loading past weeks…">
+        {() => null}
+      </QueryState>
+    );
+  }
+  const { built_at } = query.data;
+  const filters = { period: "12m", ransomwareOnly: false, vendor: null } as const;
+  const bins = binAdditions(filterExploited(query.data, filters), "12m", built_at);
+  const forecasts = [...overview.earlier, ...(overview.next ? [overview.next] : [])];
   return (
-    <div>
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="mt-0.5 tabular-nums">{children}</dd>
-    </div>
+    <ChartPanel
+      title="Past weeks and forecasts"
+      basis={`CISA KEV, CVEs added by week in the 12 months to ${formatDate(built_at)}. Bars are observed counts. Outlined ranges are forecasts by the model, locked before their week began.`}
+      empty={query.data.exploited.length === 0 && "KEV has not been collected yet."}
+      table={{
+        headings: ["Week of", "Added", "Forecast range"],
+        rows: bins
+          .map(({ start, known, unknown }) => {
+            const forecast = forecasts.find(({ week_start }) => week_start === start);
+            return [
+              formatDate(start),
+              known + unknown,
+              forecast ? `${forecast.lower} to ${forecast.upper}` : "None issued",
+            ];
+          })
+          .reverse(),
+      }}
+    >
+      <AdditionsLegend withForecast={forecasts.length > 0} />
+      <AdditionsChart bins={bins} monthly={false} forecasts={forecasts} height={260} />
+    </ChartPanel>
   );
 }
 

@@ -13,6 +13,7 @@ import {
 import { attackPath, KIND_LABELS, parseKind } from "../attack";
 import { AttackNotice, ReleasePicker } from "../components/AttackRelease";
 import { AttackText } from "../components/AttackText";
+import { RelationshipMap } from "../components/charts/RelationshipMap";
 import { Fact } from "../components/Fact";
 import { PageButtons } from "../components/PageButtons";
 import { QueryState } from "../components/QueryState";
@@ -21,8 +22,8 @@ import { formatCount, formatDate } from "../format";
 import { NotFoundPage } from "./NotFoundPage";
 
 const PAGE_SIZE = 25;
-const LINK = "text-link underline underline-offset-4";
-const FIELD = "rounded-md border border-line bg-panel px-3 py-2";
+const LINK = "text-link-underlined";
+const FIELD = "field";
 
 export function AttackObjectPage() {
   const { kind: requestedKind, attackId = "" } = useParams();
@@ -83,9 +84,9 @@ function Detail({ detail, version }: SectionProps) {
       <p className="text-muted tabular-nums">
         {KIND_LABELS[detail.kind].one} {detail.attack_id}
       </p>
-      <h1 className="text-2xl font-semibold">{detail.name}</h1>
+      <h1 className="text-3xl font-semibold">{detail.name}</h1>
       {(detail.revoked || detail.deprecated) && (
-        <p className="mt-4 rounded-lg border border-warning/60 bg-panel px-4 py-3">
+        <p className="mt-4 rounded-xl border border-warning/60 bg-panel px-4 py-3">
           {detail.revoked ? "MITRE revoked this entry." : "MITRE no longer maintains this entry."}
           {detail.replaced_by && (
             <>
@@ -99,7 +100,7 @@ function Detail({ detail, version }: SectionProps) {
       <div className="mt-4">
         <AttackText text={detail.description || "MITRE gives no description."} version={version} />
       </div>
-      <dl className="mt-6 grid gap-x-8 gap-y-5 rounded-lg border border-line bg-panel p-5 sm:grid-cols-2 lg:grid-cols-3">
+      <dl className="mt-6 grid gap-x-8 gap-y-5 panel p-5 sm:grid-cols-2 lg:grid-cols-3">
         {detail.parent && (
           <Fact label="Sub-technique of">
             <Objects items={[detail.parent]} version={version} />
@@ -191,16 +192,24 @@ function Relationships({ detail, version }: SectionProps) {
           </label>
           <QueryState query={query} loadingLabel="Loading relationships…">
             {(items) => (
-              <ul className="grid gap-4">
-                {items.map((item) => (
-                  <Relation
-                    key={`${item.type} ${item.direction} ${item.other.attack_id}`}
-                    item={item}
-                    subject={detail.name}
-                    version={version}
-                  />
-                ))}
-              </ul>
+              <>
+                <RelationshipMap
+                  subject={detail.name}
+                  items={items}
+                  total={shown.count}
+                  version={version}
+                />
+                <ul aria-label="Relationships" className="mt-6 grid gap-4 *:min-w-0 *:break-words">
+                  {items.map((item) => (
+                    <Relation
+                      key={`${item.type} ${item.direction} ${item.other.attack_id}`}
+                      item={item}
+                      subject={detail.name}
+                      version={version}
+                    />
+                  ))}
+                </ul>
+              </>
             )}
           </QueryState>
           {shown.count > PAGE_SIZE && (
@@ -226,7 +235,7 @@ function Relation(props: { item: AttackRelation; subject: string; version: strin
   const { item, subject, version } = props;
   const other = <Objects items={[item.other]} version={version} />;
   return (
-    <li className="rounded-lg border border-line p-4">
+    <li className="rounded-xl border border-line p-4">
       <p className="font-medium">
         {item.direction === "outgoing" ? (
           <>

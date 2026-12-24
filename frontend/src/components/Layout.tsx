@@ -1,42 +1,92 @@
-import { NavLink, Outlet } from "react-router";
+import { ChartSpline, Crosshair, DatabaseZap, Grid3x3, Radar, Search } from "lucide-react";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router";
+import { Logo } from "./Logo";
+import { SearchPalette } from "./SearchPalette";
 
-const LINKS = [
-  { to: "/vulnerabilities", label: "Vulnerabilities" },
-  { to: "/attack", label: "ATT&CK" },
-  { to: "/forecast", label: "KEV forecast" },
-  { to: "/sources", label: "Sources" },
+export const LINKS = [
+  { to: "/", label: "Command center", icon: Radar },
+  { to: "/vulnerabilities", label: "Vulnerabilities", icon: Crosshair },
+  { to: "/attack", label: "ATT&CK", icon: Grid3x3 },
+  { to: "/forecast", label: "KEV forecast", icon: ChartSpline },
+  { to: "/sources", label: "Sources", icon: DatabaseZap },
 ];
 
 export function Layout() {
+  const [searching, setSearching] = useState(false);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    function openSearch(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearching(true);
+      }
+    }
+    window.addEventListener("keydown", openSearch);
+    return () => window.removeEventListener("keydown", openSearch);
+  }, []);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new page starts at its top
+  useEffect(() => {
+    document.documentElement.scrollTop = 0;
+  }, [pathname]);
+
   return (
-    <>
+    <div className="lg:grid lg:min-h-screen lg:grid-cols-[14.5rem_minmax(0,1fr)]">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:rounded focus:bg-panel focus:p-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:m-2 focus:rounded focus:bg-raised focus:p-2"
       >
         Skip to content
       </a>
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-baseline gap-x-10 gap-y-2 px-5 py-4">
-          <span className="text-lg font-semibold tracking-wide">SENTINEL</span>
-          <nav aria-label="Main" className="flex flex-wrap gap-6">
-            {LINKS.map(({ to, label }) => (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) =>
-                  `border-b-2 pb-1 ${isActive ? "border-link text-ink" : "border-transparent text-muted hover:text-ink"}`
-                }
-              >
-                {label}
-              </NavLink>
-            ))}
-          </nav>
+      <header className="border-line max-lg:border-b lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-r lg:px-3 lg:py-6">
+        <div className="flex items-center justify-between gap-4 px-5 pt-4 lg:block lg:px-3 lg:pt-0">
+          <span className="flex items-center gap-2.5 text-xl font-semibold [font-stretch:125%]">
+            <Logo className="size-8" />
+            SENTINEL
+          </span>
+          <button
+            type="button"
+            onClick={() => setSearching(true)}
+            aria-keyshortcuts="Control+K Meta+K"
+            className="field flex items-center gap-2 text-muted lg:mt-7 lg:w-full"
+          >
+            <Search aria-hidden="true" className="size-4" />
+            Search
+            <kbd className="ml-auto font-sans text-sm max-lg:hidden">Ctrl K</kbd>
+          </button>
         </div>
+        <nav
+          aria-label="Main"
+          className="flex gap-1 overflow-x-auto px-3 py-3 lg:mt-5 lg:flex-col lg:px-0"
+        >
+          {LINKS.map(({ to, label, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={to === "/"}
+              className={({ isActive }) =>
+                `flex items-center gap-3 whitespace-nowrap rounded-md px-3 py-2 ${isActive ? "bg-raised font-medium text-ink" : "text-muted hover:text-ink"}`
+              }
+            >
+              <Icon aria-hidden="true" className="size-4.5 shrink-0" strokeWidth={1.75} />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+        <p className="mt-auto px-3 text-sm text-muted max-lg:hidden">
+          Public data for defensive use. Every figure names its source.
+        </p>
       </header>
-      <main id="main" className="mx-auto max-w-6xl px-5 py-8">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-[100rem] min-w-0 px-5 py-7 outline-none lg:px-8"
+      >
         <Outlet />
       </main>
-    </>
+      {searching && <SearchPalette onClose={() => setSearching(false)} />}
+    </div>
   );
 }

@@ -5,13 +5,17 @@ import { vi } from "vitest";
 import { App } from "../App";
 import type {
   AttackDetail,
+  AttackMatrix,
   AttackPage,
   AttackRelation,
   AttackRelease,
   EpssHistoryPoint,
   EvidenceEntry,
+  ExploitedCve,
   Forecast,
   ForecastOverview,
+  LandscapeWeek,
+  Overview,
   SourceStatus,
   VulnerabilityDetail,
   VulnerabilityPage,
@@ -147,6 +151,7 @@ export const forecast: Forecast = {
   interval_level: 0.8,
   lower: 4,
   upper: 19,
+  distribution: [0.02, 0.03, 0.05, 0.06, 0.12, 0.16, 0.2, 0.16, 0.12, 0.05, 0.03],
   outcome: null,
   corrections: [],
 };
@@ -228,6 +233,88 @@ export const attackRelation: AttackRelation = {
   ],
 };
 
+const exploited = (changes: Partial<ExploitedCve>): ExploitedCve => ({
+  cve_id: detail.cve_id,
+  name: detail.name,
+  vendor: "Acme",
+  product: "Gateway",
+  date_added: "2026-12-20",
+  ransomware_use: "known",
+  cwes: ["CWE-89"],
+  published_on: "2026-12-18",
+  cvss_score: 8.7,
+  cvss_severity: "high",
+  cvss_version: "4.0",
+  cvss_provider: "acme",
+  epss_score: 0.0475,
+  ...changes,
+});
+
+const week = (week_start: string, count: number): LandscapeWeek => ({
+  week_start,
+  scored: Array.from({ length: 20 }, (_, band) => (band === 17 ? count : 0)),
+  unscored: 2,
+});
+
+export const overview: Overview = {
+  built_at: "2026-12-24T18:00:00Z",
+  severities: [
+    { severity: "critical", count: 300 },
+    { severity: "high", count: 1200 },
+    { severity: null, count: 500 },
+  ],
+  landscape: [week("2026-12-07", 40), week("2026-12-14", 58), week("2026-12-21", 9)],
+  exploited: [
+    exploited({}),
+    exploited({
+      cve_id: "CVE-2026-1002",
+      name: "Globex Mail flaw",
+      vendor: "Globex",
+      product: "Mail",
+      date_added: "2026-11-30",
+      ransomware_use: "unknown",
+      cwes: ["CWE-79"],
+      epss_score: null,
+    }),
+    exploited({
+      cve_id: "CVE-2026-1003",
+      name: "Acme Portal flaw",
+      product: "Portal",
+      date_added: "2026-03-02",
+      ransomware_use: "unknown",
+      cwes: ["CWE-89"],
+      published_on: "2026-02-27",
+    }),
+  ],
+  epss: {
+    day: "2026-12-24",
+    model_version: "v2026.06.15",
+    rises_since: "2026-12-17",
+    rises: [
+      {
+        cve_id: "CVE-2026-2001",
+        name: "Initech flaw",
+        before: 0.02,
+        after: 0.31,
+        exploited: false,
+      },
+    ],
+  },
+};
+
+export const attackMatrix: AttackMatrix = {
+  release: attackRelease,
+  tactics: [
+    { kind: "tactic", attack_id: "TA0002", name: "Execution" },
+    { kind: "tactic", attack_id: "TA0001", name: "Initial Access" },
+  ],
+  techniques: [
+    { attack_id: "T1059", name: "Scripting", tactics: ["TA0002"], groups: 126 },
+    { attack_id: "T1566", name: "Phishing", tactics: ["TA0001"], groups: 100 },
+    { attack_id: "T1204", name: "User Execution", tactics: ["TA0002"], groups: 0 },
+  ],
+};
+
 const TECHNIQUE_PATH = "/api/v1/attack/objects/technique/T1059.001";
 
 type Reply = { status: number; body: unknown };
@@ -246,6 +333,8 @@ export function stubApi(overrides: Record<string, Handler> = {}): URL[] {
     "/api/v1/sources/cisa-kev/runs": [],
     "/api/v1/forecasts/kev-weekly": forecastOverview,
     "/api/v1/attack/releases": [attackRelease, { ...attackRelease, version: "20.1" }],
+    "/api/v1/overview": overview,
+    "/api/v1/attack/matrix": attackMatrix,
     "/api/v1/attack/objects": attackPage,
     [TECHNIQUE_PATH]: technique,
     [`${TECHNIQUE_PATH}/relationships`]: [attackRelation],

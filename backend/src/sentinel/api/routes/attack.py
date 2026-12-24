@@ -60,6 +60,23 @@ class AttackPage(BaseModel):
     offset: int
 
 
+class MatrixTechnique(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    attack_id: str
+    name: str
+    tactics: list[str]
+    # Groups that a source says use the technique or one of its sub-techniques.
+    groups: int
+
+
+class AttackMatrix(BaseModel):
+    # Null when no release has been loaded.
+    release: AttackRelease | None
+    tactics: list[AttackLink]
+    techniques: list[MatrixTechnique]
+
+
 class AttackEvidence(BaseModel):
     """A report that supports a statement."""
 
@@ -141,6 +158,22 @@ def _evidence(ids: Iterable[int], known: Mapping[int, AttackReferenceRow]) -> li
 def get_releases(session: SessionDep) -> list[AttackRelease]:
     """List the loaded releases, newest first."""
     return [AttackRelease.model_validate(row) for row in attack_queries.list_releases(session)]
+
+
+@router.get("/matrix", responses={404: {"model": Problem}})
+def get_matrix(session: SessionDep, version: Version = None) -> AttackMatrix:
+    """Every current technique, without sub-techniques, with its tactics and how many groups use it."""
+    release = _release(session, version)
+    if release is None:
+        return AttackMatrix(release=None, tactics=[], techniques=[])
+    return AttackMatrix(
+        release=AttackRelease.model_validate(release),
+        tactics=_links(attack_queries.list_tactics(session, release)),
+        techniques=[
+            MatrixTechnique.model_validate(item)
+            for item in attack_queries.count_groups_by_technique(session, release)
+        ],
+    )
 
 
 class AttackQuery(BaseModel):

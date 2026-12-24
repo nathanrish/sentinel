@@ -30,13 +30,13 @@ export function SourceNotice() {
     return null;
   }
   return (
-    <div role="status" className="mb-6 rounded-lg border border-warning/60 bg-panel px-4 py-3">
+    <div role="status" className="mb-6 rounded-xl border border-warning/60 bg-panel px-4 py-3">
       {problems.map((problem) => (
         <p key={problem}>
           <span className="font-semibold text-warning">Data notice:</span> {problem}
         </p>
       ))}
-      <Link to="/sources" className="text-link underline underline-offset-4">
+      <Link to="/sources" className="text-link-underlined">
         See sources
       </Link>
     </div>

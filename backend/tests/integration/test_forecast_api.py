@@ -1,6 +1,8 @@
+import math
 from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
+import pytest
 from fastapi.testclient import TestClient
 from tests.integration.conftest import Kev
 from tests.kev_data import catalogue, entries
@@ -98,3 +100,16 @@ def test_overview_says_why_there_is_no_forecast(client: TestClient, session_fact
         "coverage": None,
         "small_sample": True,
     }
+
+
+@pytest.mark.case("S7-05.3")
+def test_forecast_includes_its_distribution(
+    client: TestClient, session_factory: SessionFactory, kev: Kev
+) -> None:
+    kev.collect(catalogue(entries(2)))
+    add_forecast(session_factory, NEXT_WEEK)
+    forecast = client.get(PATH).json()["next"]
+    shares = forecast["distribution"]
+    assert 0.999 <= sum(shares) < 1
+    assert shares[8] == pytest.approx(math.exp(CountDistribution(7.5, 20).log_probability(8)))
+    assert sum(shares[forecast["lower"] : forecast["upper"] + 1]) >= forecast["interval_level"]

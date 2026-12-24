@@ -11,7 +11,7 @@ import { formatCount, formatDate, formatProbability, UNKNOWN } from "../format";
 const PAGE_SIZE = 25;
 const SEVERITIES: Severity[] = ["critical", "high", "medium", "low"];
 const CWE = /^CWE-\d{1,5}$/;
-const FIELD = "rounded-md border border-line bg-panel px-3 py-2";
+const FIELD = "field";
 
 /** Filters live in the address, so a view can be shared and restored. */
 function useFilters() {
@@ -97,7 +97,7 @@ export function VulnerabilitiesPage() {
   return (
     <>
       <SourceNotice />
-      <h1 className="text-2xl font-semibold">Vulnerabilities</h1>
+      <h1 className="text-3xl font-semibold">Vulnerabilities</h1>
       <p className="mt-2 max-w-2xl text-muted">
         {filters.all
           ? "Every record of the CVE List. A score says how severe a flaw could be, not whether anyone uses it."
@@ -109,12 +109,12 @@ export function VulnerabilitiesPage() {
           page.items.length > 0 ? (
             <Results page={page} filters={filters} />
           ) : (
-            <div className="rounded-lg border border-line p-8">
+            <div className="rounded-xl border border-line p-8">
               <p className="font-semibold">No vulnerabilities match</p>
               <button
                 type="button"
                 onClick={filters.clear}
-                className="mt-3 cursor-pointer text-link underline underline-offset-4"
+                className="mt-3 cursor-pointer text-link-underlined"
               >
                 Clear filters
               </button>
@@ -249,9 +249,9 @@ function Results({ page, filters }: { page: VulnerabilityPage; filters: Filters 
       <p aria-live="polite" className="mb-3 text-sm text-muted">
         {formatCount(first)} to {formatCount(last)} of {formatCount(page.total)}, newest first
       </p>
-      <div className="overflow-x-auto rounded-lg border border-line">
+      <div className="panel overflow-x-auto">
         <table className="w-full min-w-3xl text-left">
-          <thead className="bg-panel text-sm text-muted">
+          <thead className="bg-raised/50 text-sm text-muted">
             <tr>
               {headings.map((heading) => (
                 <th key={heading} scope="col" className="px-4 py-3 font-medium">
@@ -263,7 +263,7 @@ function Results({ page, filters }: { page: VulnerabilityPage; filters: Filters 
           <tbody>
             {page.items.map(
               ({ cve_id, name, kev, products, score, epss, published_at, rejected }) => (
-                <tr key={cve_id} className="border-t border-line align-top">
+                <tr key={cve_id} className="border-t border-line align-top hover:bg-raised/40">
                   <th scope="row" className="whitespace-nowrap px-4 py-3 font-medium">
                     <Link
                       to={`/vulnerabilities/${cve_id}`}
@@ -292,7 +292,15 @@ function Results({ page, filters }: { page: VulnerabilityPage; filters: Filters 
                   </td>
                   <td className="px-4 py-3 tabular-nums">
                     {epss ? (
-                      formatProbability(epss.score)
+                      <>
+                        {formatProbability(epss.score)}
+                        <span className="mt-1.5 block h-1 w-20 rounded-full bg-raised">
+                          <span
+                            className="block h-full min-w-0.5 rounded-full bg-forecast"
+                            style={{ width: `${epss.score * 100}%` }}
+                          />
+                        </span>
+                      </>
                     ) : (
                       <span className="text-muted">Not scored</span>
                     )}
@@ -307,7 +315,7 @@ function Results({ page, filters }: { page: VulnerabilityPage; filters: Filters 
                       <td className="whitespace-nowrap px-4 py-3">{formatDate(kev?.date_added)}</td>
                       <td className="px-4 py-3">
                         {kev?.ransomware_use === "known" ? (
-                          <span className="font-medium text-critical">Known</span>
+                          <span className="font-medium text-exploited">Known</span>
                         ) : (
                           <span className="text-muted">{UNKNOWN}</span>
                         )}

@@ -39,3 +39,24 @@ export function formatTime(value: string | null | undefined): string {
 export function formatCount(value: number | null | undefined): string {
   return value === null || value === undefined ? UNKNOWN : value.toLocaleString("en-GB");
 }
+
+const shortDateFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+const monthFormat = new Intl.DateTimeFormat("en-GB", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** A day without its year, for axes whose period is stated elsewhere. */
+export const formatShortDate = (value: string) => shortDateFormat.format(new Date(value));
+
+export const formatMonth = (value: string) => monthFormat.format(new Date(value));
+
+/** "1 CVE", "2 CVEs". */
+export function formatQuantity(count: number, one: string, many = `${one}s`): string {
+  return `${formatCount(count)} ${count === 1 ? one : many}`;
+}

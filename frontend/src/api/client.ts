@@ -19,6 +19,11 @@ export type AttackLink = components["schemas"]["AttackLink"];
 export type AttackDetail = components["schemas"]["AttackDetail"];
 export type AttackRelation = components["schemas"]["AttackRelation"];
 export type AttackEvidence = components["schemas"]["AttackEvidence"];
+export type AttackMatrix = components["schemas"]["AttackMatrix"];
+export type Overview = components["schemas"]["Overview"];
+export type ExploitedCve = components["schemas"]["ExploitedCve"];
+export type LandscapeWeek = components["schemas"]["LandscapeWeek"];
+export type EpssSummary = components["schemas"]["EpssSummary"];
 export type Run = components["schemas"]["Run"];
 
 export class ApiError extends Error {
@@ -85,6 +90,9 @@ export interface RelationQuery {
 }
 
 export const api = {
+  overview: (signal: AbortSignal) => unwrap(client.GET("/api/v1/overview", { signal })),
+  attackMatrix: (version: string | undefined, signal: AbortSignal) =>
+    unwrap(client.GET("/api/v1/attack/matrix", { params: { query: { version } }, signal })),
   vulnerabilities: (query: VulnerabilityQuery, signal: AbortSignal) =>
     unwrap(client.GET("/api/v1/vulnerabilities", { params: { query }, signal })),
   vulnerability: (cveId: string, signal: AbortSignal) =>

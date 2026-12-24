@@ -16,7 +16,8 @@ handlers and scheduled commands, not permanent processes. On its free Hobby plan
 ## Decision
 One Vercel project, described by `vercel.json`, holds the web app, the API and the schedule. The schedule runs
 the same container image as Docker Compose, without an HTTP address, so collection still cannot be started from
-outside. Migrations run while the API is built. Only `main` deploys, because there is one database.
+outside. Migrations run while the API is built, and then the overview is rebuilt
+([ADR-021](021-overview-projection.md)). Only `main` deploys, because there is one database.
 
 SENTINEL owns the `sentinel` schema and role in Supabase. Supabase's own HTTP API does not serve that schema.
 

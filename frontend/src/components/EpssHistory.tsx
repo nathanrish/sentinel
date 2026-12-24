@@ -127,7 +127,7 @@ function Chart({ points, first, last }: ChartProps) {
                 key={part[0]?.day}
                 data-testid="epss-line"
                 d={stepPath(part, time(next ?? last), left, top)}
-                className="fill-none stroke-link"
+                className="fill-none stroke-forecast"
                 strokeWidth={2}
                 strokeLinejoin="round"
                 vectorEffect="non-scaling-stroke"
@@ -150,11 +150,7 @@ function Chart({ points, first, last }: ChartProps) {
           ),
         )}
         {hovered !== null && current && (
-          <Marker
-            position={left(hovered)}
-            line="border-ink"
-            label="top-8 z-10 rounded-md border border-line bg-panel px-3 py-2"
-          >
+          <Marker position={left(hovered)} line="border-ink" label="top-8 z-10 field">
             <span className="block font-semibold text-ink">{describe(current.score)}</span>
             {formatDate(new Date(hovered).toISOString())}
           </Marker>
@@ -193,9 +189,9 @@ function Marker({ position, line, label, children }: MarkerProps) {
 
 function HistoryTable({ points }: { points: EpssHistoryPoint[] }) {
   return (
-    <div className="mt-3 max-h-80 overflow-auto rounded-lg border border-line">
+    <div className="mt-3 max-h-80 overflow-auto rounded-xl border border-line">
       <table className="w-full text-left">
-        <thead className="bg-panel text-sm text-muted">
+        <thead className="bg-raised/50 text-sm text-muted">
           <tr>
             {["From", "Score", "Model"].map((heading) => (
               <th key={heading} scope="col" className="px-4 py-2 font-medium">

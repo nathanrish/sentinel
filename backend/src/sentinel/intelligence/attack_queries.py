@@ -4,9 +4,9 @@ from collections.abc import Collection
 from dataclasses import dataclass
 
 from sqlalchemy import ColumnElement, Select, String, case, func, or_, select
-from sqlalchemy.orm import Session, defer
+from sqlalchemy.orm import Session, aliased, defer
 
-from sentinel.intelligence.domain import AttackKind
+from sentinel.intelligence.domain import AttackKind, AttackRelationshipType
 from sentinel.intelligence.models import (
     AttackObjectRow,
     AttackReferenceRow,
@@ -14,6 +14,8 @@ from sentinel.intelligence.models import (
     AttackReleaseRow,
 )
 from sentinel.provenance.models import Source
+
+_LINK = AttackRelationshipRow
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,6 +37,14 @@ class RelatedObject:
     # True when the relationship starts at the object it was looked up from.
     outgoing: bool
     source: Source
+
+
+@dataclass(frozen=True, slots=True)
+class TechniqueUse:
+    attack_id: str
+    name: str
+    tactics: list[str]
+    groups: int
 
 
 def list_releases(session: Session) -> list[AttackReleaseRow]:
@@ -102,6 +112,50 @@ def list_techniques(
     return _short_list(session, release, AttackKind.TECHNIQUE, belongs & current)
 
 
+def list_tactics(session: Session, release: AttackReleaseRow) -> list[AttackObjectRow]:
+    current = AttackObjectRow.revoked.is_(False) & AttackObjectRow.deprecated.is_(False)
+    return _short_list(session, release, AttackKind.TACTIC, current)
+
+
+def count_groups_by_technique(session: Session, release: AttackReleaseRow) -> list[TechniqueUse]:
+    """Each current technique, and the groups that use it or one of its sub-techniques."""
+    used, group = aliased(AttackObjectRow), aliased(AttackObjectRow)
+    uses = (
+        select(func.coalesce(used.parent_id, used.attack_id).label("attack_id"), group.entity_id)
+        .select_from(_LINK)
+        .join(used, used.entity_id == _LINK.to_entity_id)
+        .join(group, group.entity_id == _LINK.from_entity_id)
+        .where(
+            _LINK.in_release(release.number),
+            _LINK.type == AttackRelationshipType.USES,
+            *(item.in_release(release.number) for item in (used, group)),
+            *(item.revoked.is_(False) & item.deprecated.is_(False) for item in (used, group)),
+            used.kind == AttackKind.TECHNIQUE,
+            group.kind == AttackKind.GROUP,
+        )
+        .subquery()
+    )
+    rows = session.execute(
+        select(
+            AttackObjectRow.attack_id,
+            AttackObjectRow.name,
+            AttackObjectRow.tactics,
+            func.count(uses.c.entity_id.distinct()),
+        )
+        .outerjoin(uses, uses.c.attack_id == AttackObjectRow.attack_id)
+        .where(
+            AttackObjectRow.in_release(release.number),
+            AttackObjectRow.kind == AttackKind.TECHNIQUE,
+            AttackObjectRow.parent_id.is_(None),
+            AttackObjectRow.revoked.is_(False),
+            AttackObjectRow.deprecated.is_(False),
+        )
+        .group_by(AttackObjectRow.id)
+        .order_by(AttackObjectRow.attack_id)
+    )
+    return [TechniqueUse(*row) for row in rows]
+
+
 def _short_list(
     session: Session, release: AttackReleaseRow, kind: AttackKind, condition: ColumnElement[bool]
 ) -> list[AttackObjectRow]:
@@ -112,9 +166,6 @@ def _short_list(
         .options(defer(AttackObjectRow.description))
     )
     return list(rows)
-
-
-_LINK = AttackRelationshipRow
 
 
 def _related[*T](query: Select[*T], release: AttackReleaseRow, item: AttackObjectRow) -> Select[*T]:

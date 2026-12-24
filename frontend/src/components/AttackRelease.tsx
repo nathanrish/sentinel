@@ -20,7 +20,7 @@ export function ReleasePicker({ version, onChange }: PickerProps) {
       <select
         value={version ?? newest ?? ""}
         onChange={(event) => onChange(event.target.value === newest ? "" : event.target.value)}
-        className="rounded-md border border-line bg-panel px-3 py-2"
+        className="field"
       >
         {data.map((release) => (
           <option key={release.version} value={release.version}>
@@ -47,7 +47,7 @@ export function AttackNotice({ release }: { release: AttackRelease }) {
         <a
           href="https://attack.mitre.org/resources/legal-and-branding/terms-of-use/"
           rel="noreferrer"
-          className="text-link underline underline-offset-4"
+          className="text-link-underlined"
         >
           Terms of use
         </a>
