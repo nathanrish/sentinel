@@ -8,6 +8,7 @@ export type EpssHistoryPoint = components["schemas"]["EpssHistoryPoint"];
 export type MainScore = components["schemas"]["MainScore"];
 export type CveDetail = components["schemas"]["CveDetail"];
 export type AffectedProduct = components["schemas"]["AffectedProduct"];
+export type NvdDetail = components["schemas"]["NvdDetail"];
 export type EvidenceEntry = components["schemas"]["EvidenceEntry"];
 export type SourceStatus = components["schemas"]["SourceStatus"];
 export type ForecastOverview = components["schemas"]["ForecastOverview"];

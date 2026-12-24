@@ -105,9 +105,10 @@ export function Landscape({ overview }: { overview: Overview }) {
       )}
       <div className="relative mt-2 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-sm text-muted">
         <p className="max-w-3xl">
-          CVE List, main CVSS score of each CVE, weeks of {formatDate(first.week_start)} to{" "}
-          {formatDate(last.week_start)}. {formatQuantity(unscored, "CVE")} without a score{" "}
-          {unscored === 1 ? "is" : "are"} not drawn. Exploited CVEs from CISA KEV.
+          CVE List, main CVSS score of each CVE (from NVD where the list has none), weeks of{" "}
+          {formatDate(first.week_start)} to {formatDate(last.week_start)}.{" "}
+          {formatQuantity(unscored, "CVE")} without a score {unscored === 1 ? "is" : "are"} not
+          drawn. Exploited CVEs from CISA KEV.
         </p>
         <span className="flex items-center gap-2">
           0

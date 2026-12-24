@@ -85,6 +85,9 @@ export function Layout() {
         className="mx-auto w-full max-w-[100rem] min-w-0 px-5 py-7 outline-none lg:px-8"
       >
         <Outlet />
+        <footer className="mt-14 border-t border-line pt-4 text-sm text-muted">
+          This product uses data from the NVD API but is not endorsed or certified by the NVD.
+        </footer>
       </main>
       {searching && <SearchPalette onClose={() => setSearching(false)} />}
     </div>
