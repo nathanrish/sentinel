@@ -10,6 +10,7 @@ from pathlib import Path
 from uuid import UUID
 
 from apscheduler.schedulers.blocking import BlockingScheduler
+from sqlalchemy import Engine
 
 from sentinel.forecasting.service import ForecastService
 from sentinel.ingestion.fetching import Fetcher, build_http_client
@@ -17,7 +18,7 @@ from sentinel.ingestion.service import CollectionResult, CollectionService, kev_
 from sentinel.platform.config import Settings, get_settings
 from sentinel.platform.db import build_engine, build_session_factory
 from sentinel.platform.logging import configure_logging
-from sentinel.provenance.snapshots import FileSnapshotStore
+from sentinel.provenance.snapshots import DatabaseSnapshotStore, FileSnapshotStore, SnapshotStore
 from sentinel.worker.backtest_report import backtest_report
 from sentinel.worker.scheduler import HEARTBEAT_INTERVAL, Job, schedule_jobs, stop
 
@@ -27,6 +28,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("run", help="collect every source on its schedule")
     commands.add_parser("healthcheck", help="exit with 0 if the worker is alive")
+    commands.add_parser("update", help="collect every source and update the forecast, once")
     collect = commands.add_parser("collect", help="collect one source now")
     collect.add_argument("source", choices=["kev"])
     commands.add_parser("forecast", help="score finished weeks and issue the next forecast")
@@ -54,23 +56,34 @@ def main(arguments: Sequence[str] | None = None) -> int:
             return 0
         if command == "correct-forecast":
             return _correct(forecasts, options.forecast_id, options.explanation)
-        with build_http_client() as client:
-            service = CollectionService(engine, Fetcher(client), FileSnapshotStore(settings.snapshot_dir))
-            collect_kev = partial(service.collect, kev_source(settings.kev_url))
-            if command == "collect":
-                return 1 if collect_kev() is CollectionResult.FAILED else 0
-
-            def collect_and_forecast() -> None:
-                # A failed collection still leaves weeks to score and may make a forecast stale.
-                try:
-                    collect_kev()
-                finally:
-                    forecasts.update()
-
-            _run_forever(settings, {"kev": Job(collect_and_forecast, settings.kev_interval)})
-            return 0
+        return _collect(command, settings, engine, forecasts)
     finally:
         engine.dispose()
+
+
+def _collect(command: str, settings: Settings, engine: Engine, forecasts: ForecastService) -> int:
+    with build_http_client() as client:
+        service = CollectionService(engine, Fetcher(client), _snapshot_store(settings, engine))
+        collect_kev = partial(service.collect, kev_source(settings.kev_url))
+
+        def collect_and_forecast() -> CollectionResult:
+            # A failed collection still leaves weeks to score and may make a forecast stale.
+            try:
+                return collect_kev()
+            finally:
+                forecasts.update()
+
+        if command == "run":
+            _run_forever(settings, {"kev": Job(collect_and_forecast, settings.kev_interval)})
+            return 0
+        result = collect_and_forecast() if command == "update" else collect_kev()
+        return 1 if result is CollectionResult.FAILED else 0
+
+
+def _snapshot_store(settings: Settings, engine: Engine) -> SnapshotStore:
+    if settings.snapshot_store == "database":
+        return DatabaseSnapshotStore(build_session_factory(engine))
+    return FileSnapshotStore(settings.snapshot_dir)
 
 
 def _correct(forecasts: ForecastService, forecast_id: UUID, explanation: str) -> int:

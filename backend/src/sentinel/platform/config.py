@@ -3,6 +3,7 @@
 from datetime import timedelta
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -14,6 +15,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="SENTINEL_", frozen=True, hide_input_in_errors=True)
 
     database_url: SecretStr
+    snapshot_store: Literal["directory", "database"] = "directory"
     snapshot_dir: Path = Path("var/snapshots")
     heartbeat_file: Path = Path("var/worker-heartbeat")
     log_level: str = "INFO"

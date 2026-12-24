@@ -1,4 +1,5 @@
 .venv
+Dockerfile
 **/__pycache__
 tests
 var

@@ -48,6 +48,7 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | Command | Does |
 | --- | --- |
 | `run` | Starts the worker |
+| `update` | Collects every source and updates the forecast, once. For hosts that schedule commands |
 | `collect kev` | Collects KEV once |
 | `forecast` | Scores finished weeks and issues the next forecast, if it is due |
 | `correct-forecast <id> "<explanation>"` | Attaches a correction to a forecast, which itself stays unchanged |
@@ -58,11 +59,24 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `SENTINEL_DATABASE_URL` | none, required | Starts with `postgresql+psycopg://` |
-| `SENTINEL_SNAPSHOT_DIR` | `var/snapshots` | Where raw payloads are kept |
+| `SENTINEL_SNAPSHOT_STORE` | `directory` | `directory` or `database`: where raw payloads are kept |
+| `SENTINEL_SNAPSHOT_DIR` | `var/snapshots` | The directory for them |
 | `SENTINEL_KEV_URL` | CISA's GitHub mirror | The KEV catalogue in JSON |
 | `SENTINEL_KEV_INTERVAL` | `PT6H` | Time between collections |
 | `SENTINEL_KEV_STALE_AFTER` | `PT24H` | Age at which the data is shown as out of date |
 | `SENTINEL_LOG_LEVEL` | `INFO` | Log level |
+
+## Hosted deployment
+
+A push to `main` deploys to Vercel. [ADR-017](../adr/017-free-hosting.md) explains the setup. The Vercel project
+needs these variables, for production only:
+
+| Variable | Value |
+| --- | --- |
+| `SENTINEL_DATABASE_URL` | Supabase's session pooler, port 5432, with `?sslmode=require`. The transaction pooler breaks the collection lock |
+| `SENTINEL_SNAPSHOT_STORE` | `database` |
+
+Keep Vercel Authentication set to "All Deployments". It is the only access control until M1.
 
 ## Change the database
 

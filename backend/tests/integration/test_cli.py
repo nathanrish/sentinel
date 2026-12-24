@@ -4,9 +4,12 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from uuid import uuid4
 
 import pytest
+from sqlalchemy import select
 from tests.kev_data import catalogue, entries
 
 from sentinel.platform.config import Settings, get_settings
+from sentinel.platform.db import SessionFactory
+from sentinel.provenance.models import Snapshot, SourceRun
 from sentinel.worker.cli import main
 
 
@@ -61,3 +64,34 @@ def test_forecast_commands(
         assert "There is no forecast" in capsys.readouterr().err
     finally:
         get_settings.cache_clear()
+
+
+@pytest.mark.case("S0-08.4")
+@pytest.mark.parametrize(("path", "exit_code"), [("/kev.json", 0), ("/missing.json", 1)])
+def test_update_runs_the_whole_job_once(
+    *,
+    monkeypatch: pytest.MonkeyPatch,
+    session_factory: SessionFactory,
+    settings: Settings,
+    capsys: pytest.CaptureFixture[str],
+    feed_url: str,
+    path: str,
+    exit_code: int,
+) -> None:
+    monkeypatch.setenv("SENTINEL_DATABASE_URL", settings.database_url.get_secret_value())
+    monkeypatch.setenv("SENTINEL_SNAPSHOT_STORE", "database")
+    monkeypatch.setenv("SENTINEL_SNAPSHOT_DIR", str(settings.snapshot_dir))
+    monkeypatch.setenv("SENTINEL_KEV_URL", feed_url + path)
+    get_settings.cache_clear()
+    try:
+        assert main(["update"]) == exit_code
+    finally:
+        get_settings.cache_clear()
+
+    with session_factory() as session:
+        run = session.scalars(select(SourceRun)).one()
+        stored = session.scalars(select(Snapshot.sha256)).all()
+    assert stored == ([run.snapshot_sha256] if exit_code == 0 else [])
+    assert not settings.snapshot_dir.exists()
+    # The forecast is updated after a failed collection too.
+    assert "forecast" in capsys.readouterr().out

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": { "**": false, "main": true } },
+  "regions": ["iad1"],
+  "services": {
+    "web": {
+      "root": "frontend/",
+      "framework": "vite",
+      "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/index.html" }],
+      "headers": [
+        {
+          "source": "/(.*)",
+          "headers": [
+            {
+              "key": "Content-Security-Policy",
+              "value": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+            },
+            { "key": "Referrer-Policy", "value": "no-referrer" },
+            { "key": "X-Content-Type-Options", "value": "nosniff" }
+          ]
+        }
+      ]
+    },
+    "api": {
+      "root": "backend/",
+      "entrypoint": "src.sentinel.api.asgi:app",
+      "buildCommand": "alembic upgrade head"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "api" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ],
+  "schedules": {
+    "kev": {
+      "schedule": "20 */6 * * *",
+      "root": "backend/",
+      "entrypoint": "Dockerfile",
+      "run": ["sentinel", "update"]
+    }
+  }
+}
