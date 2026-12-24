@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     database_url: SecretStr
     # Turn off where many short-lived processes share a database with few connections.
     keep_connections: bool = True
+    # Whether the API gives up every right but reading. The role must exist: see the runbook.
+    api_uses_reader_role: bool = False
     snapshot_store: Literal["directory", "database"] = "directory"
     snapshot_dir: Path = Path("var/snapshots")
     heartbeat_file: Path = Path("var/worker-heartbeat")

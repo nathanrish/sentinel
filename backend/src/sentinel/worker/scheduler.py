@@ -5,8 +5,11 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from uuid import uuid4
 
 from apscheduler.schedulers.base import BaseScheduler
+
+from sentinel.platform.logging import log_context
 
 logger = logging.getLogger(__name__)
 
@@ -21,10 +24,11 @@ class Job:
 
 def _guarded(name: str, run: Callable[[], object]) -> Callable[[], None]:
     def guarded() -> None:
-        try:
-            run()
-        except Exception:
-            logger.exception("scheduled job failed", extra={"job": name})
+        with log_context(run_id=str(uuid4())):
+            try:
+                run()
+            except Exception:
+                logger.exception("scheduled job failed", extra={"job": name})
 
     return guarded
 

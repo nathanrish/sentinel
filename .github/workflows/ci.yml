@@ -5,6 +5,9 @@ name: CI
 
 on:
   push:
+  schedule:
+    # New advisories appear without a change to the code.
+    - cron: "20 5 * * 1"
 
 permissions:
   contents: read
@@ -65,6 +68,32 @@ jobs:
         # The download hung once.
         timeout-minutes: 5
       - run: npm run e2e
+
+  security:
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: 8.30.0
+      GITLEAKS_SHA256: 79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: astral-sh/setup-uv@v7
+      - name: No Python package with a known vulnerability [S6-03.1]
+        working-directory: backend
+        run: |
+          uv export --locked --no-emit-project --quiet > "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit@2.10.0 --requirement "$RUNNER_TEMP/requirements.txt" --require-hashes --disable-pip
+      - name: No npm package with a known vulnerability [S6-03.1]
+        working-directory: frontend
+        run: npm audit
+      - name: No secret in any commit [S6-03.1]
+        run: |
+          file=gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz
+          curl -fsSLO --output-dir "$RUNNER_TEMP" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS_VERSION/$file"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/$file" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --no-banner
 
   containers:
     runs-on: ubuntu-latest

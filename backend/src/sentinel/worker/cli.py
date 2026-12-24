@@ -5,10 +5,10 @@ import signal
 import sys
 import time
 from collections.abc import Callable, Sequence
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from functools import partial
 from pathlib import Path
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from apscheduler.schedulers.blocking import BlockingScheduler
 from sqlalchemy import Engine
@@ -24,8 +24,10 @@ from sentinel.ingestion.runs import CollectionResult
 from sentinel.ingestion.service import CollectionService, kev_source
 from sentinel.intelligence.overview import refresh_overview
 from sentinel.platform.config import Settings, get_settings
-from sentinel.platform.db import build_engine, build_session_factory
-from sentinel.platform.logging import configure_logging
+from sentinel.platform.db import SessionFactory, build_engine, build_session_factory
+from sentinel.platform.logging import configure_logging, log_context
+from sentinel.provenance.integrity import check_integrity
+from sentinel.provenance.queries import list_alerts
 from sentinel.provenance.snapshots import DatabaseSnapshotStore, FileSnapshotStore, SnapshotStore
 from sentinel.worker.backtest_report import backtest_report
 from sentinel.worker.scheduler import HEARTBEAT_INTERVAL, Job, schedule_jobs, stop
@@ -41,6 +43,8 @@ def main(arguments: Sequence[str] | None = None) -> int:
     collect.add_argument("source", choices=["kev", "attack", "cve", "epss", "nvd"])
     commands.add_parser("forecast", help="score finished weeks and issue the next forecast")
     commands.add_parser("overview", help="rebuild the stored overview")
+    commands.add_parser("alerts", help="list sources that are out of date or failing; exit with 1 if any")
+    commands.add_parser("verify", help="check that every snapshot is there and intact; exit with 1 if not")
     correct = commands.add_parser("correct-forecast", help="attach a correction to an issued forecast")
     correct.add_argument("forecast_id", type=UUID)
     correct.add_argument("explanation")
@@ -59,18 +63,30 @@ def main(arguments: Sequence[str] | None = None) -> int:
 
     engine = build_engine(settings)
     try:
-        if command == "overview":
-            refresh_overview(build_session_factory(engine))
-            return 0
-        forecasts = ForecastService(build_session_factory(engine), settings.kev_stale_after)
-        if command == "forecast":
-            forecasts.update()
-            return 0
-        if command == "correct-forecast":
-            return _correct(forecasts, options.forecast_id, options.explanation)
-        return _collect(command, getattr(options, "source", None), settings, engine, forecasts)
+        with log_context(run_id=str(uuid4())):
+            return _run_command(options, settings, engine)
     finally:
         engine.dispose()
+
+
+def _run_command(options: argparse.Namespace, settings: Settings, engine: Engine) -> int:
+    sessions = build_session_factory(engine)
+    forecasts = ForecastService(sessions, settings.kev_stale_after)
+    match options.command:
+        case "overview":
+            refresh_overview(sessions)
+            return 0
+        case "forecast":
+            forecasts.update()
+            return 0
+        case "correct-forecast":
+            return _correct(forecasts, options.forecast_id, options.explanation)
+        case "alerts":
+            return _print_alerts(sessions, settings)
+        case "verify":
+            return _verify(sessions, _snapshot_store(settings, engine))
+        case command:
+            return _collect(command, getattr(options, "source", None), settings, engine, forecasts)
 
 
 def _collect(
@@ -160,6 +176,25 @@ def _correct(forecasts: ForecastService, forecast_id: UUID, explanation: str) ->
         print(error, file=sys.stderr)
         return 1
     return 0
+
+
+def _print_alerts(sessions: SessionFactory, settings: Settings) -> int:
+    with sessions() as session:
+        alerts = list_alerts(session, settings.kev_stale_after, datetime.now(UTC))
+    for alert in alerts:
+        last = f"{alert.last_success_at:%Y-%m-%d %H:%M} UTC" if alert.last_success_at else "never"
+        print(
+            f"{alert.source_id}: {alert.condition}, last success: {last}. {alert.error_summary or ''}".strip()
+        )
+    return 1 if alerts else 0
+
+
+def _verify(sessions: SessionFactory, store: SnapshotStore) -> int:
+    report = check_integrity(sessions, store)
+    print(f"Checked {report.snapshots} snapshots and {report.raw_records} raw records.")
+    for problem in report.problems:
+        print(problem)
+    return 1 if report.problems else 0
 
 
 def _run_forever(settings: Settings, jobs: dict[str, Job]) -> None:

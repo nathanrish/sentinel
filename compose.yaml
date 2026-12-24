@@ -5,7 +5,7 @@ name: sentinel
 x-backend: &backend
   build: backend
   image: sentinel-backend
-  environment:
+  environment: &settings
     SENTINEL_DATABASE_URL: postgresql+psycopg://sentinel:${SENTINEL_DB_PASSWORD:?Set SENTINEL_DB_PASSWORD}@db:5432/sentinel
     SENTINEL_ATTACK_ENABLED: ${SENTINEL_ATTACK_ENABLED:-true}
     SENTINEL_CVE_ENABLED: ${SENTINEL_CVE_ENABLED:-true}
@@ -40,6 +40,9 @@ services:
 
   api:
     <<: *backend
+    environment:
+      <<: *settings
+      SENTINEL_API_USES_READER_ROLE: "true"
     depends_on:
       migrate: { condition: service_completed_successfully }
     healthcheck:

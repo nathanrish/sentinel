@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/v1/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Alerts
+         * @description List the sources that are out of date or failing. An empty list means that all is well.
+         */
+        get: operations["get_alerts_api_v1_alerts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/attack/matrix": {
         parameters: {
             query?: never;
@@ -340,6 +360,11 @@ export interface components {
              */
             version: string;
         };
+        /**
+         * AlertCondition
+         * @enum {string}
+         */
+        AlertCondition: "never_collected" | "stale" | "failing";
         /** AttackDetail */
         AttackDetail: {
             /** Aliases */
@@ -962,6 +987,16 @@ export interface components {
             count: number;
             severity: components["schemas"]["Severity"] | null;
         };
+        /** SourceAlert */
+        SourceAlert: {
+            condition: components["schemas"]["AlertCondition"];
+            /** Error Summary */
+            error_summary: string | null;
+            /** Last Success At */
+            last_success_at: string | null;
+            /** Source Id */
+            source_id: string;
+        };
         /** SourceStatus */
         SourceStatus: {
             freshness: components["schemas"]["Freshness"];
@@ -1081,6 +1116,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_alerts_api_v1_alerts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceAlert"][];
+                };
+            };
+        };
+    };
     get_matrix_api_v1_attack_matrix_get: {
         parameters: {
             query?: {

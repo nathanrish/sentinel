@@ -412,7 +412,7 @@ As an analyst, I want relationships with their origin, so that inference never l
 ## Slice 6: hardening
 
 ### S6-01 Failure handling
-**Status:** Planned
+**Status:** Done
 
 As an operator, I want outages contained, so that users see stale data and not errors.
 
@@ -422,7 +422,7 @@ As an operator, I want outages contained, so that users see stale data and not e
 | S6-01.2 | integration | Given a missed scheduled run, when the threshold passes, then an alert condition is exposed |
 
 ### S6-02 Backup and restore
-**Status:** Planned
+**Status:** Done
 
 As an operator, I want a proven restore, so that data loss is recoverable.
 
@@ -431,8 +431,10 @@ As an operator, I want a proven restore, so that data loss is recoverable.
 | S6-02.1 | manual | Given a backup, when restored to an empty system, then row counts and snapshot hashes match |
 | S6-02.2 | integration | Given a restored database, when integrity is checked, then every raw record's snapshot exists and verifies |
 
+Evidence for S6-02.1: the [drill of 24 December 2026](../operations/runbook.md#drill-of-24-december-2026).
+
 ### S6-03 Security review
-**Status:** Planned
+**Status:** In progress. One high risk is open: the hosted database has no automatic backup
 
 As a maintainer, I want security checked before release, so that a public project is safe to run.
 
@@ -442,8 +444,10 @@ As a maintainer, I want security checked before release, so that a public projec
 | S6-03.2 | integration | Given the API's database role, when it tries to write, then it is refused |
 | S6-03.3 | manual | Given the threat model, when it is reviewed, then every high risk has a control or an accepted reason |
 
+Evidence for S6-03.3: the [threat model](../security/threat-model.md).
+
 ### S6-04 Observability
-**Status:** Planned
+**Status:** Done
 
 As an operator, I want metrics and structured logs, so that I can find a fault quickly.
 

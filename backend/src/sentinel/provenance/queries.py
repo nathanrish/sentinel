@@ -1,12 +1,12 @@
 """Read access to sources, runs and evidence."""
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
-from sentinel.provenance.domain import RunStatus
+from sentinel.provenance.domain import AlertCondition, RunStatus, alert_condition, freshness
 from sentinel.provenance.models import Entity, Event, Evidence, RawRecord, Source, SourceRun
 
 
@@ -29,6 +29,15 @@ class EvidenceItem:
     content_sha256: str
 
 
+@dataclass(frozen=True, slots=True)
+class Alert:
+    source_id: str
+    condition: AlertCondition
+    last_success_at: datetime | None
+    # What went wrong in the last run, if it failed.
+    error_summary: str | None
+
+
 def list_source_states(session: Session) -> list[SourceState]:
     return [
         SourceState(
@@ -38,6 +47,22 @@ def list_source_states(session: Session) -> list[SourceState]:
         )
         for source in session.scalars(select(Source).order_by(Source.name))
     ]
+
+
+def list_alerts(session: Session, stale_after: timedelta, now: datetime) -> list[Alert]:
+    """Every source that is out of date or failing. A worker that has stopped shows here too."""
+    alerts = []
+    for state in list_source_states(session):
+        since = state.last_success.finished_at if state.last_success else None
+        failure = state.last_finished
+        if failure is not None and failure.status != RunStatus.FAILED:
+            failure = None
+        condition = alert_condition(freshness(since, stale_after, now), failure is not None)
+        if condition:
+            alerts.append(
+                Alert(state.source.id, condition, since, failure.error_summary if failure else None)
+            )
+    return alerts
 
 
 def _latest_run(session: Session, source_id: str, statuses: tuple[RunStatus, ...]) -> SourceRun | None:
