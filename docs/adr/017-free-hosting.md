@@ -26,6 +26,8 @@ SENTINEL owns the `sentinel` schema and role in Supabase. Supabase's own HTTP AP
 - Supabase pauses a free project after a week without activity. The collections keep it active.
 - A migration reaches the database before the new code does, so each one must also suit the previous version.
 - A push to `main` deploys without waiting for CI, so merge only what has passed.
+- The session pooler allows 15 connections, and Vercel keeps idle copies of the API alive. So the hosted app opens a
+  connection for each request and closes it afterwards, which makes requests a little slower.
 - The connection to the database is encrypted, but the server's certificate is not checked.
 - Nothing in the Python package depends on Vercel or Supabase, and Docker Compose works as before.
 
