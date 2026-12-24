@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("[S1-07.8] a user searches, opens a CVE and follows its evidence", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/vulnerabilities");
   await expect(page.getByText("1 to 25 of 1,867, newest first")).toBeVisible();
 
   await page.getByRole("searchbox").fill("catdv");

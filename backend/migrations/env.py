@@ -4,6 +4,7 @@ from alembic import context
 
 import sentinel.forecasting.models
 import sentinel.intelligence.models
+import sentinel.intelligence.overview
 import sentinel.provenance.models  # noqa: F401
 from sentinel.platform.config import Settings
 from sentinel.platform.db import Base, build_engine

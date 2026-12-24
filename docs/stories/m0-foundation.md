@@ -451,7 +451,7 @@ As an operator, I want metrics and structured logs, so that I can find a fault q
 | S6-04.2 | unit | Given any log line, when written, then it is JSON with a request or run ID and no secret |
 
 ### S6-05 Accessibility and use
-**Status:** Planned
+**Status:** Done
 
 As a user, I want to work by keyboard and screen reader, so that the app is usable by everyone.
 
@@ -459,3 +459,67 @@ As a user, I want to work by keyboard and screen reader, so that the app is usab
 | --- | --- | --- |
 | S6-05.1 | e2e | Given each page, when an automated WCAG 2.1 AA check runs, then there are no violations |
 | S6-05.2 | e2e | Given only a keyboard, when a user searches and opens evidence, then every step is possible with visible focus |
+
+## Slice 7: command center
+
+### S7-01 Precomputed overview
+**Status:** Done
+
+As a user, I want the overview at once, so that totals over the whole CVE List do not make me wait.
+See [ADR-021](../adr/021-overview-projection.md).
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| S7-01.1 | integration | Given collected sources, when the overview is built, then it counts CVEs by severity and by week and score, with unscored ones apart |
+| S7-01.2 | integration | Given KEV entries, when the overview is built, then each listed one has its dates, its CVSS score with provider and its EPSS score, and removed ones are left out |
+| S7-01.3 | integration | Given a stored overview, when it is requested, then it is returned with the time it was built, and without one it is built for the request |
+| S7-01.4 | integration | Given `sentinel update`, when a collection fails, then the overview is still refreshed |
+| S7-01.5 | integration | Given EPSS changes in the last seven days, when the overview is built, then the largest rises are listed, unless the model changed in between |
+| S7-01.6 | integration | Given a new version of the app, when `sentinel overview` runs, then the overview is stored without a collection |
+
+### S7-02 Command center screen
+**Status:** Done
+
+As an analyst, I want one screen that shows what changed and what is exploited, so that I know where to look first.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| S7-02.1 | ui | Given the app, when it opens, then the command center shows totals, exploited CVEs, the forecast and the state of each source |
+| S7-02.2 | ui | Given a period, ransomware or vendor filter, when it changes, then every panel on exploited CVEs follows and the address keeps it |
+| S7-02.3 | ui | Given any chart, when shown, then it states its population, period, unit and source, and offers the same data as a table |
+| S7-02.4 | ui | Given a source without data, when its panel renders, then it says that nothing was collected and shows no zero |
+| S7-02.5 | ui | Given a browser without 3D graphics, when the landscape renders, then the flat map shows the same data |
+| S7-02.6 | e2e | Given collected data, when a user selects a vendor and opens one of its CVEs, then each step works |
+
+### S7-03 ATT&CK matrix and relationship map
+**Status:** Done
+
+As an analyst, I want to see which techniques many groups use, so that I can choose where defence matters most.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| S7-03.1 | integration | Given a release, when the matrix is requested, then each current technique has its tactics and the number of groups that a source says use it or its sub-techniques |
+| S7-03.2 | ui | Given the matrix, when shown, then techniques stand under their tactics with their counts and open their page |
+| S7-03.3 | ui | Given an ATT&CK object, when its map is drawn, then it holds the same relationships as the list and says when more exist |
+
+### S7-04 Search from anywhere
+**Status:** Done
+
+As a user, I want one search box for everything, so that I can jump to a CVE, technique or group.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| S7-04.1 | ui | Given a text, when it is searched, then matching CVEs, ATT&CK objects and pages are listed apart |
+| S7-04.2 | ui | Given only a keyboard, when Ctrl+K, arrow keys and Enter are used, then the chosen result opens |
+
+### S7-05 Visual CVE and forecast pages
+**Status:** Done
+
+As an analyst, I want signals and forecasts drawn, so that I can judge them at a glance.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| S7-05.1 | ui | Given a CVE, when its page opens, then severity, likelihood and exploitation are three separate instruments, each with its provider |
+| S7-05.2 | ui | Given a CVE with dates, when its page opens, then they stand on one timeline in order |
+| S7-05.3 | integration | Given a forecast, when it is requested, then the probability of each count is included and matches the stored distribution |
+| S7-05.4 | ui | Given a forecast, when it shows, then the distribution, its range and past weeks are drawn, with forecasts apart from observations |

@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import type { AttackKind } from "../api/client";
 import { attackPath } from "../attack";
 
-const LINK = "text-link underline underline-offset-4";
+const LINK = "text-link-underlined";
 const CITATION = /\s*\(Citation: [^)]*\)/g;
 // A Markdown link, or code in the HTML form that MITRE uses.
 const MARKUP = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|<code>(.*?)<\/code>/gs;

@@ -308,6 +308,41 @@
         "title": "AttackLink",
         "type": "object"
       },
+      "AttackMatrix": {
+        "properties": {
+          "release": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttackRelease"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tactics": {
+            "items": {
+              "$ref": "#/components/schemas/AttackLink"
+            },
+            "title": "Tactics",
+            "type": "array"
+          },
+          "techniques": {
+            "items": {
+              "$ref": "#/components/schemas/MatrixTechnique"
+            },
+            "title": "Techniques",
+            "type": "array"
+          }
+        },
+        "required": [
+          "release",
+          "tactics",
+          "techniques"
+        ],
+        "title": "AttackMatrix",
+        "type": "object"
+      },
       "AttackPage": {
         "properties": {
           "items": {
@@ -695,6 +730,86 @@
         "title": "EpssHistoryPoint",
         "type": "object"
       },
+      "EpssRise": {
+        "properties": {
+          "after": {
+            "title": "After",
+            "type": "number"
+          },
+          "before": {
+            "title": "Before",
+            "type": "number"
+          },
+          "cve_id": {
+            "title": "Cve Id",
+            "type": "string"
+          },
+          "exploited": {
+            "title": "Exploited",
+            "type": "boolean"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "cve_id",
+          "name",
+          "before",
+          "after",
+          "exploited"
+        ],
+        "title": "EpssRise",
+        "type": "object"
+      },
+      "EpssSummary": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "rises": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/EpssRise"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rises"
+          },
+          "rises_since": {
+            "format": "date",
+            "title": "Rises Since",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "model_version",
+          "rises_since",
+          "rises"
+        ],
+        "title": "EpssSummary",
+        "type": "object"
+      },
       "EvidenceEntry": {
         "properties": {
           "classification": {
@@ -752,6 +867,130 @@
         "title": "EvidenceEntry",
         "type": "object"
       },
+      "ExploitedCve": {
+        "description": "An entry that CISA lists, with the separate signals of other sources.",
+        "properties": {
+          "cve_id": {
+            "title": "Cve Id",
+            "type": "string"
+          },
+          "cvss_provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cvss Provider"
+          },
+          "cvss_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cvss Score"
+          },
+          "cvss_severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Severity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cvss_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cvss Version"
+          },
+          "cwes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cwes",
+            "type": "array"
+          },
+          "date_added": {
+            "format": "date",
+            "title": "Date Added",
+            "type": "string"
+          },
+          "epss_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Epss Score"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "product": {
+            "title": "Product",
+            "type": "string"
+          },
+          "published_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published On"
+          },
+          "ransomware_use": {
+            "enum": [
+              "known",
+              "unknown"
+            ],
+            "title": "Ransomware Use",
+            "type": "string"
+          },
+          "vendor": {
+            "title": "Vendor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cve_id",
+          "name",
+          "vendor",
+          "product",
+          "date_added",
+          "ransomware_use",
+          "cwes",
+          "published_on",
+          "cvss_score",
+          "cvss_severity",
+          "cvss_version",
+          "cvss_provider",
+          "epss_score"
+        ],
+        "title": "ExploitedCve",
+        "type": "object"
+      },
       "Forecast": {
         "properties": {
           "corrections": {
@@ -765,6 +1004,13 @@
             "format": "date-time",
             "title": "Data Cutoff",
             "type": "string"
+          },
+          "distribution": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Distribution",
+            "type": "array"
           },
           "expected": {
             "title": "Expected",
@@ -828,6 +1074,7 @@
           "interval_level",
           "lower",
           "upper",
+          "distribution",
           "outcome",
           "corrections"
         ],
@@ -1060,6 +1307,33 @@
         "title": "KevSummary",
         "type": "object"
       },
+      "LandscapeWeek": {
+        "properties": {
+          "scored": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Scored",
+            "type": "array"
+          },
+          "unscored": {
+            "title": "Unscored",
+            "type": "integer"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week_start",
+          "scored",
+          "unscored"
+        ],
+        "title": "LandscapeWeek",
+        "type": "object"
+      },
       "MainScore": {
         "description": "The issuer's score if it gave one, otherwise another provider's.",
         "properties": {
@@ -1086,6 +1360,37 @@
           "severity"
         ],
         "title": "MainScore",
+        "type": "object"
+      },
+      "MatrixTechnique": {
+        "properties": {
+          "attack_id": {
+            "title": "Attack Id",
+            "type": "string"
+          },
+          "groups": {
+            "title": "Groups",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tactics": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tactics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "attack_id",
+          "name",
+          "tactics",
+          "groups"
+        ],
+        "title": "MatrixTechnique",
         "type": "object"
       },
       "Outcome": {
@@ -1132,6 +1437,55 @@
           "snapshot_sha256"
         ],
         "title": "Outcome",
+        "type": "object"
+      },
+      "Overview": {
+        "properties": {
+          "built_at": {
+            "format": "date-time",
+            "title": "Built At",
+            "type": "string"
+          },
+          "epss": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EpssSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exploited": {
+            "items": {
+              "$ref": "#/components/schemas/ExploitedCve"
+            },
+            "title": "Exploited",
+            "type": "array"
+          },
+          "landscape": {
+            "items": {
+              "$ref": "#/components/schemas/LandscapeWeek"
+            },
+            "title": "Landscape",
+            "type": "array"
+          },
+          "severities": {
+            "items": {
+              "$ref": "#/components/schemas/SeverityCount"
+            },
+            "title": "Severities",
+            "type": "array"
+          }
+        },
+        "required": [
+          "built_at",
+          "severities",
+          "landscape",
+          "exploited",
+          "epss"
+        ],
+        "title": "Overview",
         "type": "object"
       },
       "Problem": {
@@ -1368,6 +1722,30 @@
         ],
         "title": "Severity",
         "type": "string"
+      },
+      "SeverityCount": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Severity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "severity",
+          "count"
+        ],
+        "title": "SeverityCount",
+        "type": "object"
       },
       "SourceStatus": {
         "properties": {
@@ -1800,6 +2178,67 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/attack/matrix": {
+      "get": {
+        "description": "Every current technique, without sub-techniques, with its tactics and how many groups use it.",
+        "operationId": "get_matrix_api_v1_attack_matrix_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{1,3}\\.\\d{1,3}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttackMatrix"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Matrix",
+        "tags": [
+          "attack"
+        ]
+      }
+    },
     "/api/v1/attack/objects": {
       "get": {
         "description": "List the objects of one kind, by ATT&CK ID.",
@@ -2224,6 +2663,28 @@
         "summary": "Get Health",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/overview": {
+      "get": {
+        "description": "Totals over all CVEs, and every CVE that CISA lists as exploited, as of the last collection.",
+        "operationId": "get_overview_api_v1_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Overview",
+        "tags": [
+          "overview"
         ]
       }
     },

@@ -1,7 +1,15 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { attackPage, attackRelease, failure, renderApp, stubApi, technique } from "../test/app";
+import {
+  attackPage,
+  attackRelation,
+  attackRelease,
+  failure,
+  renderApp,
+  stubApi,
+  technique,
+} from "../test/app";
 
 const PAGE = "/attack/technique/T1059.001";
 const OBJECT = `/api/v1/attack/objects/technique/T1059.001`;
@@ -47,6 +55,21 @@ describe("ATT&CK", () => {
     );
   });
 
+  it("[S7-03.2] shows techniques under their tactics, with counts and links", async () => {
+    stubApi();
+    renderApp("/attack");
+    const matrix = within(await screen.findByRole("region", { name: "Matrix" }));
+    expect(
+      (await matrix.findAllByRole("heading", { level: 3 })).map((item) => item.textContent),
+    ).toEqual(["Initial Access1 technique", "Execution2 techniques"]);
+    const execution = within(matrix.getByRole("region", { name: "Execution" }));
+    expect(execution.getByRole("link", { name: /^Scripting.*126$/ })).toHaveAttribute(
+      "href",
+      "/attack/technique/T1059",
+    );
+    expect(execution.queryByRole("link", { name: /Phishing/ })).toBeNull();
+  });
+
   it("marks retired entries", async () => {
     const item = attackPage.items[0];
     stubApi({
@@ -70,7 +93,8 @@ describe("ATT&CK entry", () => {
   it("[S5-02.1] shows who states a relationship and the evidence", async () => {
     const requests = stubApi();
     renderApp(PAGE);
-    const claim = await screen.findByRole("listitem");
+    const list = await screen.findByRole("list", { name: "Relationships" });
+    const claim = within(list).getByRole("listitem");
     expect(claim).toHaveTextContent("APT28 uses PowerShell");
     expect(claim).toHaveTextContent("Stated by MITRE ATT&CK for Enterprise. Evidence: Report A");
     expect(within(claim).getByRole("link", { name: "Report A" })).toHaveAttribute(
@@ -79,6 +103,27 @@ describe("ATT&CK entry", () => {
     );
     await userEvent.selectOptions(screen.getByLabelText("With"), "Mitigations (1)");
     expect(requests.at(-1)?.searchParams.get("related")).toBe("mitigation");
+  });
+
+  it("[S7-03.3] draws the listed relationships and says when more exist", async () => {
+    const others = ["APT28", "APT29", "FIN7"].map((name, index) => ({
+      ...attackRelation,
+      other: { kind: "group" as const, attack_id: `G000${index}`, name },
+    }));
+    stubApi({
+      [OBJECT]: { ...technique, related: [{ kind: "group", count: 60 }] },
+      [`${OBJECT}/relationships`]: others,
+    });
+    renderApp(PAGE);
+    const map = within(await screen.findByRole("list", { name: "Map" }));
+    expect(map.getAllByRole("link").map((link) => link.textContent)).toEqual([
+      "APT28",
+      "APT29",
+      "FIN7",
+    ]);
+    const list = within(screen.getByRole("list", { name: "Relationships" }));
+    expect(list.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.getByText(/Map of the 3 relationships listed below, of 60 in all/)).toBeVisible();
   });
 
   it("[S5-02.2] claims no relationship when no source states one", async () => {

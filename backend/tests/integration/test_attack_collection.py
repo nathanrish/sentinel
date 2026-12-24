@@ -271,3 +271,21 @@ def test_detail_links_to_other_objects(client: TestClient) -> None:
 )
 def test_unknown_objects_and_releases(client: TestClient, path: str, status: int) -> None:
     assert client.get(f"{URL}/{path}").status_code == status
+
+
+@pytest.mark.case("S7-03.1")
+@pytest.mark.usefixtures("loaded")
+def test_matrix_counts_groups_by_technique(client: TestClient) -> None:
+    matrix = get(client, "matrix")
+    assert matrix["release"]["version"] == "20.2"
+    assert len(matrix["tactics"]) == 15
+    found = {item["attack_id"]: item for item in matrix["techniques"]}
+    # Neither sub-techniques nor what MITRE retired.
+    assert set(found) == {"T1059", "T1190"}
+    # APT28 uses the sub-technique PowerShell.
+    assert (found["T1059"]["groups"], found["T1059"]["tactics"]) == (1, ["TA0002"])
+    assert client.get(f"{URL}/matrix?version=19.0").status_code == 404
+
+
+def test_matrix_without_a_release(client: TestClient) -> None:
+    assert get(client, "matrix") == {"release": None, "tactics": [], "techniques": []}

@@ -10,13 +10,14 @@ from pydantic import BaseModel, ConfigDict
 from sentinel.api.dependencies import SessionDep
 from sentinel.forecasting import models
 from sentinel.forecasting.baseline import MODEL_VERSION
-from sentinel.forecasting.domain import WEEK, week_start
+from sentinel.forecasting.domain import WEEK, CountDistribution, week_start
 from sentinel.forecasting.queries import latest_withheld, list_forecasts, track_record
 
 router = APIRouter(prefix="/forecasts", tags=["forecasts"])
 
 # Fewer scored forecasts than this say little about how good the model is.
 SMALL_SAMPLE = 10
+_SHOWN_SHARE = 0.999
 
 
 class Outcome(BaseModel):
@@ -47,6 +48,8 @@ class Forecast(BaseModel):
     interval_level: float
     lower: int
     upper: int
+    # The probability of 0, 1, 2 and so on additions, up to a share of 99.9%.
+    distribution: list[float]
     outcome: Outcome | None
     corrections: list[Correction]
 
@@ -90,6 +93,7 @@ def _forecast(row: models.Forecast) -> Forecast:
         interval_level=row.interval_level,
         lower=row.lower,
         upper=row.upper,
+        distribution=CountDistribution(row.mean, row.variance).probabilities(_SHOWN_SHARE),
         outcome=outcome
         and Outcome(
             count=outcome.count,

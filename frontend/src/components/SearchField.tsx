@@ -35,7 +35,7 @@ export function SearchField({ value, placeholder, onSearch }: Props) {
         maxLength={100}
         onChange={(event) => setText(event.target.value)}
         placeholder={placeholder}
-        className="rounded-md border border-line bg-panel px-3 py-2"
+        className="field"
       />
     </label>
   );

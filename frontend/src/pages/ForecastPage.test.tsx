@@ -1,4 +1,5 @@
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { Forecast } from "../api/client";
 import { forecast, forecastOverview, renderApp, stubApi } from "../test/app";
@@ -35,12 +36,32 @@ describe("KEV forecast", () => {
     stubApi();
     renderApp("/forecast");
     const next = within(await screen.findByRole("region", { name: "Next week" }));
-    expect(next.getByText("4 to 19 additions")).toBeVisible();
+    expect(next.getAllByText(/^4 to 19/)[0]).toHaveTextContent("4 to 19 additions");
     expect(next.getByText(/at least an 80% chance/)).toBeVisible();
     expect(next.getByRole("heading")).toHaveTextContent("28 Dec 2026 to 3 Jan 2027");
     expect(next.getByText("23 Dec 2026, 19:00 UTC")).toBeVisible();
     expect(next.getByText("kev-weekly-negbin13/1")).toBeVisible();
     expect(screen.getByText(/listing activity, not attacks/)).toBeVisible();
+  });
+
+  it("[S7-05.4] draws the distribution, and past weeks with forecasts apart", async () => {
+    stubApi({ [PATH]: { ...forecastOverview, earlier: [scored] } });
+    renderApp("/forecast");
+    const next = within(await screen.findByRole("region", { name: "Next week" }));
+    expect(next.getAllByTestId("probability")).toHaveLength(forecast.distribution.length);
+    await userEvent.click(
+      next.getByRole("button", { name: "Show table of Probability of each count" }),
+    );
+    expect(next.getByRole("row", { name: "3 6.0% No" })).toBeVisible();
+    expect(next.getByRole("row", { name: "4 12.0% Yes" })).toBeVisible();
+
+    const past = within(await screen.findByRole("region", { name: "Past weeks and forecasts" }));
+    expect(
+      past.getByText(/Bars are observed counts\. Outlined ranges are forecasts/),
+    ).toBeVisible();
+    await userEvent.click(past.getByRole("button", { name: /^Show table/ }));
+    expect(past.getByRole("row", { name: "14 Dec 2026 1 4 to 19" })).toBeVisible();
+    expect(past.getByRole("row", { name: "30 Nov 2026 1 None issued" })).toBeVisible();
   });
 
   it.each([
