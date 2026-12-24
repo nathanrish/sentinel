@@ -16,3 +16,4 @@ accepted. Later decisions are recorded here.
 | [019](019-epss-storage.md) | EPSS as current scores and a list of changes | Accepted |
 | [020](020-attack-releases.md) | ATT&CK as states that hold for a range of releases | Accepted |
 | [021](021-overview-projection.md) | The overview as one precomputed row | Accepted |
+| [022](022-nvd-supplement.md) | NVD's own analysis as a supplement to the CVE List | Accepted |

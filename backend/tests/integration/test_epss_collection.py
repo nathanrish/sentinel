@@ -205,4 +205,4 @@ def test_signals_stay_separate(client: TestClient) -> None:
     signals = {"score", "epss", "kev"}
     other = {"cve_id", "name", "published_at", "rejected"}
     assert set(schemas["VulnerabilitySummary"]["properties"]) == signals | other | {"products"}
-    assert set(schemas["VulnerabilityDetail"]["properties"]) == signals | other | {"record"}
+    assert set(schemas["VulnerabilityDetail"]["properties"]) == signals | other | {"record", "nvd"}

@@ -14,10 +14,12 @@ from apscheduler.schedulers.blocking import BlockingScheduler
 from sqlalchemy import Engine
 
 from sentinel.forecasting.service import ForecastService
+from sentinel.ingestion.adapters import nvd
 from sentinel.ingestion.attack_collection import AttackCollector
 from sentinel.ingestion.cve_collection import CveCollector, CveListOptions
 from sentinel.ingestion.epss_collection import EpssCollector, EpssOptions
-from sentinel.ingestion.fetching import Fetcher, build_http_client
+from sentinel.ingestion.fetching import Fetcher, Pace, build_http_client
+from sentinel.ingestion.nvd_collection import NvdCollector
 from sentinel.ingestion.runs import CollectionResult
 from sentinel.ingestion.service import CollectionService, kev_source
 from sentinel.intelligence.overview import refresh_overview
@@ -36,7 +38,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     commands.add_parser("healthcheck", help="exit with 0 if the worker is alive")
     commands.add_parser("update", help="collect every source and update the forecast, once")
     collect = commands.add_parser("collect", help="collect one source now")
-    collect.add_argument("source", choices=["kev", "attack", "cve", "epss"])
+    collect.add_argument("source", choices=["kev", "attack", "cve", "epss", "nvd"])
     commands.add_parser("forecast", help="score finished weeks and issue the next forecast")
     commands.add_parser("overview", help="rebuild the stored overview")
     correct = commands.add_parser("correct-forecast", help="attach a correction to an issued forecast")
@@ -76,12 +78,14 @@ def _collect(
 ) -> int:
     with build_http_client() as client:
         fetcher = Fetcher(client)
+        nvd_fetcher = Fetcher(client, pace=Pace(nvd.SECONDS_BETWEEN_REQUESTS))
         service = CollectionService(engine, fetcher, _snapshot_store(settings, engine))
         collectors: dict[str, Callable[[], CollectionResult]] = {
             "kev": partial(service.collect, kev_source(settings.kev_url)),
             "attack": AttackCollector(engine, fetcher, settings.cve_database_limit_mb).collect,
             "cve": CveCollector(engine, fetcher, _cve_options(settings)).collect,
             "epss": EpssCollector(engine, fetcher, _epss_options(settings)).collect,
+            "nvd": NvdCollector(engine, nvd_fetcher, settings.cve_database_limit_mb).collect,
         }
         if source is not None:
             return _exit_code(collectors[source]())
@@ -97,6 +101,9 @@ def _collect(
         if settings.epss_enabled:
             steps.append(collectors["epss"])
         steps.append(refresh)
+        # The first load of NVD takes about half an hour, so it comes last.
+        if settings.nvd_enabled:
+            steps.append(collectors["nvd"])
         update = partial(_run_all, steps)
         if command == "run":
             _run_forever(settings, {"update": Job(update, settings.kev_interval)})

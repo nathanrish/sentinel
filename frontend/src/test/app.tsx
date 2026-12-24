@@ -53,6 +53,7 @@ export const detail: VulnerabilityDetail = {
   rejected: false,
   score: { provider: "acme", version: "4.0", score: 8.7, severity: "high" },
   epss: { score: 0.0475, percentile: 0.9236, day: "2026-12-24", model_version: "v2026.06.15" },
+  nvd: null,
   record: {
     issuer: "acme",
     description: "The record's description.",

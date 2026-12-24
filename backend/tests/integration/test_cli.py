@@ -87,6 +87,7 @@ def test_update_runs_the_whole_job_once(
     monkeypatch.setenv("SENTINEL_ATTACK_ENABLED", "false")
     monkeypatch.setenv("SENTINEL_CVE_ENABLED", "false")
     monkeypatch.setenv("SENTINEL_EPSS_ENABLED", "false")
+    monkeypatch.setenv("SENTINEL_NVD_ENABLED", "false")
     get_settings.cache_clear()
     try:
         assert main(["update"]) == exit_code

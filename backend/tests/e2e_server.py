@@ -15,6 +15,7 @@ from sentinel.forecasting.service import ForecastService
 from sentinel.ingestion.attack_collection import AttackCollector
 from sentinel.ingestion.cve_collection import CveCollector, CveListOptions
 from sentinel.ingestion.epss_collection import EpssCollector, EpssOptions
+from sentinel.ingestion.nvd_collection import NvdCollector
 from sentinel.ingestion.service import CollectionService, kev_source
 from sentinel.platform.config import Settings
 from sentinel.platform.db import build_engine, build_session_factory
@@ -24,6 +25,7 @@ from tests.conftest import ADMIN_URL, BACKEND
 from tests.cve_data import NOW, CveList, recorded_records
 from tests.epss_data import EpssFiles
 from tests.kev_data import recorded_catalogue
+from tests.nvd_data import NvdApi, record
 
 DATABASE = "sentinel_e2e"
 
@@ -64,6 +66,9 @@ def main() -> None:
     attack = AttackFiles()
     attack.publish()
     AttackCollector(engine, attack).collect()
+    nvd_api = NvdApi()
+    nvd_api.publish(record("CVE-2026-35458", NOW))
+    NvdCollector(engine, nvd_api, clock=lambda: NOW).collect()
     engine.dispose()
     uvicorn.run(create_app(settings), host="127.0.0.1", port=8000, log_config=None)
 

@@ -34,16 +34,38 @@ class _RetryableError(Exception):
         self.retry_after = retry_after
 
 
+class Pace:
+    """Keeps a source's limit on requests by leaving a pause between any two of them."""
+
+    def __init__(
+        self,
+        seconds: float,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self._seconds = seconds
+        self._clock = clock
+        self._sleep = sleep
+        self._next = clock()
+
+    def wait(self) -> None:
+        if (remaining := self._next - self._clock()) > 0:
+            self._sleep(remaining)
+        self._next = self._clock() + self._seconds
+
+
 class Fetcher:
     def __init__(
         self,
         client: httpx2.Client,
         policy: FetchPolicy | None = None,
         sleep: Callable[[float], None] = time.sleep,
+        pace: Pace | None = None,
     ) -> None:
         self._client = client
         self._policy = policy or FetchPolicy()
         self._sleep = sleep
+        self._pace = pace
 
     def fetch(self, url: str) -> bytes:
         """Return a payload that fits in memory."""
@@ -89,6 +111,9 @@ class Fetcher:
 
     @contextmanager
     def _open(self, url: str, headers: dict[str, str] | None = None) -> Iterator[httpx2.Response]:
+        if self._pace:
+            # Retries count too.
+            self._pace.wait()
         try:
             with self._client.stream("GET", url, headers=headers) as response:
                 if response.status_code in _RETRYABLE or response.is_server_error:

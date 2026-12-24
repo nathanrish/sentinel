@@ -5,7 +5,7 @@ import pytest
 
 from sentinel.ingestion.adapters.cve_list import archive_url, parse_change_log, parse_record, record_url
 from sentinel.ingestion.domain import MalformedPayloadError
-from sentinel.intelligence.domain import CveRecord, CvssScore, Severity, Weakness
+from sentinel.intelligence.domain import CveRecord, CvssScore, Severity, Weakness, main_score
 
 RECORDS = Path(__file__).parent / "fixtures/cve"
 
@@ -23,8 +23,9 @@ def test_published_record() -> None:
     assert record.published_at == datetime(2025, 1, 24, 15, 31, 40, 985000, tzinfo=UTC)
     assert record.updated_at == datetime(2026, 4, 28, 16, 11, 27, 382000, tzinfo=UTC)
     assert record.weaknesses == (Weakness("Patchstack", "CWE-862"),)
-    assert record.main_score is not None
-    assert (record.main_score.score, record.main_score.severity) == (4.3, Severity.MEDIUM)
+    main = main_score(record.issuer, record.scores, nvd=None)
+    assert main is not None
+    assert (main.score, main.severity) == (4.3, Severity.MEDIUM)
 
 
 @pytest.mark.case("S3-01.1")
@@ -38,7 +39,7 @@ def test_rejected_record() -> None:
 @pytest.mark.case("S3-01.1")
 def test_minimal_record() -> None:
     record = recorded("CVE-1999-0001")
-    assert (record.title, record.scores, record.main_score, record.weaknesses) == (None, (), None, ())
+    assert (record.title, record.scores, record.weaknesses) == (None, (), ())
     assert record.description.startswith("ip_input.c in BSD-derived TCP/IP")
     assert len(record.references) == 2
 
@@ -56,7 +57,7 @@ def test_values_added_by_cisa_are_credited_to_cisa() -> None:
         ("GitHub_M", "4.0", 8.7),
         ("CISA-ADP", "3.1", 9.8),
     ]
-    assert record.main_score == record.scores[0]
+    assert main_score(record.issuer, record.scores, nvd=None) == record.scores[0]
 
     added = recorded("CVE-2024-33781")
     assert added.issuer == "mitre"
@@ -65,8 +66,9 @@ def test_values_added_by_cisa_are_credited_to_cisa() -> None:
         ("mitre", "n/a"),
         ("CISA-ADP", "mp-spdz"),
     ]
-    assert added.main_score is not None
-    assert added.main_score.provider == "CISA-ADP"
+    main = main_score(added.issuer, added.scores, nvd=None)
+    assert main is not None
+    assert main.provider == "CISA-ADP"
 
 
 @pytest.mark.case("S3-05.1")
