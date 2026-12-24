@@ -9,7 +9,7 @@ describe("application shell", () => {
     renderApp("/");
     const links = within(screen.getByRole("navigation", { name: "Main" })).getAllByRole("link");
     expect(links.map((link) => link.textContent)).toEqual([
-      "Exploited vulnerabilities",
+      "Vulnerabilities",
       "KEV forecast",
       "Sources",
     ]);
@@ -23,8 +23,8 @@ describe("application shell", () => {
     stubApi();
     renderApp("/nothing");
     expect(screen.getByRole("heading", { name: "Page not found" })).toBeVisible();
-    await userEvent.click(screen.getByRole("link", { name: "Go to exploited vulnerabilities" }));
-    expect(screen.getByRole("heading", { name: "Exploited vulnerabilities" })).toBeVisible();
+    await userEvent.click(screen.getByRole("link", { name: "Go to vulnerabilities" }));
+    expect(screen.getByRole("heading", { name: "Vulnerabilities" })).toBeVisible();
   });
 
   it("[S0-05.3] shows an error and recovers on retry", async () => {

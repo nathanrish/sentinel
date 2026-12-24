@@ -3,6 +3,10 @@ import type { components, paths } from "./schema";
 
 export type VulnerabilityPage = components["schemas"]["VulnerabilityPage"];
 export type VulnerabilityDetail = components["schemas"]["VulnerabilityDetail"];
+export type Severity = components["schemas"]["Severity"];
+export type MainScore = components["schemas"]["MainScore"];
+export type CveDetail = components["schemas"]["CveDetail"];
+export type AffectedProduct = components["schemas"]["AffectedProduct"];
 export type EvidenceEntry = components["schemas"]["EvidenceEntry"];
 export type SourceStatus = components["schemas"]["SourceStatus"];
 export type ForecastOverview = components["schemas"]["ForecastOverview"];
@@ -37,6 +41,11 @@ async function unwrap<T>(call: Promise<{ data?: T; error?: unknown; response: Re
 }
 
 export interface VulnerabilityQuery {
+  scope?: "exploited" | "all";
+  severity?: Severity;
+  cwe?: string;
+  published_from?: string;
+  published_to?: string;
   search?: string;
   ransomware_only?: boolean;
   added_from?: string;

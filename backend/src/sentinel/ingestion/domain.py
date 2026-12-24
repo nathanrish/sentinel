@@ -18,6 +18,14 @@ class FetchError(CollectionError):
     code = "fetch_failed"
 
 
+class NotFoundError(FetchError):
+    code = "not_found"
+
+
+class StorageLimitError(CollectionError):
+    code = "storage_limit"
+
+
 class MalformedPayloadError(CollectionError):
     code = "malformed_payload"
 

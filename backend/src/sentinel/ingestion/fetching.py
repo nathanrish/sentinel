@@ -3,17 +3,19 @@
 import logging
 import random
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from http import HTTPStatus
 
 import httpx2
 
-from sentinel.ingestion.domain import FetchError
+from sentinel.ingestion.domain import FetchError, NotFoundError
 
 logger = logging.getLogger(__name__)
 
 USER_AGENT = "sentinel-collector/0.1"
+_CHUNK_BYTES = 256 * 1024
 _RETRYABLE = {HTTPStatus.TOO_MANY_REQUESTS, HTTPStatus.REQUEST_TIMEOUT}
 
 
@@ -23,6 +25,7 @@ class FetchPolicy:
     first_delay_seconds: float = 1.0
     max_delay_seconds: float = 60.0
     max_bytes: int = 64 * 1024 * 1024
+    max_stream_bytes: int = 2 * 1024**3
 
 
 class _RetryableError(Exception):
@@ -43,28 +46,58 @@ class Fetcher:
         self._sleep = sleep
 
     def fetch(self, url: str) -> bytes:
-        for attempt in range(1, self._policy.max_attempts + 1):
+        """Return a payload that fits in memory."""
+        failures = 0
+        while True:
             try:
-                return self._attempt(url)
+                with self._open(url) as response:
+                    return self._read(response)
             except _RetryableError as error:
-                if attempt == self._policy.max_attempts:
-                    raise FetchError(f"The source failed {attempt} times: {error}.") from error
-                delay = self._delay(attempt, error.retry_after)
-                logger.warning(
-                    "fetch failed, retrying",
-                    extra={"reason": str(error), "attempt": attempt, "delay_seconds": round(delay, 2)},
-                )
-                self._sleep(delay)
-        raise AssertionError("unreachable")
+                failures += 1
+                self._wait(error, failures)
 
-    def _attempt(self, url: str) -> bytes:
+    def stream(self, url: str) -> Iterator[bytes]:
+        """Yield a large payload in parts. After a lost connection, continue from the same byte."""
+        size = failures = 0
+        while True:
+            # Positions in a compressed response would not match the payload.
+            headers = {"Accept-Encoding": "identity"} | ({"Range": f"bytes={size}-"} if size else {})
+            try:
+                with self._open(url, headers) as response:
+                    if size and response.status_code != HTTPStatus.PARTIAL_CONTENT:
+                        raise FetchError("The source cannot continue an interrupted download.")
+                    for chunk in response.iter_bytes(_CHUNK_BYTES):
+                        size += len(chunk)
+                        if size > self._policy.max_stream_bytes:
+                            raise _too_large(self._policy.max_stream_bytes)
+                        failures = 0
+                        yield chunk
+                return
+            except _RetryableError as error:
+                failures += 1
+                self._wait(error, failures)
+
+    def _wait(self, error: _RetryableError, failures: int) -> None:
+        if failures == self._policy.max_attempts:
+            raise FetchError(f"The source failed {failures} times: {error}.") from error
+        delay = self._delay(failures, error.retry_after)
+        logger.warning(
+            "fetch failed, retrying",
+            extra={"reason": str(error), "attempt": failures, "delay_seconds": round(delay, 2)},
+        )
+        self._sleep(delay)
+
+    @contextmanager
+    def _open(self, url: str, headers: dict[str, str] | None = None) -> Iterator[httpx2.Response]:
         try:
-            with self._client.stream("GET", url) as response:
+            with self._client.stream("GET", url, headers=headers) as response:
                 if response.status_code in _RETRYABLE or response.is_server_error:
                     raise _RetryableError(f"HTTP {response.status_code}", _retry_after(response))
+                if response.status_code == HTTPStatus.NOT_FOUND:
+                    raise NotFoundError("The source answered HTTP 404.")
                 if not response.is_success:
                     raise FetchError(f"The source answered HTTP {response.status_code}.")
-                return self._read(response)
+                yield response
         except httpx2.TransportError as error:
             raise _RetryableError(type(error).__name__) from error
 
@@ -73,13 +106,17 @@ class Fetcher:
         for chunk in response.iter_bytes():
             content += chunk
             if len(content) > self._policy.max_bytes:
-                raise FetchError(f"The payload is larger than {self._policy.max_bytes} bytes.")
+                raise _too_large(self._policy.max_bytes)
         return bytes(content)
 
     def _delay(self, attempt: int, retry_after: float) -> float:
         backoff: float = self._policy.first_delay_seconds * 2 ** (attempt - 1)
         jitter = random.uniform(0, backoff / 2)  # noqa: S311 - spreads load, not a secret
         return min(max(backoff + jitter, retry_after), self._policy.max_delay_seconds)
+
+
+def _too_large(limit: int) -> FetchError:
+    return FetchError(f"The payload is larger than {limit} bytes.")
 
 
 def _retry_after(response: httpx2.Response) -> float:

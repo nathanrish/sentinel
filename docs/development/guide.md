@@ -10,7 +10,11 @@ docker compose up --build --wait
 ```
 
 Open <http://localhost:8080>. The worker collects the KEV catalogue when it starts, and then every six hours.
-After each collection it scores finished weeks and issues the forecast for next week.
+After each collection it scores finished weeks, issues the forecast for next week and updates the CVE List.
+
+The first load of the CVE List downloads 700 MB and takes several minutes. The database then grows to about
+700 MB. Set `SENTINEL_CVE_ENABLED=false` to work with KEV alone, or
+`SENTINEL_CVE_DETAIL_DAYS=90` for a database half that size.
 
 ## Develop
 
@@ -49,7 +53,7 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | --- | --- |
 | `run` | Starts the worker |
 | `update` | Collects every source and updates the forecast, once. For hosts that schedule commands |
-| `collect kev` | Collects KEV once |
+| `collect kev`, `collect cve` | Collects one source once |
 | `forecast` | Scores finished weeks and issues the next forecast, if it is due |
 | `correct-forecast <id> "<explanation>"` | Attaches a correction to a forecast, which itself stays unchanged |
 | `backtest <file>` | Tests the model on a KEV catalogue file |
@@ -64,6 +68,9 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | `SENTINEL_KEV_URL` | CISA's GitHub mirror | The KEV catalogue in JSON |
 | `SENTINEL_KEV_INTERVAL` | `PT6H` | Time between collections |
 | `SENTINEL_KEV_STALE_AFTER` | `PT24H` | Age at which the data is shown as out of date |
+| `SENTINEL_CVE_ENABLED` | `true` | Whether `run` and `update` collect the CVE List |
+| `SENTINEL_CVE_DETAIL_DAYS` | none | CVEs published longer ago keep no description, products detail or references, unless they are in KEV |
+| `SENTINEL_CVE_DATABASE_LIMIT_MB` | none | Database size at which CVE collection stops |
 | `SENTINEL_LOG_LEVEL` | `INFO` | Log level |
 
 ## Hosted deployment
@@ -77,6 +84,8 @@ only:
 | `SENTINEL_DATABASE_URL` | Supabase's session pooler, port 5432, with `?sslmode=require`. The transaction pooler breaks the collection lock |
 | `SENTINEL_SNAPSHOT_STORE` | `database` |
 | `SENTINEL_KEEP_CONNECTIONS` | `false`. The session pooler allows 15 connections, and idle API instances would hold them all |
+| `SENTINEL_CVE_DETAIL_DAYS` | `90`, as [ADR-018](../adr/018-cve-list-storage.md) explains |
+| `SENTINEL_CVE_DATABASE_LIMIT_MB` | `450`. Supabase makes a free database read-only at 500 MB |
 
 Keep Vercel Authentication set to "All Deployments". It is the only access control until M1.
 

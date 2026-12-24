@@ -12,3 +12,4 @@ accepted. Later decisions are recorded here.
 | [015](015-first-forecast.md) | Weekly KEV additions as the first forecast | Assumed, awaiting the product owner |
 | [016](016-m0-access.md) | Read-only API without accounts in M0 | Assumed, awaiting the product owner |
 | [017](017-free-hosting.md) | Free hosting on Vercel and Supabase | Accepted |
+| [018](018-cve-list-storage.md) | CVE records as a projection, within a storage limit | Accepted |

@@ -51,3 +51,6 @@ Files named `domain.py` hold business rules and import no framework, database or
 6. **Projections**, such as the current KEV list, are updated in the same transaction. They can be rebuilt.
 
 Steps 3 to 6 share one transaction, so a failed run leaves no partial data.
+
+The CVE List is the exception. It is too large to keep in every version, so it is stored as a projection with the
+hash of each record and a link to the official one. [ADR-018](../adr/018-cve-list-storage.md) explains why.

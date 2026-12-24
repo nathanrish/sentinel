@@ -278,7 +278,7 @@ As an analyst, I want forecasts scored in public view, so that I know how far to
 ## Slice 3: CVE records
 
 ### S3-01 CVE List collection
-**Status:** Planned
+**Status:** Done
 
 As an analyst, I want the full CVE List, so that coverage does not depend on NVD.
 
@@ -288,9 +288,10 @@ As an analyst, I want the full CVE List, so that coverage does not depend on NVD
 | S3-01.2 | integration | Given an interrupted first load, when it resumes, then it continues without duplicates |
 | S3-01.3 | integration | Given a day of changes, when an incremental run completes, then only changed records are processed |
 | S3-01.4 | contract | Given CISA's added container, when parsed, then its values are credited to CISA and not to the CVE's issuer |
+| S3-01.5 | unit | Given a connection lost during a large download, when it continues, then no byte is missing or repeated |
 
 ### S3-02 NVD supplement
-**Status:** Planned
+**Status:** Planned. NVD's rate limits must be confirmed at the source first
 
 As an analyst, I want NVD data where it exists, so that I gain its analysis without relying on it.
 
@@ -302,7 +303,7 @@ As an analyst, I want NVD data where it exists, so that I gain its analysis with
 | S3-02.4 | integration | Given NVD is unavailable, when a user searches, then CVE List data still works and NVD shows as stale |
 
 ### S3-03 Scores by provider
-**Status:** Planned
+**Status:** Done
 
 As an analyst, I want each score with its provider, so that disagreement stays visible.
 
@@ -313,7 +314,7 @@ As an analyst, I want each score with its provider, so that disagreement stays v
 | S3-03.3 | ui | Given several scores, when the page renders, then the provider of the highlighted score is named |
 
 ### S3-04 Search across all CVEs
-**Status:** Planned
+**Status:** Done
 
 As a user, I want fast search and filters, so that I can work across the whole list.
 
@@ -324,7 +325,7 @@ As a user, I want fast search and filters, so that I can work across the whole l
 | S3-04.3 | integration | Given 300,000 records, when a filtered first page is requested, then the 95th percentile is under 500 ms |
 
 ### S3-05 Affected products
-**Status:** Planned
+**Status:** Done
 
 As an analyst, I want affected versions as the source states them, so that I do not misread exposure.
 
@@ -332,6 +333,19 @@ As an analyst, I want affected versions as the source states them, so that I do 
 | --- | --- | --- |
 | S3-05.1 | contract | Given version ranges and default status, when parsed, then affected, unaffected and unknown stay distinct |
 | S3-05.2 | ui | Given products from two providers, when shown, then each list names its provider |
+
+### S3-06 The CVE List within a storage limit
+**Status:** Done
+
+As an operator, I want the CVE List to fit a small free database, so that hosting costs nothing.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| S3-06.1 | integration | Given a detail window, when an older CVE is stored, then its ID, name, products and scores stay searchable and its text is left out |
+| S3-06.2 | integration | Given a detail window, when a CVE is in KEV, then its full detail is kept whatever its age |
+| S3-06.3 | integration | Given a stored CVE that grows older than the window, when collection runs, then its text is removed |
+| S3-06.4 | integration | Given a database at its size limit, when CVE collection runs, then it stops with a clear reason and KEV collection still works |
+| S3-06.5 | ui | Given a CVE without its text, when it is shown, then the page says so and links to the official record |
 
 ## Slice 4: EPSS
 

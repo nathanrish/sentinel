@@ -107,7 +107,7 @@ export interface paths {
         };
         /**
          * Get Vulnerabilities
-         * @description List vulnerabilities known to be exploited, newest first.
+         * @description List vulnerabilities, by default only those known to be exploited.
          */
         get: operations["get_vulnerabilities_api_v1_vulnerabilities_get"];
         put?: never;
@@ -125,8 +125,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Vulnerability */
-        get: operations["get_vulnerability_api_v1_vulnerabilities__cve_id__get"];
+        /** Get One Vulnerability */
+        get: operations["get_one_vulnerability_api_v1_vulnerabilities__cve_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -159,6 +159,50 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AffectedProduct */
+        AffectedProduct: {
+            /** Default Status */
+            default_status: string;
+            /** Package */
+            package?: string | null;
+            /**
+             * Platforms
+             * @default []
+             */
+            platforms: string[];
+            /** Product */
+            product?: string | null;
+            /** Provider */
+            provider: string;
+            /** Vendor */
+            vendor?: string | null;
+            /**
+             * Versions
+             * @default []
+             */
+            versions: components["schemas"]["AffectedVersion"][];
+        };
+        /** AffectedVersion */
+        AffectedVersion: {
+            /**
+             * Changes
+             * @default []
+             */
+            changes: components["schemas"]["StatusChange"][];
+            /** Less Than */
+            less_than?: string | null;
+            /** Less Than Or Equal */
+            less_than_or_equal?: string | null;
+            /** Status */
+            status: string;
+            /** Type */
+            type?: string | null;
+            /**
+             * Version
+             * @default
+             */
+            version: string;
+        };
         /**
          * Classification
          * @enum {string}
@@ -173,6 +217,40 @@ export interface components {
              * Format: date-time
              */
             recorded_at: string;
+        };
+        /**
+         * CveDetail
+         * @description The CVE List's record of a CVE.
+         */
+        CveDetail: {
+            /** Affected */
+            affected: components["schemas"]["AffectedProduct"][] | null;
+            /** Content Sha256 */
+            content_sha256: string;
+            /** Description */
+            description: string | null;
+            /** Issuer */
+            issuer: string;
+            /** No Score Reason */
+            no_score_reason: string | null;
+            /** Record Url */
+            record_url: string;
+            /** References */
+            references: string[] | null;
+            /**
+             * Retrieved At
+             * Format: date-time
+             */
+            retrieved_at: string;
+            /** Scores */
+            scores: components["schemas"]["Score"][];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Weaknesses */
+            weaknesses: components["schemas"]["WeaknessClaim"][];
         };
         /** EvidenceEntry */
         EvidenceEntry: {
@@ -328,6 +406,19 @@ export interface components {
             /** Vendor */
             vendor: string;
         };
+        /**
+         * MainScore
+         * @description The issuer's score if it gave one, otherwise another provider's.
+         */
+        MainScore: {
+            /** Provider */
+            provider: string;
+            /** Score */
+            score: number;
+            severity: components["schemas"]["Severity"];
+            /** Version */
+            version: string;
+        };
         /** Outcome */
         Outcome: {
             /** Absolute Error */
@@ -399,6 +490,23 @@ export interface components {
          * @enum {string}
          */
         RunStatus: "running" | "succeeded" | "failed";
+        /** Score */
+        Score: {
+            /** Provider */
+            provider: string;
+            /** Score */
+            score: number;
+            severity: components["schemas"]["Severity"];
+            /** Vector */
+            vector: string;
+            /** Version */
+            version: string;
+        };
+        /**
+         * Severity
+         * @enum {string}
+         */
+        Severity: "none" | "low" | "medium" | "high" | "critical";
         /** SourceStatus */
         SourceStatus: {
             freshness: components["schemas"]["Freshness"];
@@ -415,6 +523,13 @@ export interface components {
             name: string;
             /** Source Version */
             source_version: string | null;
+        };
+        /** StatusChange */
+        StatusChange: {
+            /** At */
+            at: string;
+            /** Status */
+            status: string;
         };
         /** TrackRecord */
         TrackRecord: {
@@ -446,9 +561,15 @@ export interface components {
         VulnerabilityDetail: {
             /** Cve Id */
             cve_id: string;
-            kev: components["schemas"]["KevDetail"];
+            kev: components["schemas"]["KevDetail"] | null;
             /** Name */
             name: string;
+            /** Published At */
+            published_at: string | null;
+            record: components["schemas"]["CveDetail"] | null;
+            /** Rejected */
+            rejected: boolean | null;
+            score: components["schemas"]["MainScore"] | null;
         };
         /** VulnerabilityPage */
         VulnerabilityPage: {
@@ -465,9 +586,23 @@ export interface components {
         VulnerabilitySummary: {
             /** Cve Id */
             cve_id: string;
-            kev: components["schemas"]["KevSummary"];
+            kev: components["schemas"]["KevSummary"] | null;
             /** Name */
             name: string;
+            /** Products */
+            products: string | null;
+            /** Published At */
+            published_at: string | null;
+            /** Rejected */
+            rejected: boolean | null;
+            score: components["schemas"]["MainScore"] | null;
+        };
+        /** WeaknessClaim */
+        WeaknessClaim: {
+            /** Cwe Id */
+            cwe_id: string;
+            /** Provider */
+            provider: string;
         };
         /** Withheld */
         Withheld: {
@@ -633,7 +768,12 @@ export interface operations {
     get_vulnerabilities_api_v1_vulnerabilities_get: {
         parameters: {
             query?: {
+                scope?: "exploited" | "all";
                 search?: string | null;
+                severity?: components["schemas"]["Severity"] | null;
+                cwe?: string | null;
+                published_from?: string | null;
+                published_to?: string | null;
                 ransomware_only?: boolean;
                 added_from?: string | null;
                 added_to?: string | null;
@@ -667,7 +807,7 @@ export interface operations {
             };
         };
     };
-    get_vulnerability_api_v1_vulnerabilities__cve_id__get: {
+    get_one_vulnerability_api_v1_vulnerabilities__cve_id__get: {
         parameters: {
             query?: never;
             header?: never;

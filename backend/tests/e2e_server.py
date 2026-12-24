@@ -1,4 +1,4 @@
-"""Serves the API over a throwaway database that holds the recorded KEV catalogue. For browser tests."""
+"""Serves the API over a throwaway database that holds recorded data. For browser tests."""
 
 import atexit
 import os
@@ -11,11 +11,13 @@ from sqlalchemy.engine import make_url
 
 from sentinel.api.app import create_app
 from sentinel.forecasting.service import ForecastService
+from sentinel.ingestion.cve_collection import CveCollector, CveListOptions
 from sentinel.ingestion.service import CollectionService, kev_source
 from sentinel.platform.config import Settings
 from sentinel.platform.db import build_engine, build_session_factory
 from sentinel.provenance.snapshots import FileSnapshotStore
 from tests.conftest import ADMIN_URL, BACKEND
+from tests.cve_data import NOW, CveList, recorded_records
 from tests.kev_data import recorded_catalogue
 
 DATABASE = "sentinel_e2e"
@@ -46,6 +48,9 @@ def main() -> None:
     snapshots = FileSnapshotStore(settings.snapshot_dir)
     CollectionService(engine, RecordedFetcher(), snapshots).collect(kev_source("recorded"))
     ForecastService(build_session_factory(engine), settings.kev_stale_after).update()
+    cve_list = CveList()
+    cve_list.publish_archive(*recorded_records())
+    CveCollector(engine, cve_list, CveListOptions(), clock=lambda: NOW).collect()
     engine.dispose()
     uvicorn.run(create_app(settings), host="127.0.0.1", port=8000, log_config=None)
 

@@ -1,59 +1,121 @@
 """Read access to vulnerabilities."""
 
+import re
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 
-from sqlalchemy import ColumnElement, func, or_, select
+from sqlalchemy import ColumnElement, false, func, or_, outerjoin, select
 from sqlalchemy.dialects.postgresql import distinct_on
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
-from sentinel.intelligence.domain import KEV_SOURCE_ID, KevEventType
-from sentinel.intelligence.models import KevEntryRow
+from sentinel.intelligence.domain import KEV_SOURCE_ID, KevEventType, Severity
+from sentinel.intelligence.models import CVE_SEARCH_DOCUMENT, CveRecordRow, KevEntryRow
 from sentinel.provenance.models import Event, Evidence, RawRecord
+
+# The start of a shorter word would match most of the list.
+_SHORTEST_PREFIX = 3
+_START_OF_CVE_ID = re.compile(r"cve-?[\d-]*", re.IGNORECASE)
 
 
 @dataclass(frozen=True, slots=True)
-class KevFilter:
+class VulnerabilityFilter:
+    # Only what CISA lists as exploited, or every CVE.
+    exploited_only: bool = True
     search: str | None = None
+    severity: Severity | None = None
+    cwe_id: str | None = None
+    published_from: date | None = None
+    published_to: date | None = None
     ransomware_only: bool = False
     added_from: date | None = None
     added_to: date | None = None
     include_removed: bool = False
 
-    def conditions(self) -> list[ColumnElement[Any]]:
-        conditions: list[ColumnElement[Any]] = []
-        if not self.include_removed:
-            conditions.append(KevEntryRow.removed_at.is_(None))
-        if self.search:
-            columns = (KevEntryRow.cve_id, KevEntryRow.vendor, KevEntryRow.product, KevEntryRow.name)
-            conditions.append(or_(*(column.icontains(self.search, autoescape=True) for column in columns)))
-        if self.ransomware_only:
-            conditions.append(KevEntryRow.known_ransomware_use.is_(True))
-        if self.added_from:
-            conditions.append(KevEntryRow.date_added >= self.added_from)
-        if self.added_to:
-            conditions.append(KevEntryRow.date_added <= self.added_to)
-        return conditions
+
+@dataclass(frozen=True, slots=True)
+class Vulnerability:
+    """What is known about a CVE. At least one of the two is present."""
+
+    kev: KevEntryRow | None
+    record: CveRecordRow | None
 
 
-def list_kev_entries(
-    session: Session, criteria: KevFilter, limit: int, offset: int
-) -> tuple[list[KevEntryRow], int]:
-    conditions = criteria.conditions()
-    total = session.scalar(select(func.count()).select_from(KevEntryRow).where(*conditions)) or 0
-    rows = session.scalars(
-        select(KevEntryRow)
+# The two columns sort differently, so a comparison has to name one order.
+_SAME_CVE = KevEntryRow.cve_id == CveRecordRow.cve_id.collate("C")
+
+
+def list_vulnerabilities(
+    session: Session, criteria: VulnerabilityFilter, limit: int, offset: int
+) -> tuple[list[Vulnerability], int]:
+    if criteria.exploited_only:
+        source = outerjoin(KevEntryRow, CveRecordRow, _SAME_CVE)
+        order: tuple[ColumnElement[Any], ...] = (KevEntryRow.date_added.desc(), KevEntryRow.cve_id.desc())
+    else:
+        source = outerjoin(CveRecordRow, KevEntryRow, _SAME_CVE)
+        order = (CveRecordRow.published_at.desc().nulls_last(), CveRecordRow.cve_id.desc())
+    conditions = _conditions(criteria)
+    total = session.scalar(select(func.count()).select_from(source).where(*conditions)) or 0
+    rows = session.execute(
+        select(KevEntryRow, CveRecordRow)
+        .select_from(source)
         .where(*conditions)
-        .order_by(KevEntryRow.date_added.desc(), KevEntryRow.cve_id.desc())
+        .order_by(*order)
         .limit(limit)
         .offset(offset)
+        .options(defer(CveRecordRow.details), defer(CveRecordRow.description))
     )
-    return list(rows), total
+    return [Vulnerability(kev, record) for kev, record in rows], total
 
 
-def get_kev_entry(session: Session, cve_id: str) -> KevEntryRow | None:
-    return session.get(KevEntryRow, cve_id)
+def _conditions(criteria: VulnerabilityFilter) -> list[ColumnElement[Any]]:
+    conditions: list[ColumnElement[Any]] = []
+    if criteria.exploited_only and not criteria.include_removed:
+        conditions.append(KevEntryRow.removed_at.is_(None))
+    if criteria.search:
+        search = _search_kev if criteria.exploited_only else _search_records
+        conditions.append(search(criteria.search))
+    if criteria.severity:
+        conditions.append(CveRecordRow.cvss_severity == criteria.severity)
+    if criteria.cwe_id:
+        conditions.append(CveRecordRow.cwe_ids.contains([criteria.cwe_id]))
+    if criteria.published_from:
+        conditions.append(CveRecordRow.published_at >= _start_of(criteria.published_from))
+    if criteria.published_to:
+        conditions.append(CveRecordRow.published_at < _start_of(criteria.published_to) + timedelta(days=1))
+    if criteria.ransomware_only:
+        conditions.append(KevEntryRow.known_ransomware_use.is_(True))
+    if criteria.added_from:
+        conditions.append(KevEntryRow.date_added >= criteria.added_from)
+    if criteria.added_to:
+        conditions.append(KevEntryRow.date_added <= criteria.added_to)
+    return conditions
+
+
+def _start_of(day: date) -> datetime:
+    return datetime.combine(day, time(), UTC)
+
+
+def _search_kev(text: str) -> ColumnElement[Any]:
+    columns = (KevEntryRow.cve_id, KevEntryRow.vendor, KevEntryRow.product, KevEntryRow.name)
+    return or_(*(column.icontains(text, autoescape=True) for column in columns))
+
+
+def _search_records(text: str) -> ColumnElement[Any]:
+    """Match the start of an ID, or records that hold every word. Too many records to scan each one."""
+    if _START_OF_CVE_ID.fullmatch(text):
+        return CveRecordRow.cve_id.startswith(text.upper(), autoescape=True)
+    words = re.findall(r"\w+", text)
+    if not words:
+        return false()
+    # Each word is letters and digits only, so it cannot be read as an operator.
+    query = " & ".join(f"{word}:*" if len(word) >= _SHORTEST_PREFIX else word for word in words)
+    return CVE_SEARCH_DOCUMENT.bool_op("@@")(func.to_tsquery(query))
+
+
+def get_vulnerability(session: Session, cve_id: str) -> Vulnerability | None:
+    kev, record = session.get(KevEntryRow, cve_id), session.get(CveRecordRow, cve_id)
+    return Vulnerability(kev, record) if kev or record else None
 
 
 def list_kev_dates_as_of(session: Session, moment: datetime) -> list[date]:

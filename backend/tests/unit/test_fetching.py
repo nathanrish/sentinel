@@ -1,8 +1,9 @@
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 
 import httpx2
 import pytest
 
+from sentinel.ingestion import fetching
 from sentinel.ingestion.domain import FetchError
 from sentinel.ingestion.fetching import Fetcher, FetchPolicy
 
@@ -14,11 +15,11 @@ class Server:
 
     def __init__(self, *replies: httpx2.Response | Exception) -> None:
         self.replies = list(replies)
-        self.requests = 0
+        self.received: list[httpx2.Request] = []
 
-    def __call__(self, _: httpx2.Request) -> httpx2.Response:
-        reply = self.replies[min(self.requests, len(self.replies) - 1)]
-        self.requests += 1
+    def __call__(self, request: httpx2.Request) -> httpx2.Response:
+        reply = self.replies[min(len(self.received), len(self.replies) - 1)]
+        self.received.append(request)
         if isinstance(reply, Exception):
             raise reply
         return reply
@@ -62,7 +63,7 @@ def test_retries_have_a_limit(fetcher: Callable[..., Fetcher], waits: list[float
     server = Server(httpx2.Response(500))
     with pytest.raises(FetchError, match="failed 3 times: HTTP 500"):
         fetcher(server, max_attempts=3).fetch(URL)
-    assert server.requests == 3
+    assert len(server.received) == 3
     assert len(waits) == 2
 
 
@@ -82,7 +83,7 @@ def test_permanent_failure_is_not_retried(fetcher: Callable[..., Fetcher], statu
     server = Server(httpx2.Response(status))
     with pytest.raises(FetchError, match=f"HTTP {status}"):
         fetcher(server).fetch(URL)
-    assert server.requests == 1
+    assert len(server.received) == 1
 
 
 @pytest.mark.case("S1-01.4")
@@ -90,3 +91,44 @@ def test_oversized_payload_is_refused(fetcher: Callable[..., Fetcher]) -> None:
     server = Server(httpx2.Response(200, content=b"x" * 101))
     with pytest.raises(FetchError, match="larger than 100 bytes"):
         fetcher(server, max_bytes=100).fetch(URL)
+
+
+class BreakingStream(httpx2.SyncByteStream):
+    """Sends some bytes and then loses the connection."""
+
+    def __init__(self, content: bytes) -> None:
+        self.content = content
+
+    def __iter__(self) -> Iterator[bytes]:
+        yield self.content
+        raise httpx2.ReadError("lost")
+
+
+@pytest.mark.case("S3-01.5")
+def test_interrupted_stream_continues_from_the_same_byte(
+    fetcher: Callable[..., Fetcher], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(fetching, "_CHUNK_BYTES", 2)
+    server = Server(
+        httpx2.Response(200, stream=BreakingStream(b"abcde")),
+        httpx2.Response(503),
+        httpx2.Response(206, content=b"efg"),
+    )
+    # "e" was received but not yet passed on, so it is asked for again.
+    assert b"".join(fetcher(server).stream(URL)) == b"abcdefg"
+    assert [request.headers.get("Range") for request in server.received] == [None, "bytes=4-", "bytes=4-"]
+
+
+def test_stream_stops_if_the_source_starts_again(fetcher: Callable[..., Fetcher]) -> None:
+    content = b"a" * fetching._CHUNK_BYTES
+    server = Server(
+        httpx2.Response(200, stream=BreakingStream(content)), httpx2.Response(200, content=content)
+    )
+    with pytest.raises(FetchError, match="cannot continue"):
+        list(fetcher(server).stream(URL))
+
+
+def test_stream_has_a_size_limit(fetcher: Callable[..., Fetcher]) -> None:
+    server = Server(httpx2.Response(200, content=b"12345"))
+    with pytest.raises(FetchError, match="larger than 4 bytes"):
+        list(fetcher(server, max_stream_bytes=4).stream(URL))

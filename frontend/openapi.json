@@ -1,6 +1,132 @@
 {
   "components": {
     "schemas": {
+      "AffectedProduct": {
+        "properties": {
+          "default_status": {
+            "title": "Default Status",
+            "type": "string"
+          },
+          "package": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package"
+          },
+          "platforms": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Platforms",
+            "type": "array"
+          },
+          "product": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor"
+          },
+          "versions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AffectedVersion"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "provider",
+          "default_status"
+        ],
+        "title": "AffectedProduct",
+        "type": "object"
+      },
+      "AffectedVersion": {
+        "properties": {
+          "changes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/StatusChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "less_than": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Less Than"
+          },
+          "less_than_or_equal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Less Than Or Equal"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "version": {
+            "default": "",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "AffectedVersion",
+        "type": "object"
+      },
       "Classification": {
         "enum": [
           "observed",
@@ -28,6 +154,112 @@
           "explanation"
         ],
         "title": "Correction",
+        "type": "object"
+      },
+      "CveDetail": {
+        "description": "The CVE List's record of a CVE.",
+        "properties": {
+          "affected": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AffectedProduct"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Affected"
+          },
+          "content_sha256": {
+            "title": "Content Sha256",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "issuer": {
+            "title": "Issuer",
+            "type": "string"
+          },
+          "no_score_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No Score Reason"
+          },
+          "record_url": {
+            "title": "Record Url",
+            "type": "string"
+          },
+          "references": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "References"
+          },
+          "retrieved_at": {
+            "format": "date-time",
+            "title": "Retrieved At",
+            "type": "string"
+          },
+          "scores": {
+            "items": {
+              "$ref": "#/components/schemas/Score"
+            },
+            "title": "Scores",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "weaknesses": {
+            "items": {
+              "$ref": "#/components/schemas/WeaknessClaim"
+            },
+            "title": "Weaknesses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "issuer",
+          "description",
+          "updated_at",
+          "scores",
+          "no_score_reason",
+          "weaknesses",
+          "affected",
+          "references",
+          "record_url",
+          "retrieved_at",
+          "content_sha256"
+        ],
+        "title": "CveDetail",
         "type": "object"
       },
       "EvidenceEntry": {
@@ -395,6 +627,34 @@
         "title": "KevSummary",
         "type": "object"
       },
+      "MainScore": {
+        "description": "The issuer's score if it gave one, otherwise another provider's.",
+        "properties": {
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "version",
+          "score",
+          "severity"
+        ],
+        "title": "MainScore",
+        "type": "object"
+      },
       "Outcome": {
         "properties": {
           "absolute_error": {
@@ -616,6 +876,49 @@
         "title": "RunStatus",
         "type": "string"
       },
+      "Score": {
+        "properties": {
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "vector": {
+            "title": "Vector",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "version",
+          "score",
+          "severity",
+          "vector"
+        ],
+        "title": "Score",
+        "type": "object"
+      },
+      "Severity": {
+        "enum": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ],
+        "title": "Severity",
+        "type": "string"
+      },
       "SourceStatus": {
         "properties": {
           "freshness": {
@@ -682,6 +985,24 @@
           "last_failure"
         ],
         "title": "SourceStatus",
+        "type": "object"
+      },
+      "StatusChange": {
+        "properties": {
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "status"
+        ],
+        "title": "StatusChange",
         "type": "object"
       },
       "TrackRecord": {
@@ -785,17 +1106,71 @@
             "type": "string"
           },
           "kev": {
-            "$ref": "#/components/schemas/KevDetail"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KevDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CveDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rejected": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejected"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MainScore"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "cve_id",
           "name",
-          "kev"
+          "published_at",
+          "rejected",
+          "score",
+          "kev",
+          "record"
         ],
         "title": "VulnerabilityDetail",
         "type": "object"
@@ -838,19 +1213,92 @@
             "type": "string"
           },
           "kev": {
-            "$ref": "#/components/schemas/KevSummary"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KevSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "products": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Products"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "rejected": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejected"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MainScore"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "cve_id",
           "name",
+          "products",
+          "published_at",
+          "rejected",
+          "score",
           "kev"
         ],
         "title": "VulnerabilitySummary",
+        "type": "object"
+      },
+      "WeaknessClaim": {
+        "properties": {
+          "cwe_id": {
+            "title": "Cwe Id",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "cwe_id"
+        ],
+        "title": "WeaknessClaim",
         "type": "object"
       },
       "Withheld": {
@@ -1075,9 +1523,23 @@
     },
     "/api/v1/vulnerabilities": {
       "get": {
-        "description": "List vulnerabilities known to be exploited, newest first.",
+        "description": "List vulnerabilities, by default only those known to be exploited.",
         "operationId": "get_vulnerabilities_api_v1_vulnerabilities_get",
         "parameters": [
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "exploited",
+              "enum": [
+                "exploited",
+                "all"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
           {
             "in": "query",
             "name": "search",
@@ -1093,6 +1555,73 @@
                 }
               ],
               "title": "Search"
+            }
+          },
+          {
+            "in": "query",
+            "name": "severity",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Severity"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severity"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cwe",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^CWE-\\d{1,5}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cwe"
+            }
+          },
+          {
+            "in": "query",
+            "name": "published_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Published From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "published_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Published To"
             }
           },
           {
@@ -1204,7 +1733,7 @@
     },
     "/api/v1/vulnerabilities/{cve_id}": {
       "get": {
-        "operationId": "get_vulnerability_api_v1_vulnerabilities__cve_id__get",
+        "operationId": "get_one_vulnerability_api_v1_vulnerabilities__cve_id__get",
         "parameters": [
           {
             "in": "path",
@@ -1250,7 +1779,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Get Vulnerability",
+        "summary": "Get One Vulnerability",
         "tags": [
           "vulnerabilities"
         ]
