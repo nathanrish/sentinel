@@ -76,6 +76,7 @@ only:
 | --- | --- |
 | `SENTINEL_DATABASE_URL` | Supabase's session pooler, port 5432, with `?sslmode=require`. The transaction pooler breaks the collection lock |
 | `SENTINEL_SNAPSHOT_STORE` | `database` |
+| `SENTINEL_KEEP_CONNECTIONS` | `false`. The session pooler allows 15 connections, and idle API instances would hold them all |
 
 Keep Vercel Authentication set to "All Deployments". It is the only access control until M1.
 

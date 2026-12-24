@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="SENTINEL_", frozen=True, hide_input_in_errors=True)
 
     database_url: SecretStr
+    # Turn off where many short-lived processes share a database with few connections.
+    keep_connections: bool = True
     snapshot_store: Literal["directory", "database"] = "directory"
     snapshot_dir: Path = Path("var/snapshots")
     heartbeat_file: Path = Path("var/worker-heartbeat")
