@@ -33,7 +33,7 @@
   ],
   "schedules": {
     "kev": {
-      "schedule": "20 */6 * * *",
+      "schedule": "35 3-21/6 * * *",
       "root": "backend/",
       "entrypoint": "Dockerfile",
       "run": ["sentinel", "update"]
