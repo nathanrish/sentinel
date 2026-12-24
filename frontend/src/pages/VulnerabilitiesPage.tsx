@@ -5,7 +5,7 @@ import { api, type Severity, type VulnerabilityPage } from "../api/client";
 import { QueryState } from "../components/QueryState";
 import { Score } from "../components/Score";
 import { SourceNotice } from "../components/SourceNotice";
-import { formatCount, formatDate, UNKNOWN } from "../format";
+import { formatCount, formatDate, formatProbability, UNKNOWN } from "../format";
 
 const PAGE_SIZE = 25;
 const SEARCH_DELAY_MS = 300;
@@ -263,6 +263,7 @@ function Results({ page, filters }: { page: VulnerabilityPage; filters: Filters 
     "Name",
     "Vendor and product",
     "CVSS",
+    "EPSS",
     ...(filters.all ? ["Published", "In KEV"] : ["Added", "Ransomware use"]),
   ];
   return (
@@ -282,53 +283,62 @@ function Results({ page, filters }: { page: VulnerabilityPage; filters: Filters 
             </tr>
           </thead>
           <tbody>
-            {page.items.map(({ cve_id, name, kev, products, score, published_at, rejected }) => (
-              <tr key={cve_id} className="border-t border-line align-top">
-                <th scope="row" className="whitespace-nowrap px-4 py-3 font-medium">
-                  <Link
-                    to={`/vulnerabilities/${cve_id}`}
-                    className="text-link tabular-nums underline-offset-4 hover:underline"
-                  >
-                    {cve_id}
-                  </Link>
-                  {kev && !kev.listed && (
-                    <span className="block text-sm text-warning">Removed from KEV</span>
-                  )}
-                  {rejected && <span className="block text-sm text-warning">Rejected</span>}
-                </th>
-                <td className="px-4 py-3">{name}</td>
-                <td className="px-4 py-3">
-                  {kev ? (
+            {page.items.map(
+              ({ cve_id, name, kev, products, score, epss, published_at, rejected }) => (
+                <tr key={cve_id} className="border-t border-line align-top">
+                  <th scope="row" className="whitespace-nowrap px-4 py-3 font-medium">
+                    <Link
+                      to={`/vulnerabilities/${cve_id}`}
+                      className="text-link tabular-nums underline-offset-4 hover:underline"
+                    >
+                      {cve_id}
+                    </Link>
+                    {kev && !kev.listed && (
+                      <span className="block text-sm text-warning">Removed from KEV</span>
+                    )}
+                    {rejected && <span className="block text-sm text-warning">Rejected</span>}
+                  </th>
+                  <td className="px-4 py-3">{name}</td>
+                  <td className="px-4 py-3">
+                    {kev ? (
+                      <>
+                        {kev.vendor}
+                        <span className="block text-sm text-muted">{kev.product}</span>
+                      </>
+                    ) : (
+                      <span className="line-clamp-2">{products || UNKNOWN}</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3">
+                    <Score score={score} />
+                  </td>
+                  <td className="px-4 py-3 tabular-nums">
+                    {epss ? (
+                      formatProbability(epss.score)
+                    ) : (
+                      <span className="text-muted">Not scored</span>
+                    )}
+                  </td>
+                  {filters.all ? (
                     <>
-                      {kev.vendor}
-                      <span className="block text-sm text-muted">{kev.product}</span>
+                      <td className="whitespace-nowrap px-4 py-3">{formatDate(published_at)}</td>
+                      <td className="px-4 py-3">{kev?.listed ? "Yes" : "Not listed"}</td>
                     </>
                   ) : (
-                    <span className="line-clamp-2">{products || UNKNOWN}</span>
+                    <>
+                      <td className="whitespace-nowrap px-4 py-3">{formatDate(kev?.date_added)}</td>
+                      <td className="px-4 py-3">
+                        {kev?.ransomware_use === "known" ? (
+                          <span className="font-medium text-critical">Known</span>
+                        ) : (
+                          <span className="text-muted">{UNKNOWN}</span>
+                        )}
+                      </td>
+                    </>
                   )}
-                </td>
-                <td className="px-4 py-3">
-                  <Score score={score} />
-                </td>
-                {filters.all ? (
-                  <>
-                    <td className="whitespace-nowrap px-4 py-3">{formatDate(published_at)}</td>
-                    <td className="px-4 py-3">{kev?.listed ? "Yes" : "Not listed"}</td>
-                  </>
-                ) : (
-                  <>
-                    <td className="whitespace-nowrap px-4 py-3">{formatDate(kev?.date_added)}</td>
-                    <td className="px-4 py-3">
-                      {kev?.ransomware_use === "known" ? (
-                        <span className="font-medium text-critical">Known</span>
-                      ) : (
-                        <span className="text-muted">{UNKNOWN}</span>
-                      )}
-                    </td>
-                  </>
-                )}
-              </tr>
-            ))}
+                </tr>
+              ),
+            )}
           </tbody>
         </table>
       </div>

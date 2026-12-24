@@ -1,16 +1,31 @@
 """Read access to vulnerabilities."""
 
 import re
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 
-from sqlalchemy import ColumnElement, false, func, or_, outerjoin, select
-from sqlalchemy.dialects.postgresql import distinct_on
+from sqlalchemy import ColumnElement, Integer, cast, false, func, or_, outerjoin, select
+from sqlalchemy.dialects.postgresql import ARRAY, TEXT, distinct_on
 from sqlalchemy.orm import Session, defer
 
-from sentinel.intelligence.domain import KEV_SOURCE_ID, KevEventType, Severity
-from sentinel.intelligence.models import CVE_SEARCH_DOCUMENT, CveRecordRow, KevEntryRow
+from sentinel.intelligence.domain import (
+    KEV_SOURCE_ID,
+    EpssPoint,
+    EpssScore,
+    KevEventType,
+    Severity,
+    epss_history,
+)
+from sentinel.intelligence.models import (
+    CVE_SEARCH_DOCUMENT,
+    CveRecordRow,
+    EpssBlockRow,
+    EpssChangeRow,
+    EpssDayRow,
+    KevEntryRow,
+)
 from sentinel.provenance.models import Event, Evidence, RawRecord
 
 # The start of a shorter word would match most of the list.
@@ -116,6 +131,44 @@ def _search_records(text: str) -> ColumnElement[Any]:
 def get_vulnerability(session: Session, cve_id: str) -> Vulnerability | None:
     kev, record = session.get(KevEntryRow, cve_id), session.get(CveRecordRow, cve_id)
     return Vulnerability(kev, record) if kev or record else None
+
+
+def current_epss(session: Session, cve_ids: Collection[str]) -> dict[str, EpssScore]:
+    """The latest score of each CVE that has one."""
+    latest = session.scalars(select(EpssDayRow).order_by(EpssDayRow.day.desc()).limit(1)).first()
+    if latest is None:
+        return {}
+    wanted = select(func.unnest(cast(list(cve_ids), ARRAY(TEXT))).label("cve_id")).subquery()
+    position = cast(func.right(wanted.c.cve_id, 3), Integer) + 1
+    rows = session.execute(
+        select(wanted.c.cve_id, EpssBlockRow.scores[position], EpssBlockRow.percentiles[position]).join(
+            EpssBlockRow, EpssBlockRow.prefix == func.left(wanted.c.cve_id, -3).collate("C")
+        )
+    )
+    return {
+        cve_id: EpssScore(score, percentile, latest.day, latest.model_version)
+        for cve_id, score, percentile in rows
+        if score is not None
+    }
+
+
+def get_epss_history(session: Session, cve_id: str) -> list[EpssPoint]:
+    """Empty if the CVE never had a score, or if its history is not kept (ADR-019)."""
+    changes = {
+        day: score
+        for day, score in session.execute(
+            select(EpssChangeRow.day, EpssChangeRow.score).where(EpssChangeRow.cve_id == cve_id)
+        )
+    }
+    if not changes:
+        return []
+    days = session.execute(select(EpssDayRow.day, EpssDayRow.model_version).order_by(EpssDayRow.day)).all()
+    model_starts: dict[date, str] = {}
+    previous = None
+    for day, version in days:
+        if version != previous:
+            model_starts[day] = previous = version
+    return epss_history(changes, model_starts, last_day=days[-1].day)
 
 
 def list_kev_dates_as_of(session: Session, moment: datetime) -> list[date]:

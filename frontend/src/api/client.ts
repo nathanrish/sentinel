@@ -4,6 +4,7 @@ import type { components, paths } from "./schema";
 export type VulnerabilityPage = components["schemas"]["VulnerabilityPage"];
 export type VulnerabilityDetail = components["schemas"]["VulnerabilityDetail"];
 export type Severity = components["schemas"]["Severity"];
+export type EpssHistoryPoint = components["schemas"]["EpssHistoryPoint"];
 export type MainScore = components["schemas"]["MainScore"];
 export type CveDetail = components["schemas"]["CveDetail"];
 export type AffectedProduct = components["schemas"]["AffectedProduct"];
@@ -61,6 +62,13 @@ export const api = {
   vulnerability: (cveId: string, signal: AbortSignal) =>
     unwrap(
       client.GET("/api/v1/vulnerabilities/{cve_id}", {
+        params: { path: { cve_id: cveId } },
+        signal,
+      }),
+    ),
+  epssHistory: (cveId: string, signal: AbortSignal) =>
+    unwrap(
+      client.GET("/api/v1/vulnerabilities/{cve_id}/epss", {
         params: { path: { cve_id: cveId } },
         signal,
       }),

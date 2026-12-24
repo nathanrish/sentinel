@@ -17,7 +17,7 @@ from sqlalchemy import (
     literal_column,
     text,
 )
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TEXT
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, REAL, TEXT
 from sqlalchemy.orm import Mapped, mapped_column
 
 from sentinel.platform.db import Base
@@ -111,3 +111,35 @@ class CveRecordRow(Base):
 
 
 CVE_SEARCH_DOCUMENT: ColumnElement[Any] = literal_column(_search_document("cve_records."))
+
+
+class EpssDayRow(Base):
+    """A daily EPSS file that was read (ADR-019)."""
+
+    __tablename__ = "epss_days"
+
+    day: Mapped[date] = mapped_column(primary_key=True)
+    model_version: Mapped[str]
+    content_sha256: Mapped[bytes]
+    retrieved_at: Mapped[datetime] = mapped_column(_Timestamp)
+
+
+class EpssBlockRow(Base):
+    """The current scores of up to 1,000 CVEs whose IDs differ only in the last three digits."""
+
+    __tablename__ = "epss_blocks"
+
+    # The CVE ID without those digits, which are the position in the arrays.
+    prefix: Mapped[str] = mapped_column(String(collation="C"), primary_key=True)
+    scores: Mapped[list[float | None]] = mapped_column(ARRAY(REAL))
+    percentiles: Mapped[list[float | None]] = mapped_column(ARRAY(REAL))
+
+
+class EpssChangeRow(Base):
+    """A day on which the score of a CVE changed. The score is null if the source stopped giving one."""
+
+    __tablename__ = "epss_changes"
+
+    cve_id: Mapped[str] = mapped_column(String(collation="C"), primary_key=True)
+    day: Mapped[date] = mapped_column(primary_key=True)
+    score: Mapped[float | None] = mapped_column(REAL)

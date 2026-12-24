@@ -82,7 +82,9 @@ def test_update_runs_the_whole_job_once(
     monkeypatch.setenv("SENTINEL_SNAPSHOT_STORE", "database")
     monkeypatch.setenv("SENTINEL_SNAPSHOT_DIR", str(settings.snapshot_dir))
     monkeypatch.setenv("SENTINEL_KEV_URL", feed_url + path)
-    monkeypatch.setenv("SENTINEL_CVE_ENABLED", "false")  # The CVE List comes from the real network.
+    # These two come from the real network.
+    monkeypatch.setenv("SENTINEL_CVE_ENABLED", "false")
+    monkeypatch.setenv("SENTINEL_EPSS_ENABLED", "false")
     get_settings.cache_clear()
     try:
         assert main(["update"]) == exit_code

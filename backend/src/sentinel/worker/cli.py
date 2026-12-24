@@ -4,7 +4,7 @@ import argparse
 import signal
 import sys
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import timedelta
 from functools import partial
 from pathlib import Path
@@ -15,6 +15,7 @@ from sqlalchemy import Engine
 
 from sentinel.forecasting.service import ForecastService
 from sentinel.ingestion.cve_collection import CveCollector, CveListOptions
+from sentinel.ingestion.epss_collection import EpssCollector, EpssOptions
 from sentinel.ingestion.fetching import Fetcher, build_http_client
 from sentinel.ingestion.runs import CollectionResult
 from sentinel.ingestion.service import CollectionService, kev_source
@@ -33,7 +34,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     commands.add_parser("healthcheck", help="exit with 0 if the worker is alive")
     commands.add_parser("update", help="collect every source and update the forecast, once")
     collect = commands.add_parser("collect", help="collect one source now")
-    collect.add_argument("source", choices=["kev", "cve"])
+    collect.add_argument("source", choices=["kev", "cve", "epss"])
     commands.add_parser("forecast", help="score finished weeks and issue the next forecast")
     correct = commands.add_parser("correct-forecast", help="attach a correction to an issued forecast")
     correct.add_argument("forecast_id", type=UUID)
@@ -70,37 +71,59 @@ def _collect(
     with build_http_client() as client:
         fetcher = Fetcher(client)
         service = CollectionService(engine, fetcher, _snapshot_store(settings, engine))
-        collect_kev = partial(service.collect, kev_source(settings.kev_url))
-        collect_cve = CveCollector(engine, fetcher, _cve_options(settings)).collect
+        collectors: dict[str, Callable[[], CollectionResult]] = {
+            "kev": partial(service.collect, kev_source(settings.kev_url)),
+            "cve": CveCollector(engine, fetcher, _cve_options(settings)).collect,
+            "epss": EpssCollector(engine, fetcher, _epss_options(settings)).collect,
+        }
         if source is not None:
-            return _exit_code(collect_kev() if source == "kev" else collect_cve())
+            return _exit_code(collectors[source]())
 
-        def update_everything() -> int:
-            """Collect KEV, forecast, then collect the CVE List. A failure does not stop the later steps."""
-            try:
-                kev = collect_kev()
-            finally:
-                try:
-                    forecasts.update()
-                finally:
-                    # Last, because it is the longest and the forecast must not wait for it.
-                    cve = collect_cve() if settings.cve_enabled else CollectionResult.SKIPPED
-            return max(_exit_code(kev), _exit_code(cve))
-
+        # The forecast must not wait for the long collections. EPSS uses dates from the CVE List.
+        steps: list[Callable[[], CollectionResult | None]] = [collectors["kev"], forecasts.update]
+        if settings.cve_enabled:
+            steps.append(collectors["cve"])
+        if settings.epss_enabled:
+            steps.append(collectors["epss"])
+        update = partial(_run_all, steps)
         if command == "run":
-            _run_forever(settings, {"update": Job(update_everything, settings.kev_interval)})
+            _run_forever(settings, {"update": Job(update, settings.kev_interval)})
             return 0
-        return update_everything()
+        return update()
 
 
-def _exit_code(result: CollectionResult) -> int:
+def _run_all(steps: Sequence[Callable[[], CollectionResult | None]]) -> int:
+    """Run every step, also after one fails."""
+    code, errors = 0, []
+    for step in steps:
+        try:
+            code = max(code, _exit_code(step()))
+        except Exception as error:
+            errors.append(error)
+    if errors:
+        raise ExceptionGroup("The update did not finish", errors)
+    return code
+
+
+def _exit_code(result: CollectionResult | None) -> int:
     return 1 if result is CollectionResult.FAILED else 0
 
 
+def _detail_window(settings: Settings) -> timedelta | None:
+    return None if settings.cve_detail_days is None else timedelta(days=settings.cve_detail_days)
+
+
+def _epss_options(settings: Settings) -> EpssOptions:
+    return EpssOptions(
+        backfill_days=settings.epss_backfill_days,
+        history_window=_detail_window(settings),
+        database_limit_mb=settings.cve_database_limit_mb,
+    )
+
+
 def _cve_options(settings: Settings) -> CveListOptions:
-    days = settings.cve_detail_days
     return CveListOptions(
-        detail_window=None if days is None else timedelta(days=days),
+        detail_window=_detail_window(settings),
         database_limit_mb=settings.cve_database_limit_mb,
     )
 

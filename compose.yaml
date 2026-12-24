@@ -8,6 +8,7 @@ x-backend: &backend
   environment:
     SENTINEL_DATABASE_URL: postgresql+psycopg://sentinel:${SENTINEL_DB_PASSWORD:?Set SENTINEL_DB_PASSWORD}@db:5432/sentinel
     SENTINEL_CVE_ENABLED: ${SENTINEL_CVE_ENABLED:-true}
+    SENTINEL_EPSS_ENABLED: ${SENTINEL_EPSS_ENABLED:-true}
   restart: unless-stopped
   read_only: true
   tmpfs: [/tmp]

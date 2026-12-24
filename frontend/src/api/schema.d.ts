@@ -135,6 +135,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vulnerabilities/{cve_id}/epss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Vulnerability Epss History
+         * @description List the days on which the EPSS score or its model changed, oldest first, and the latest day.
+         */
+        get: operations["get_vulnerability_epss_history_api_v1_vulnerabilities__cve_id__epss_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/vulnerabilities/{cve_id}/evidence": {
         parameters: {
             query?: never;
@@ -251,6 +271,38 @@ export interface components {
             updated_at: string;
             /** Weaknesses */
             weaknesses: components["schemas"]["WeaknessClaim"][];
+        };
+        /**
+         * EpssEstimate
+         * @description FIRST's estimate of the probability that a CVE is exploited within 30 days.
+         */
+        EpssEstimate: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Model Version */
+            model_version: string;
+            /** Percentile */
+            percentile: number;
+            /** Score */
+            score: number;
+        };
+        /**
+         * EpssHistoryPoint
+         * @description A score that holds until the next point. Null from the day on which it was no longer given.
+         */
+        EpssHistoryPoint: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Model Version */
+            model_version: string;
+            /** Score */
+            score: number | null;
         };
         /** EvidenceEntry */
         EvidenceEntry: {
@@ -561,6 +613,7 @@ export interface components {
         VulnerabilityDetail: {
             /** Cve Id */
             cve_id: string;
+            epss: components["schemas"]["EpssEstimate"] | null;
             kev: components["schemas"]["KevDetail"] | null;
             /** Name */
             name: string;
@@ -586,6 +639,7 @@ export interface components {
         VulnerabilitySummary: {
             /** Cve Id */
             cve_id: string;
+            epss: components["schemas"]["EpssEstimate"] | null;
             kev: components["schemas"]["KevSummary"] | null;
             /** Name */
             name: string;
@@ -825,6 +879,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VulnerabilityDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_vulnerability_epss_history_api_v1_vulnerabilities__cve_id__epss_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cve_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EpssHistoryPoint"][];
                 };
             };
             /** @description Not Found */

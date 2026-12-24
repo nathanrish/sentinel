@@ -15,9 +15,10 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from sentinel.ingestion.adapters import cve_list
-from sentinel.ingestion.domain import ChangeCounts, NotFoundError, StorageLimitError
+from sentinel.ingestion.domain import ChangeCounts, NotFoundError
 from sentinel.ingestion.fetching import Fetcher
 from sentinel.ingestion.runs import CollectionResult, RunRecorder, utc_now
+from sentinel.ingestion.storage import require_space
 from sentinel.intelligence.domain import CveRecord
 from sentinel.intelligence.models import CveRecordRow, KevEntryRow
 from sentinel.platform.db import build_session_factory
@@ -78,7 +79,7 @@ class CveCollector:
         return self._runs.record(_CveListSource(), self._run)
 
     def _run(self, run_id: UUID) -> None:
-        self._require_space()
+        require_space(self._sessions, self._options.database_limit_mb)
         self._remove_old_detail()
         progress = _Progress()
         since = self._last_position()
@@ -180,7 +181,7 @@ class CveCollector:
                 yield _row(record, digest, self._clock(), detailed=recent or record.cve_id in exploited)
 
         for batch in batched(rows(), _BATCH_SIZE, strict=False):
-            self._require_space()
+            require_space(self._sessions, self._options.database_limit_mb)
             with self._sessions.begin() as session:
                 counts = _save(session, batch)
             progress.added += counts.added
@@ -212,17 +213,6 @@ class CveCollector:
                 )
                 .values(description=None, details=None)
                 .execution_options(synchronize_session=False)
-            )
-
-    def _require_space(self) -> None:
-        limit = self._options.database_limit_mb
-        if limit is None:
-            return
-        with self._sessions() as session:
-            size = (session.scalar(select(func.pg_database_size(func.current_database()))) or 0) / 1024**2
-        if size > limit:
-            raise StorageLimitError(
-                f"The database holds {size:.0f} MB, above the limit of {limit} MB set for the CVE List."
             )
 
 

@@ -339,6 +339,6 @@ def test_a_full_database_stops_only_the_cve_list(
     run = last_run(session_factory)
     assert run.error_code == "storage_limit"
     assert run.error_summary is not None
-    assert run.error_summary.endswith("above the limit of 1 MB set for the CVE List.")
+    assert run.error_summary.endswith("above the limit of 1 MB set for this source.")
     assert stored(session_factory) == {}
     assert kev.collect(catalogue(entries(1))) is CollectionResult.SUCCEEDED
