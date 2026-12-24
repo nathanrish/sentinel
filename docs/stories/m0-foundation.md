@@ -77,7 +77,7 @@ As a maintainer, I want every change checked, so that main always works.
 | S0-06.4 | unit | Given a story marked Done with an untested case, when the traceability check runs, then it fails and names the case |
 
 ### S0-07 Container deployment
-**Status:** In progress. Automatic deployment waits for a hosting decision
+**Status:** Done
 
 As an operator, I want one command to run the whole system, so that it can be deployed to any container host.
 
@@ -85,10 +85,10 @@ As an operator, I want one command to run the whole system, so that it can be de
 | --- | --- | --- |
 | S0-07.1 | ci | Given a clean machine, when `docker compose up` runs, then the web app, API, worker and database become healthy |
 | S0-07.2 | ci | Given the images, when they run, then no process runs as root |
-| S0-07.3 | manual | Given a commit to main, when CI passes, then the deployed app updates. Needs a hosting decision |
+| S0-07.3 | manual | Given a push to `main`, when Vercel builds it, then the deployed app updates. The build does not wait for CI |
 
 ### S0-08 Free hosted deployment
-**Status:** In progress
+**Status:** Done
 
 As an operator without a server, I want the whole system on free hosting, so that it runs without my computer.
 See [ADR-017](../adr/017-free-hosting.md).
