@@ -17,7 +17,10 @@ from sentinel.intelligence.domain import NVD_SOURCE_ID, CvssScore, NvdAnalysis
 SOURCE_ID = NVD_SOURCE_ID
 SOURCE_NAME = "National Vulnerability Database (NVD), NIST"
 HOMEPAGE_URL = "https://nvd.nist.gov"
-LICENCE = "Public domain. Not endorsed or certified by the NVD."
+# NVD asks applications to display the second sentence.
+LICENCE = (
+    "Public domain. This product uses data from the NVD API but is not endorsed or certified by the NVD."
+)
 
 _URL = "https://services.nvd.nist.gov/rest/json/cves/2.0/"
 PAGE_SIZE = 2000
