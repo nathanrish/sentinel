@@ -52,5 +52,6 @@ Files named `domain.py` hold business rules and import no framework, database or
 
 Steps 3 to 6 share one transaction, so a failed run leaves no partial data.
 
-The CVE List is the exception. It is too large to keep in every version, so it is stored as a projection with the
+The CVE List and EPSS are exceptions. The CVE List is too large to keep in every version, so it is stored as a projection with the
 hash of each record and a link to the official one. [ADR-018](../adr/018-cve-list-storage.md) explains why.
+EPSS is stored as current scores and a list of changes, as [ADR-019](../adr/019-epss-storage.md) explains.

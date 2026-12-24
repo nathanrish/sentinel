@@ -94,9 +94,11 @@ class Fetcher:
                 if response.status_code in _RETRYABLE or response.is_server_error:
                     raise _RetryableError(f"HTTP {response.status_code}", _retry_after(response))
                 if response.status_code == HTTPStatus.NOT_FOUND:
-                    raise NotFoundError("The source answered HTTP 404.")
+                    raise NotFoundError("The source answered HTTP 404.", response.status_code)
                 if not response.is_success:
-                    raise FetchError(f"The source answered HTTP {response.status_code}.")
+                    raise FetchError(
+                        f"The source answered HTTP {response.status_code}.", response.status_code
+                    )
                 yield response
         except httpx2.TransportError as error:
             raise _RetryableError(type(error).__name__) from error

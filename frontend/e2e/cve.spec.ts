@@ -9,4 +9,6 @@ test("[S3-04.1] a user finds a CVE outside KEV and sees who scored it", async ({
   await page.getByRole("link", { name: "CVE-2026-35458" }).click();
   await expect(page.getByRole("heading", { name: "CVE-2026-35458" })).toBeVisible();
   await expect(page.getByText("GitHub_M").first()).toBeVisible();
+  await expect(page.getByText("0.61%").first()).toBeVisible();
+  await expect(page.getByText("New model", { exact: true })).toBeVisible();
 });

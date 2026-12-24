@@ -262,6 +262,68 @@
         "title": "CveDetail",
         "type": "object"
       },
+      "EpssEstimate": {
+        "description": "FIRST's estimate of the probability that a CVE is exploited within 30 days.",
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "percentile": {
+            "title": "Percentile",
+            "type": "number"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "score",
+          "percentile",
+          "day",
+          "model_version"
+        ],
+        "title": "EpssEstimate",
+        "type": "object"
+      },
+      "EpssHistoryPoint": {
+        "description": "A score that holds until the next point. Null from the day on which it was no longer given.",
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          }
+        },
+        "required": [
+          "day",
+          "score",
+          "model_version"
+        ],
+        "title": "EpssHistoryPoint",
+        "type": "object"
+      },
       "EvidenceEntry": {
         "properties": {
           "classification": {
@@ -1105,6 +1167,16 @@
             "title": "Cve Id",
             "type": "string"
           },
+          "epss": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EpssEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "kev": {
             "anyOf": [
               {
@@ -1169,6 +1241,7 @@
           "published_at",
           "rejected",
           "score",
+          "epss",
           "kev",
           "record"
         ],
@@ -1211,6 +1284,16 @@
           "cve_id": {
             "title": "Cve Id",
             "type": "string"
+          },
+          "epss": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EpssEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "kev": {
             "anyOf": [
@@ -1278,6 +1361,7 @@
           "published_at",
           "rejected",
           "score",
+          "epss",
           "kev"
         ],
         "title": "VulnerabilitySummary",
@@ -1780,6 +1864,65 @@
           }
         },
         "summary": "Get One Vulnerability",
+        "tags": [
+          "vulnerabilities"
+        ]
+      }
+    },
+    "/api/v1/vulnerabilities/{cve_id}/epss": {
+      "get": {
+        "description": "List the days on which the EPSS score or its model changed, oldest first, and the latest day.",
+        "operationId": "get_vulnerability_epss_history_api_v1_vulnerabilities__cve_id__epss_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cve_id",
+            "required": true,
+            "schema": {
+              "maxLength": 30,
+              "pattern": "^CVE-\\d{4}-\\d{4,}$",
+              "title": "Cve Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EpssHistoryPoint"
+                  },
+                  "title": "Response Get Vulnerability Epss History Api V1 Vulnerabilities  Cve Id  Epss Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Vulnerability Epss History",
         "tags": [
           "vulnerabilities"
         ]

@@ -350,7 +350,7 @@ As an operator, I want the CVE List to fit a small free database, so that hostin
 ## Slice 4: EPSS
 
 ### S4-01 Daily EPSS collection
-**Status:** Planned
+**Status:** Done
 
 As an analyst, I want daily EPSS scores, so that I can see estimated exploitation probability.
 
@@ -360,9 +360,11 @@ As an analyst, I want daily EPSS scores, so that I can see estimated exploitatio
 | S4-01.2 | integration | Given a daily file, when collected twice, then scores are not duplicated |
 | S4-01.3 | integration | Given a missed day, when collection resumes, then the gap is filled from the archive |
 | S4-01.4 | contract | Given a score outside 0 to 1, when parsed, then the row is rejected and reported |
+| S4-01.5 | integration | Given a day that was never published, when collection fills a gap, then the other days are still saved |
+| S4-01.6 | integration | Given a detail window, when scores are saved, then every CVE has its current score and only recent and KEV entries have history |
 
 ### S4-02 EPSS history
-**Status:** Planned
+**Status:** Done
 
 As an analyst, I want score history with model changes marked, so that I do not mistake them for risk changes.
 
@@ -373,7 +375,7 @@ As an analyst, I want score history with model changes marked, so that I do not 
 | S4-02.3 | ui | Given a CVE without a score, when shown, then it reads "Not scored" and not 0% |
 
 ### S4-03 Separate signals
-**Status:** Planned
+**Status:** Done
 
 As an analyst, I want CVSS, EPSS and KEV kept apart, so that severity, likelihood and evidence are not confused.
 

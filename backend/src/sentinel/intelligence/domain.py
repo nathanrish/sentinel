@@ -1,5 +1,7 @@
 """Vulnerability concepts."""
 
+from bisect import bisect_right
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
 from enum import StrEnum
@@ -7,6 +9,7 @@ from typing import Any
 
 KEV_SOURCE_ID = "cisa-kev"
 CVE_LIST_SOURCE_ID = "cve-list"
+EPSS_SOURCE_ID = "epss"
 
 
 class KevEventType(StrEnum):
@@ -90,3 +93,40 @@ class CveRecord:
     def main_score(self) -> CvssScore | None:
         """The issuer's score if it gave one, and among those the newest CVSS version."""
         return max(self.scores, key=lambda item: (item.provider == self.issuer, item.version), default=None)
+
+
+@dataclass(frozen=True, slots=True)
+class EpssScore:
+    """The estimated probability that a CVE is exploited within 30 days."""
+
+    score: float
+    # The share of all scored CVEs with the same or a lower score.
+    percentile: float
+    day: date
+    model_version: str
+
+
+@dataclass(frozen=True, slots=True)
+class EpssPoint:
+    day: date
+    # None from the day on which the source stopped scoring the CVE.
+    score: float | None
+    model_version: str
+
+
+def epss_history(
+    changes: Mapping[date, float | None], model_starts: Mapping[date, str], last_day: date
+) -> list[EpssPoint]:
+    """The points of a score that stays the same between them.
+
+    A model change adds a point even if the score did not move, so that each point's model is right until
+    the next one.
+    """
+    starts = sorted(model_starts)
+    points: list[EpssPoint] = []
+    score: float | None = None
+    for day in sorted({*changes, *starts, last_day}):
+        score = changes.get(day, score)
+        if points or day in changes:
+            points.append(EpssPoint(day, score, model_starts[starts[bisect_right(starts, day) - 1]]))
+    return points

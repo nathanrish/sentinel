@@ -8,11 +8,13 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from sentinel.api.dependencies import SessionDep
 from sentinel.api.errors import Problem
-from sentinel.intelligence.domain import CvssScore, Severity, Weakness
+from sentinel.intelligence.domain import CvssScore, EpssScore, Severity, Weakness
 from sentinel.intelligence.models import CveRecordRow, KevEntryRow
 from sentinel.intelligence.queries import (
     Vulnerability,
     VulnerabilityFilter,
+    current_epss,
+    get_epss_history,
     get_vulnerability,
     list_vulnerabilities,
 )
@@ -62,6 +64,27 @@ class MainScore(BaseModel):
     severity: Severity
 
 
+class EpssEstimate(BaseModel):
+    """FIRST's estimate of the probability that a CVE is exploited within 30 days."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    score: float
+    percentile: float
+    day: date
+    model_version: str
+
+
+class EpssHistoryPoint(BaseModel):
+    """A score that holds until the next point. Null from the day on which it was no longer given."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    day: date
+    score: float | None
+    model_version: str
+
+
 class VulnerabilitySummary(BaseModel):
     cve_id: str
     name: str
@@ -70,6 +93,7 @@ class VulnerabilitySummary(BaseModel):
     # Withdrawn by its issuer. Null when the CVE List has not been collected.
     rejected: bool | None
     score: MainScore | None
+    epss: EpssEstimate | None
     kev: KevSummary | None
 
 
@@ -129,6 +153,7 @@ class VulnerabilityDetail(BaseModel):
     published_at: datetime | None
     rejected: bool | None
     score: MainScore | None
+    epss: EpssEstimate | None
     kev: KevDetail | None
     # Null when the CVE List has no record of it, or has not been collected.
     record: CveDetail | None
@@ -178,7 +203,7 @@ def _main_score(record: CveRecordRow | None) -> MainScore | None:
     )
 
 
-def _summary(item: Vulnerability) -> VulnerabilitySummary:
+def _summary(item: Vulnerability, epss: EpssScore | None) -> VulnerabilitySummary:
     kev, record = item.kev, item.record
     return VulnerabilitySummary(
         cve_id=_identity(item).cve_id,
@@ -187,6 +212,7 @@ def _summary(item: Vulnerability) -> VulnerabilitySummary:
         published_at=record.published_at if record else None,
         rejected=record.rejected if record else None,
         score=_main_score(record),
+        epss=EpssEstimate.model_validate(epss) if epss else None,
         kev=_kev_summary(kev) if kev else None,
     )
 
@@ -264,8 +290,12 @@ def get_vulnerabilities(
         include_removed=query.include_removed,
     )
     rows, total = list_vulnerabilities(session, criteria, query.limit, query.offset)
+    epss = current_epss(session, [_identity(row).cve_id for row in rows])
     return VulnerabilityPage(
-        items=[_summary(row) for row in rows], total=total, limit=query.limit, offset=query.offset
+        items=[_summary(row, epss.get(_identity(row).cve_id)) for row in rows],
+        total=total,
+        limit=query.limit,
+        offset=query.offset,
     )
 
 
@@ -274,16 +304,26 @@ def get_one_vulnerability(session: SessionDep, cve_id: CveId) -> VulnerabilityDe
     item = get_vulnerability(session, cve_id)
     if item is None:
         raise HTTPException(404, "SENTINEL has no record of this CVE.")
-    summary = _summary(item)
+    summary = _summary(item, current_epss(session, [cve_id]).get(cve_id))
     return VulnerabilityDetail(
         cve_id=summary.cve_id,
         name=summary.name,
         published_at=summary.published_at,
         rejected=summary.rejected,
         score=summary.score,
+        epss=summary.epss,
         kev=_kev_detail(item.kev) if item.kev else None,
         record=_cve_detail(item.record) if item.record else None,
     )
+
+
+@router.get("/{cve_id}/epss", responses={404: {"model": Problem}})
+def get_vulnerability_epss_history(session: SessionDep, cve_id: CveId) -> list[EpssHistoryPoint]:
+    """List the days on which the EPSS score or its model changed, oldest first, and the latest day."""
+    points = get_epss_history(session, cve_id)
+    if not points and get_vulnerability(session, cve_id) is None:
+        raise HTTPException(404, "SENTINEL has no record of this CVE.")
+    return [EpssHistoryPoint.model_validate(point) for point in points]
 
 
 @router.get("/{cve_id}/evidence", responses={404: {"model": Problem}})

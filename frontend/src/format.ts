@@ -16,6 +16,18 @@ export function formatShare(value: number | null | undefined): string {
   return value === null || value === undefined ? UNKNOWN : `${Math.round(value * 100)}%`;
 }
 
+/** Format a small probability without rounding it to an impossible 0% or a certain 100%. */
+export function formatProbability(value: number): string {
+  const percent = value * 100;
+  if (percent > 99.9) {
+    return "over 99.9%";
+  }
+  if (percent < 0.01) {
+    return "under 0.01%";
+  }
+  return `${percent.toFixed(percent < 1 ? 2 : 1)}%`;
+}
+
 export function formatDecimal(value: number | null | undefined, digits = 1): string {
   return value === null || value === undefined ? UNKNOWN : value.toFixed(digits);
 }

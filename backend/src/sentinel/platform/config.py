@@ -27,9 +27,13 @@ class Settings(BaseSettings):
     kev_stale_after: timedelta = Field(default=timedelta(hours=24), gt=timedelta(minutes=1))
 
     cve_enabled: bool = True
-    # CVEs published longer ago keep only what is needed to find them, unless they are in KEV.
+    # CVEs published longer ago keep only what is needed to find them and no EPSS history, unless in KEV.
     cve_detail_days: int | None = Field(default=None, ge=30)
     cve_database_limit_mb: int | None = Field(default=None, gt=0)
+
+    epss_enabled: bool = True
+    # How far back the first collection reads. Older files have another format.
+    epss_backfill_days: int = Field(default=90, ge=0, le=1000)
 
     @field_validator("database_url")
     @classmethod

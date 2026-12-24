@@ -4,6 +4,7 @@ import { MemoryRouter, useLocation } from "react-router";
 import { vi } from "vitest";
 import { App } from "../App";
 import type {
+  EpssHistoryPoint,
   EvidenceEntry,
   Forecast,
   ForecastOverview,
@@ -43,6 +44,7 @@ export const detail: VulnerabilityDetail = {
   published_at: "2026-12-18T09:00:00Z",
   rejected: false,
   score: { provider: "acme", version: "4.0", score: 8.7, severity: "high" },
+  epss: { score: 0.0475, percentile: 0.9236, day: "2026-12-24", model_version: "v2026.06.15" },
   record: {
     issuer: "acme",
     description: "The record's description.",
@@ -104,6 +106,7 @@ export const page: VulnerabilityPage = {
       published_at: detail.published_at,
       rejected: detail.rejected,
       score: detail.score,
+      epss: detail.epss,
       kev: detail.kev,
     },
   ],
@@ -111,6 +114,12 @@ export const page: VulnerabilityPage = {
   limit: 25,
   offset: 0,
 };
+
+export const epssHistory: EpssHistoryPoint[] = [
+  { day: "2026-06-10", score: 0.02, model_version: "v2025.03.14" },
+  { day: "2026-06-15", score: 0.04, model_version: "v2026.06.15" },
+  { day: "2026-12-24", score: 0.0475, model_version: "v2026.06.15" },
+];
 
 export const evidence: EvidenceEntry = {
   event_type: "kev_listed",
@@ -169,6 +178,7 @@ export function stubApi(overrides: Record<string, Handler> = {}): URL[] {
     "/api/v1/forecasts/kev-weekly": forecastOverview,
     "/api/v1/vulnerabilities": page,
     [`/api/v1/vulnerabilities/${detail.cve_id}`]: detail,
+    [`/api/v1/vulnerabilities/${detail.cve_id}/epss`]: epssHistory,
     [`/api/v1/vulnerabilities/${detail.cve_id}/evidence`]: [evidence],
     ...overrides,
   };

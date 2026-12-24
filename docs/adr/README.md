@@ -13,3 +13,4 @@ accepted. Later decisions are recorded here.
 | [016](016-m0-access.md) | Read-only API without accounts in M0 | Assumed, awaiting the product owner |
 | [017](017-free-hosting.md) | Free hosting on Vercel and Supabase | Accepted |
 | [018](018-cve-list-storage.md) | CVE records as a projection, within a storage limit | Accepted |
+| [019](019-epss-storage.md) | EPSS as current scores and a list of changes | Accepted |
