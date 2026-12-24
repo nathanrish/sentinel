@@ -200,7 +200,7 @@ As an operator, I want collection to run by itself, so that data stays current.
 ## Slice 2: forecast and ledger
 
 ### S2-01 Weekly KEV dataset
-**Status:** Planned
+**Status:** Done
 
 As a researcher, I want weekly counts built only from what was known at the time, so that tests are honest.
 
@@ -212,7 +212,7 @@ As a researcher, I want weekly counts built only from what was known at the time
 | S2-01.4 | integration | Given the same snapshot and cutoff, when the dataset is built twice, then its hash is identical |
 
 ### S2-02 Baseline model
-**Status:** Planned
+**Status:** Done
 
 As a researcher, I want a simple calibrated baseline, so that later models have a bar to beat.
 
@@ -224,7 +224,7 @@ As a researcher, I want a simple calibrated baseline, so that later models have 
 | S2-02.4 | unit | Given a distribution, when an 80% interval is requested, then it holds at least 80% of the probability |
 
 ### S2-03 Rolling backtest
-**Status:** Planned
+**Status:** Done
 
 As a researcher, I want a reproducible backtest, so that anyone can check the numbers.
 
@@ -235,7 +235,7 @@ As a researcher, I want a reproducible backtest, so that anyone can check the nu
 | S2-03.3 | unit | Given two models, when they are compared, then the report includes a 95% interval on the score difference |
 
 ### S2-04 Immutable prediction ledger
-**Status:** Planned
+**Status:** Done
 
 As an analyst, I want issued forecasts locked, so that the track record cannot be rewritten.
 
@@ -248,7 +248,7 @@ As an analyst, I want issued forecasts locked, so that the track record cannot b
 | S2-04.5 | integration | Given an error found later, when it is corrected, then a linked correction is added and the original stays |
 
 ### S2-05 Outcome scoring and forecast screen
-**Status:** Planned
+**Status:** Done
 
 As an analyst, I want forecasts scored in public view, so that I know how far to trust them.
 

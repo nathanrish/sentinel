@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from apscheduler.schedulers.background import BackgroundScheduler
 
-from sentinel.worker.scheduler import Job, schedule_jobs
+from sentinel.worker.scheduler import Job, schedule_jobs, stop
 
 
 @pytest.mark.case("S1-08.1")
@@ -33,3 +33,11 @@ def test_failing_job_is_logged_and_does_not_stop_the_worker(
 
     assert "scheduled job failed" in caplog.text
     assert (tmp_path / "beat").exists()
+
+
+def test_a_repeated_stop_signal_is_harmless() -> None:
+    scheduler = BackgroundScheduler(timezone="UTC")
+    scheduler.start()
+    stop(scheduler)
+    stop(scheduler)
+    assert not scheduler.running

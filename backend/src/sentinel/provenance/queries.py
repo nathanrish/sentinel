@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
 from sentinel.provenance.domain import RunStatus
@@ -85,3 +85,25 @@ def list_evidence(session: Session, entity_type: str, key: str) -> list[Evidence
         .order_by(Event.observed_at.desc(), Evidence.id.desc())
     )
     return [EvidenceItem(*row) for row in rows]
+
+
+def _complete_runs(source_id: str) -> Select[SourceRun]:
+    """Successful runs that accepted every record, so that counts drawn from them miss nothing."""
+    return select(SourceRun).where(
+        SourceRun.source_id == source_id,
+        SourceRun.status == RunStatus.SUCCEEDED,
+        SourceRun.records_rejected == 0,
+    )
+
+
+def latest_complete_run(session: Session, source_id: str) -> SourceRun | None:
+    return session.scalar(_complete_runs(source_id).order_by(SourceRun.started_at.desc()).limit(1))
+
+
+def first_complete_run_since(session: Session, source_id: str, moment: datetime) -> SourceRun | None:
+    return session.scalar(
+        _complete_runs(source_id)
+        .where(SourceRun.started_at >= moment)
+        .order_by(SourceRun.started_at)
+        .limit(1)
+    )

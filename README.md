@@ -19,6 +19,7 @@ One Python package runs as two processes, an API and a worker, with PostgreSQL a
 | `docs/architecture/` | [System overview](docs/architecture/overview.md) and module rules |
 | `docs/adr/` | [Architecture decisions](docs/adr/README.md) |
 | `docs/stories/` | [Stories with test cases](docs/stories/README.md) |
+| `docs/research/` | [How the forecast model was tested](docs/research/kev-weekly-baseline.md) |
 | `docs/handover/` | The original product specification |
 
 ## Get started

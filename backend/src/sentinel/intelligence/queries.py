@@ -1,13 +1,16 @@
 """Read access to vulnerabilities."""
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 
 from sqlalchemy import ColumnElement, func, or_, select
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
+from sentinel.intelligence.domain import KEV_SOURCE_ID, KevEventType
 from sentinel.intelligence.models import KevEntryRow
+from sentinel.provenance.models import Event, Evidence, RawRecord
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,3 +54,22 @@ def list_kev_entries(
 
 def get_kev_entry(session: Session, cve_id: str) -> KevEntryRow | None:
     return session.get(KevEntryRow, cve_id)
+
+
+def list_kev_dates_as_of(session: Session, moment: datetime) -> list[date]:
+    """The listing date of every entry that was in the catalogue at that moment, as SENTINEL saw it."""
+    latest = (
+        select(Event.event_type, RawRecord.payload["dateAdded"].astext.label("date_added"))
+        .join(Evidence, Evidence.event_id == Event.id)
+        .join(RawRecord, RawRecord.id == Evidence.raw_record_id)
+        .where(
+            RawRecord.source_id == KEV_SOURCE_ID,
+            Event.event_type.in_(list(KevEventType)),
+            Event.observed_at <= moment,
+        )
+        .ext(distinct_on(Event.entity_id))
+        .order_by(Event.entity_id, Event.observed_at.desc())
+        .subquery()
+    )
+    rows = session.scalars(select(latest.c.date_added).where(latest.c.event_type != KevEventType.REMOVED))
+    return [date.fromisoformat(value) for value in rows]

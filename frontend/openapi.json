@@ -11,6 +11,25 @@
         "title": "Classification",
         "type": "string"
       },
+      "Correction": {
+        "properties": {
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recorded_at",
+          "explanation"
+        ],
+        "title": "Correction",
+        "type": "object"
+      },
       "EvidenceEntry": {
         "properties": {
           "classification": {
@@ -66,6 +85,136 @@
           "content_sha256"
         ],
         "title": "EvidenceEntry",
+        "type": "object"
+      },
+      "Forecast": {
+        "properties": {
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/Correction"
+            },
+            "title": "Corrections",
+            "type": "array"
+          },
+          "data_cutoff": {
+            "format": "date-time",
+            "title": "Data Cutoff",
+            "type": "string"
+          },
+          "expected": {
+            "title": "Expected",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "interval_level": {
+            "title": "Interval Level",
+            "type": "number"
+          },
+          "issued_at": {
+            "format": "date-time",
+            "title": "Issued At",
+            "type": "string"
+          },
+          "lower": {
+            "title": "Lower",
+            "type": "integer"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Outcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "upper": {
+            "title": "Upper",
+            "type": "integer"
+          },
+          "week_end": {
+            "format": "date",
+            "title": "Week End",
+            "type": "string"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "week_start",
+          "week_end",
+          "model_version",
+          "issued_at",
+          "data_cutoff",
+          "expected",
+          "interval_level",
+          "lower",
+          "upper",
+          "outcome",
+          "corrections"
+        ],
+        "title": "Forecast",
+        "type": "object"
+      },
+      "ForecastOverview": {
+        "properties": {
+          "earlier": {
+            "items": {
+              "$ref": "#/components/schemas/Forecast"
+            },
+            "title": "Earlier",
+            "type": "array"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Forecast"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_week_start": {
+            "format": "date",
+            "title": "Next Week Start",
+            "type": "string"
+          },
+          "track_record": {
+            "$ref": "#/components/schemas/TrackRecord"
+          },
+          "withheld": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Withheld"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "next_week_start",
+          "next",
+          "withheld",
+          "track_record",
+          "earlier"
+        ],
+        "title": "ForecastOverview",
         "type": "object"
       },
       "Freshness": {
@@ -244,6 +393,52 @@
           "listed"
         ],
         "title": "KevSummary",
+        "type": "object"
+      },
+      "Outcome": {
+        "properties": {
+          "absolute_error": {
+            "title": "Absolute Error",
+            "type": "number"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "log_score": {
+            "title": "Log Score",
+            "type": "number"
+          },
+          "scored_at": {
+            "format": "date-time",
+            "title": "Scored At",
+            "type": "string"
+          },
+          "snapshot_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Sha256"
+          },
+          "within_interval": {
+            "title": "Within Interval",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "count",
+          "absolute_error",
+          "log_score",
+          "within_interval",
+          "scored_at",
+          "snapshot_sha256"
+        ],
+        "title": "Outcome",
         "type": "object"
       },
       "Problem": {
@@ -489,6 +684,60 @@
         "title": "SourceStatus",
         "type": "object"
       },
+      "TrackRecord": {
+        "properties": {
+          "coverage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage"
+          },
+          "log_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Log Score"
+          },
+          "mean_absolute_error": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Absolute Error"
+          },
+          "scored": {
+            "title": "Scored",
+            "type": "integer"
+          },
+          "small_sample": {
+            "title": "Small Sample",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "scored",
+          "log_score",
+          "mean_absolute_error",
+          "coverage",
+          "small_sample"
+        ],
+        "title": "TrackRecord",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -603,6 +852,25 @@
         ],
         "title": "VulnerabilitySummary",
         "type": "object"
+      },
+      "Withheld": {
+        "properties": {
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recorded_at",
+          "reason"
+        ],
+        "title": "Withheld",
+        "type": "object"
       }
     }
   },
@@ -612,6 +880,52 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/forecasts/kev-weekly": {
+      "get": {
+        "description": "How many CVEs CISA will add to KEV next week, and how earlier forecasts did.",
+        "operationId": "get_kev_weekly_api_v1_forecasts_kev_weekly_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 52,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Kev Weekly",
+        "tags": [
+          "forecasts"
+        ]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "description": "Say that the process is running. Does not use the database.",

@@ -1,6 +1,7 @@
 import threading
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from uuid import uuid4
 
 import pytest
 from tests.kev_data import catalogue, entries
@@ -43,5 +44,20 @@ def test_exit_code_shows_the_result(
     get_settings.cache_clear()
     try:
         assert main(["collect", "kev"]) == exit_code
+    finally:
+        get_settings.cache_clear()
+
+
+@pytest.mark.usefixtures("engine")
+def test_forecast_commands(
+    monkeypatch: pytest.MonkeyPatch, settings: Settings, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("SENTINEL_DATABASE_URL", settings.database_url.get_secret_value())
+    get_settings.cache_clear()
+    try:
+        assert main(["forecast"]) == 0
+        assert "KEV has never been collected completely." in capsys.readouterr().out
+        assert main(["correct-forecast", str(uuid4()), "A note."]) == 1
+        assert "There is no forecast" in capsys.readouterr().err
     finally:
         get_settings.cache_clear()

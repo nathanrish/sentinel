@@ -1,20 +1,25 @@
-"""Command line: `sentinel run` starts the worker, `sentinel collect <source>` collects once."""
+"""Command line: `sentinel run` starts the worker. `sentinel --help` lists the other commands."""
 
 import argparse
 import signal
+import sys
 import time
 from collections.abc import Sequence
 from functools import partial
+from pathlib import Path
+from uuid import UUID
 
 from apscheduler.schedulers.blocking import BlockingScheduler
 
+from sentinel.forecasting.service import ForecastService
 from sentinel.ingestion.fetching import Fetcher, build_http_client
 from sentinel.ingestion.service import CollectionResult, CollectionService, kev_source
 from sentinel.platform.config import Settings, get_settings
-from sentinel.platform.db import build_engine
+from sentinel.platform.db import build_engine, build_session_factory
 from sentinel.platform.logging import configure_logging
 from sentinel.provenance.snapshots import FileSnapshotStore
-from sentinel.worker.scheduler import HEARTBEAT_INTERVAL, Job, schedule_jobs
+from sentinel.worker.backtest_report import backtest_report
+from sentinel.worker.scheduler import HEARTBEAT_INTERVAL, Job, schedule_jobs, stop
 
 
 def main(arguments: Sequence[str] | None = None) -> int:
@@ -24,7 +29,17 @@ def main(arguments: Sequence[str] | None = None) -> int:
     commands.add_parser("healthcheck", help="exit with 0 if the worker is alive")
     collect = commands.add_parser("collect", help="collect one source now")
     collect.add_argument("source", choices=["kev"])
-    command = parser.parse_args(arguments).command
+    commands.add_parser("forecast", help="score finished weeks and issue the next forecast")
+    correct = commands.add_parser("correct-forecast", help="attach a correction to an issued forecast")
+    correct.add_argument("forecast_id", type=UUID)
+    correct.add_argument("explanation")
+    test = commands.add_parser("backtest", help="test the forecast model on a KEV catalogue file")
+    test.add_argument("catalogue", type=Path, help="the JSON file, which may be compressed with gzip")
+    options = parser.parse_args(arguments)
+    command = options.command
+    if command == "backtest":
+        print(backtest_report(options.catalogue))
+        return 0
 
     settings = get_settings()
     configure_logging(settings.log_level)
@@ -33,22 +48,45 @@ def main(arguments: Sequence[str] | None = None) -> int:
 
     engine = build_engine(settings)
     try:
+        forecasts = ForecastService(build_session_factory(engine), settings.kev_stale_after)
+        if command == "forecast":
+            forecasts.update()
+            return 0
+        if command == "correct-forecast":
+            return _correct(forecasts, options.forecast_id, options.explanation)
         with build_http_client() as client:
             service = CollectionService(engine, Fetcher(client), FileSnapshotStore(settings.snapshot_dir))
             collect_kev = partial(service.collect, kev_source(settings.kev_url))
             if command == "collect":
                 return 1 if collect_kev() is CollectionResult.FAILED else 0
-            _run_forever(settings, {"collect-kev": Job(collect_kev, settings.kev_interval)})
+
+            def collect_and_forecast() -> None:
+                # A failed collection still leaves weeks to score and may make a forecast stale.
+                try:
+                    collect_kev()
+                finally:
+                    forecasts.update()
+
+            _run_forever(settings, {"kev": Job(collect_and_forecast, settings.kev_interval)})
             return 0
     finally:
         engine.dispose()
+
+
+def _correct(forecasts: ForecastService, forecast_id: UUID, explanation: str) -> int:
+    try:
+        forecasts.correct(forecast_id, explanation)
+    except (LookupError, ValueError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    return 0
 
 
 def _run_forever(settings: Settings, jobs: dict[str, Job]) -> None:
     scheduler = BlockingScheduler(timezone="UTC")
     schedule_jobs(scheduler, jobs, settings.heartbeat_file)
     for signal_number in (signal.SIGTERM, signal.SIGINT):
-        signal.signal(signal_number, lambda *_: scheduler.shutdown(wait=False))
+        signal.signal(signal_number, lambda *_: stop(scheduler))
     scheduler.start()
 
 

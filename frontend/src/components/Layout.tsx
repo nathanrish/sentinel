@@ -2,6 +2,7 @@ import { NavLink, Outlet } from "react-router";
 
 const LINKS = [
   { to: "/vulnerabilities", label: "Exploited vulnerabilities" },
+  { to: "/forecast", label: "KEV forecast" },
   { to: "/sources", label: "Sources" },
 ];
 

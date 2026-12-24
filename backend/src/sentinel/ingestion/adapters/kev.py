@@ -15,9 +15,9 @@ from sentinel.ingestion.domain import (
     RejectedRecord,
     SourceRecord,
 )
-from sentinel.intelligence.domain import KevEntry
+from sentinel.intelligence.domain import KEV_SOURCE_ID, KevEntry
 
-SOURCE_ID = "cisa-kev"
+SOURCE_ID = KEV_SOURCE_ID
 SOURCE_NAME = "CISA Known Exploited Vulnerabilities"
 HOMEPAGE_URL = "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
 LICENCE = "CC0-1.0"

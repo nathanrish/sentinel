@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum
 
+KEV_SOURCE_ID = "cisa-kev"
+
 
 class KevEventType(StrEnum):
     LISTED = "kev_listed"

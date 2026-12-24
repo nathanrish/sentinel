@@ -10,6 +10,7 @@ docker compose up --build --wait
 ```
 
 Open <http://localhost:8080>. The worker collects the KEV catalogue when it starts, and then every six hours.
+After each collection it scores finished weeks and issues the forecast for next week.
 
 ## Develop
 
@@ -39,6 +40,18 @@ development server. Never point it at a production server.
 | `make api-types` | Updates the frontend's types after an API change |
 
 On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by hand.
+
+## Commands
+
+`uv run sentinel <command>`, or `docker compose exec worker sentinel <command>`:
+
+| Command | Does |
+| --- | --- |
+| `run` | Starts the worker |
+| `collect kev` | Collects KEV once |
+| `forecast` | Scores finished weeks and issues the next forecast, if it is due |
+| `correct-forecast <id> "<explanation>"` | Attaches a correction to a forecast, which itself stays unchanged |
+| `backtest <file>` | Tests the model on a KEV catalogue file |
 
 ## Settings
 

@@ -5,6 +5,8 @@ import { vi } from "vitest";
 import { App } from "../App";
 import type {
   EvidenceEntry,
+  Forecast,
+  ForecastOverview,
   SourceStatus,
   VulnerabilityDetail,
   VulnerabilityPage,
@@ -58,6 +60,35 @@ export const evidence: EvidenceEntry = {
   content_sha256: "ab".repeat(32),
 };
 
+export const forecast: Forecast = {
+  id: "7c5e8f0a-3f0c-4b57-9a83-1f1f4f0b8a01",
+  week_start: "2026-12-28",
+  week_end: "2027-01-03",
+  model_version: "kev-weekly-negbin13/1",
+  issued_at: "2026-12-23T19:05:00Z",
+  data_cutoff: "2026-12-23T19:00:00Z",
+  expected: 11.23,
+  interval_level: 0.8,
+  lower: 4,
+  upper: 19,
+  outcome: null,
+  corrections: [],
+};
+
+export const forecastOverview: ForecastOverview = {
+  next_week_start: "2026-12-28",
+  next: forecast,
+  withheld: null,
+  track_record: {
+    scored: 0,
+    log_score: null,
+    mean_absolute_error: null,
+    coverage: null,
+    small_sample: true,
+  },
+  earlier: [],
+};
+
 type Reply = { status: number; body: unknown };
 type Handler = unknown | ((url: URL) => unknown);
 
@@ -72,6 +103,7 @@ export function stubApi(overrides: Record<string, Handler> = {}): URL[] {
   const handlers: Record<string, Handler> = {
     "/api/v1/sources": [source],
     "/api/v1/sources/cisa-kev/runs": [],
+    "/api/v1/forecasts/kev-weekly": forecastOverview,
     "/api/v1/vulnerabilities": page,
     [`/api/v1/vulnerabilities/${detail.cve_id}`]: detail,
     [`/api/v1/vulnerabilities/${detail.cve_id}/evidence`]: [evidence],

@@ -1,0 +1,58 @@
+"""Read access to the prediction ledger."""
+
+from dataclasses import dataclass
+from datetime import date
+
+from sqlalchemy import Integer, cast, func, select
+from sqlalchemy.orm import Session, joinedload, selectinload
+
+from sentinel.forecasting.models import Forecast, ForecastOutcome, WithheldForecast
+
+
+@dataclass(frozen=True, slots=True)
+class TrackRecord:
+    """Averages over scored forecasts. They are None until one is scored."""
+
+    scored: int
+    log_score: float | None
+    mean_absolute_error: float | None
+    coverage: float | None
+
+
+def list_forecasts(session: Session, model_version: str, limit: int) -> list[Forecast]:
+    return list(
+        session.scalars(
+            select(Forecast)
+            .where(Forecast.model_version == model_version)
+            .options(
+                joinedload(Forecast.outcome).joinedload(ForecastOutcome.run),
+                selectinload(Forecast.corrections),
+            )
+            .order_by(Forecast.week_start.desc())
+            .limit(limit)
+        )
+    )
+
+
+def latest_withheld(session: Session, model_version: str, week: date) -> WithheldForecast | None:
+    return session.scalar(
+        select(WithheldForecast)
+        .where(WithheldForecast.model_version == model_version, WithheldForecast.week_start == week)
+        .order_by(WithheldForecast.recorded_at.desc())
+        .limit(1)
+    )
+
+
+def track_record(session: Session, model_version: str) -> TrackRecord:
+    row = session.execute(
+        select(
+            func.count(),
+            func.avg(ForecastOutcome.log_score),
+            func.avg(ForecastOutcome.absolute_error),
+            func.avg(cast(ForecastOutcome.within_interval, Integer)),
+        )
+        .join(Forecast, Forecast.id == ForecastOutcome.forecast_id)
+        .where(Forecast.model_version == model_version)
+    ).one()
+    scored, log_score, error, coverage = row
+    return TrackRecord(scored, log_score, error, None if coverage is None else float(coverage))

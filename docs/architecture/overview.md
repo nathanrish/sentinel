@@ -25,7 +25,7 @@ flowchart LR
 | `provenance` | Sources, runs, raw records, events, entities, evidence, snapshots | M0 |
 | `ingestion` | HTTP fetching, source adapters, collection use cases | M0 |
 | `intelligence` | Vulnerabilities and their queries | M0 |
-| `forecasting` | Datasets, models, the prediction ledger, scoring | M0, slice 2 |
+| `forecasting` | Datasets, models, the prediction ledger, scoring | M0 |
 | `api` | HTTP routes and response contracts | M0 |
 | `worker` | Scheduling and the command line | M0 |
 | `quantum`, `lab` | SENTINEL Q and the research lab | M4, M5 |

@@ -8,7 +8,11 @@ describe("application shell", () => {
     stubApi();
     renderApp("/");
     const links = within(screen.getByRole("navigation", { name: "Main" })).getAllByRole("link");
-    expect(links.map((link) => link.textContent)).toEqual(["Exploited vulnerabilities", "Sources"]);
+    expect(links.map((link) => link.textContent)).toEqual([
+      "Exploited vulnerabilities",
+      "KEV forecast",
+      "Sources",
+    ]);
     for (const link of links) {
       await userEvent.click(link);
       expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(link.textContent ?? "");

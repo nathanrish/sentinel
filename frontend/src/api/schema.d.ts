@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/v1/forecasts/kev-weekly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Kev Weekly
+         * @description How many CVEs CISA will add to KEV next week, and how earlier forecasts did.
+         */
+        get: operations["get_kev_weekly_api_v1_forecasts_kev_weekly_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -144,6 +164,16 @@ export interface components {
          * @enum {string}
          */
         Classification: "observed" | "source_claim" | "analyst" | "inferred";
+        /** Correction */
+        Correction: {
+            /** Explanation */
+            explanation: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+        };
         /** EvidenceEntry */
         EvidenceEntry: {
             classification: components["schemas"]["Classification"];
@@ -167,6 +197,60 @@ export interface components {
             source_name: string;
             /** Source Url */
             source_url: string;
+        };
+        /** Forecast */
+        Forecast: {
+            /** Corrections */
+            corrections: components["schemas"]["Correction"][];
+            /**
+             * Data Cutoff
+             * Format: date-time
+             */
+            data_cutoff: string;
+            /** Expected */
+            expected: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Interval Level */
+            interval_level: number;
+            /**
+             * Issued At
+             * Format: date-time
+             */
+            issued_at: string;
+            /** Lower */
+            lower: number;
+            /** Model Version */
+            model_version: string;
+            outcome: components["schemas"]["Outcome"] | null;
+            /** Upper */
+            upper: number;
+            /**
+             * Week End
+             * Format: date
+             */
+            week_end: string;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+        };
+        /** ForecastOverview */
+        ForecastOverview: {
+            /** Earlier */
+            earlier: components["schemas"]["Forecast"][];
+            next: components["schemas"]["Forecast"] | null;
+            /**
+             * Next Week Start
+             * Format: date
+             */
+            next_week_start: string;
+            track_record: components["schemas"]["TrackRecord"];
+            withheld: components["schemas"]["Withheld"] | null;
         };
         /**
          * Freshness
@@ -244,6 +328,24 @@ export interface components {
             /** Vendor */
             vendor: string;
         };
+        /** Outcome */
+        Outcome: {
+            /** Absolute Error */
+            absolute_error: number;
+            /** Count */
+            count: number;
+            /** Log Score */
+            log_score: number;
+            /**
+             * Scored At
+             * Format: date-time
+             */
+            scored_at: string;
+            /** Snapshot Sha256 */
+            snapshot_sha256: string | null;
+            /** Within Interval */
+            within_interval: boolean;
+        };
         /** Problem */
         Problem: {
             /** Detail */
@@ -314,6 +416,19 @@ export interface components {
             /** Source Version */
             source_version: string | null;
         };
+        /** TrackRecord */
+        TrackRecord: {
+            /** Coverage */
+            coverage: number | null;
+            /** Log Score */
+            log_score: number | null;
+            /** Mean Absolute Error */
+            mean_absolute_error: number | null;
+            /** Scored */
+            scored: number;
+            /** Small Sample */
+            small_sample: boolean;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -354,6 +469,16 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** Withheld */
+        Withheld: {
+            /** Reason */
+            reason: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -363,6 +488,37 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_kev_weekly_api_v1_forecasts_kev_weekly_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForecastOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_health_api_v1_health_get: {
         parameters: {
             query?: never;

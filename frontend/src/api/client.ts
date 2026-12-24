@@ -5,6 +5,8 @@ export type VulnerabilityPage = components["schemas"]["VulnerabilityPage"];
 export type VulnerabilityDetail = components["schemas"]["VulnerabilityDetail"];
 export type EvidenceEntry = components["schemas"]["EvidenceEntry"];
 export type SourceStatus = components["schemas"]["SourceStatus"];
+export type ForecastOverview = components["schemas"]["ForecastOverview"];
+export type Forecast = components["schemas"]["Forecast"];
 export type Run = components["schemas"]["Run"];
 
 export class ApiError extends Error {
@@ -61,6 +63,7 @@ export const api = {
         signal,
       }),
     ),
+  forecast: (signal: AbortSignal) => unwrap(client.GET("/api/v1/forecasts/kev-weekly", { signal })),
   sources: (signal: AbortSignal) => unwrap(client.GET("/api/v1/sources", { signal })),
   runs: (sourceId: string, signal: AbortSignal) =>
     unwrap(

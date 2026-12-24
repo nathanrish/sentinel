@@ -48,3 +48,9 @@ def schedule_jobs(scheduler: BaseScheduler, jobs: Mapping[str, Job], heartbeat_f
             max_instances=1,
             misfire_grace_time=None,
         )
+
+
+def stop(scheduler: BaseScheduler) -> None:
+    """Stop without waiting for jobs. A repeated signal, as from Ctrl+C under `uv run`, changes nothing."""
+    if scheduler.running:
+        scheduler.shutdown(wait=False)
