@@ -14,6 +14,7 @@ from apscheduler.schedulers.blocking import BlockingScheduler
 from sqlalchemy import Engine
 
 from sentinel.forecasting.service import ForecastService
+from sentinel.ingestion.attack_collection import AttackCollector
 from sentinel.ingestion.cve_collection import CveCollector, CveListOptions
 from sentinel.ingestion.epss_collection import EpssCollector, EpssOptions
 from sentinel.ingestion.fetching import Fetcher, build_http_client
@@ -34,7 +35,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     commands.add_parser("healthcheck", help="exit with 0 if the worker is alive")
     commands.add_parser("update", help="collect every source and update the forecast, once")
     collect = commands.add_parser("collect", help="collect one source now")
-    collect.add_argument("source", choices=["kev", "cve", "epss"])
+    collect.add_argument("source", choices=["kev", "attack", "cve", "epss"])
     commands.add_parser("forecast", help="score finished weeks and issue the next forecast")
     correct = commands.add_parser("correct-forecast", help="attach a correction to an issued forecast")
     correct.add_argument("forecast_id", type=UUID)
@@ -73,6 +74,7 @@ def _collect(
         service = CollectionService(engine, fetcher, _snapshot_store(settings, engine))
         collectors: dict[str, Callable[[], CollectionResult]] = {
             "kev": partial(service.collect, kev_source(settings.kev_url)),
+            "attack": AttackCollector(engine, fetcher, settings.cve_database_limit_mb).collect,
             "cve": CveCollector(engine, fetcher, _cve_options(settings)).collect,
             "epss": EpssCollector(engine, fetcher, _epss_options(settings)).collect,
         }
@@ -81,6 +83,8 @@ def _collect(
 
         # The forecast must not wait for the long collections. EPSS uses dates from the CVE List.
         steps: list[Callable[[], CollectionResult | None]] = [collectors["kev"], forecasts.update]
+        if settings.attack_enabled:
+            steps.append(collectors["attack"])
         if settings.cve_enabled:
             steps.append(collectors["cve"])
         if settings.epss_enabled:

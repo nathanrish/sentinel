@@ -4,6 +4,83 @@
  */
 
 export interface paths {
+    "/api/v1/attack/objects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Objects
+         * @description List the objects of one kind, by ATT&CK ID.
+         */
+        get: operations["get_objects_api_v1_attack_objects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attack/objects/{kind}/{attack_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Object */
+        get: operations["get_object_api_v1_attack_objects__kind___attack_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attack/objects/{kind}/{attack_id}/relationships": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Relationships
+         * @description List what sources say about an object and others of one kind, with the evidence they give.
+         */
+        get: operations["get_relationships_api_v1_attack_objects__kind___attack_id__relationships_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attack/releases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Releases
+         * @description List the loaded releases, newest first.
+         */
+        get: operations["get_releases_api_v1_attack_releases_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/forecasts/kev-weekly": {
         parameters: {
             query?: never;
@@ -222,6 +299,144 @@ export interface components {
              * @default
              */
             version: string;
+        };
+        /** AttackDetail */
+        AttackDetail: {
+            /** Aliases */
+            aliases: string[];
+            /** Attack Id */
+            attack_id: string;
+            /** Deprecated */
+            deprecated: boolean;
+            /** Description */
+            description: string;
+            kind: components["schemas"]["AttackKind"];
+            /** Name */
+            name: string;
+            parent: components["schemas"]["AttackLink"] | null;
+            /** Platforms */
+            platforms: string[];
+            /** References */
+            references: components["schemas"]["AttackEvidence"][];
+            /** Related */
+            related: components["schemas"]["RelatedCount"][];
+            release: components["schemas"]["AttackRelease"];
+            replaced_by: components["schemas"]["AttackLink"] | null;
+            /** Revoked */
+            revoked: boolean;
+            /** Tactics */
+            tactics: components["schemas"]["AttackLink"][];
+            /** Techniques */
+            techniques: components["schemas"]["AttackLink"][];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Url */
+            url: string;
+        };
+        /**
+         * AttackEvidence
+         * @description A report that supports a statement.
+         */
+        AttackEvidence: {
+            /** Citation */
+            citation: string;
+            /** Name */
+            name: string;
+            /** Url */
+            url: string;
+        };
+        /**
+         * AttackKind
+         * @enum {string}
+         */
+        AttackKind: "tactic" | "technique" | "group" | "software" | "campaign" | "mitigation";
+        /**
+         * AttackLink
+         * @description Enough to name an object and to open it.
+         */
+        AttackLink: {
+            /** Attack Id */
+            attack_id: string;
+            kind: components["schemas"]["AttackKind"];
+            /** Name */
+            name: string;
+        };
+        /** AttackPage */
+        AttackPage: {
+            /** Items */
+            items: components["schemas"]["AttackSummary"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            release: components["schemas"]["AttackRelease"] | null;
+            /** Total */
+            total: number;
+        };
+        /**
+         * AttackRelation
+         * @description A relationship as stated by its source, seen from one of its two objects.
+         */
+        AttackRelation: {
+            classification: components["schemas"]["Classification"];
+            /** Description */
+            description: string;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "outgoing" | "incoming";
+            /** Evidence */
+            evidence: components["schemas"]["AttackEvidence"][];
+            other: components["schemas"]["AttackLink"];
+            /** Source Name */
+            source_name: string;
+            type: components["schemas"]["AttackRelationshipType"];
+        };
+        /**
+         * AttackRelationshipType
+         * @enum {string}
+         */
+        AttackRelationshipType: "uses" | "mitigates" | "attributed-to";
+        /** AttackRelease */
+        AttackRelease: {
+            /** Copyright */
+            copyright: string;
+            /**
+             * Released At
+             * Format: date-time
+             */
+            released_at: string;
+            /**
+             * Retrieved At
+             * Format: date-time
+             */
+            retrieved_at: string;
+            /** Source Url */
+            source_url: string;
+            /** Version */
+            version: string;
+        };
+        /** AttackSummary */
+        AttackSummary: {
+            /** Aliases */
+            aliases: string[];
+            /** Attack Id */
+            attack_id: string;
+            /** Deprecated */
+            deprecated: boolean;
+            kind: components["schemas"]["AttackKind"];
+            /** Name */
+            name: string;
+            /** Platforms */
+            platforms: string[];
+            /** Revoked */
+            revoked: boolean;
+            /** Tactics */
+            tactics: string[];
         };
         /**
          * Classification
@@ -505,6 +720,12 @@ export interface components {
              */
             type: string;
         };
+        /** RelatedCount */
+        RelatedCount: {
+            /** Count */
+            count: number;
+            kind: components["schemas"]["AttackKind"];
+        };
         /** Run */
         Run: {
             /** Error Code */
@@ -677,6 +898,162 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_objects_api_v1_attack_objects_get: {
+        parameters: {
+            query?: {
+                version?: string | null;
+                kind?: components["schemas"]["AttackKind"];
+                search?: string | null;
+                tactic?: string | null;
+                include_retired?: boolean;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttackPage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_object_api_v1_attack_objects__kind___attack_id__get: {
+        parameters: {
+            query?: {
+                version?: string | null;
+            };
+            header?: never;
+            path: {
+                kind: components["schemas"]["AttackKind"];
+                attack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttackDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_relationships_api_v1_attack_objects__kind___attack_id__relationships_get: {
+        parameters: {
+            query: {
+                /** @description The kind of the objects at the other end */
+                related: components["schemas"]["AttackKind"];
+                version?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                kind: components["schemas"]["AttackKind"];
+                attack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttackRelation"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_releases_api_v1_attack_releases_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttackRelease"][];
+                };
+            };
+        };
+    };
     get_kev_weekly_api_v1_forecasts_kev_weekly_get: {
         parameters: {
             query?: {

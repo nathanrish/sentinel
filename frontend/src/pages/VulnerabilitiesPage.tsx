@@ -1,14 +1,14 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useEffect, useEffectEvent, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { api, type Severity, type VulnerabilityPage } from "../api/client";
+import { PageButtons } from "../components/PageButtons";
 import { QueryState } from "../components/QueryState";
 import { Score } from "../components/Score";
+import { SearchField } from "../components/SearchField";
 import { SourceNotice } from "../components/SourceNotice";
 import { formatCount, formatDate, formatProbability, UNKNOWN } from "../format";
 
 const PAGE_SIZE = 25;
-const SEARCH_DELAY_MS = 300;
 const SEVERITIES: Severity[] = ["critical", "high", "medium", "low"];
 const CWE = /^CWE-\d{1,5}$/;
 const FIELD = "rounded-md border border-line bg-panel px-3 py-2";
@@ -127,23 +127,7 @@ export function VulnerabilitiesPage() {
 }
 
 function FilterBar({ filters }: { filters: Filters }) {
-  const [text, setText] = useState(filters.search);
-  const { search, change } = filters;
-
-  // Follow the address when it changes from elsewhere, such as the back button or "Clear filters".
-  useEffect(() => setText(search), [search]);
-
-  // Reads the address when the delay ends, so a filter changed meanwhile is not lost.
-  const applySearch = useEffectEvent((value: string) => {
-    if (value !== search) {
-      change("search", value);
-    }
-  });
-  useEffect(() => {
-    const timer = setTimeout(() => applySearch(text.trim()), SEARCH_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [text]);
-
+  const { change } = filters;
   return (
     <search className="my-6 flex flex-wrap items-end gap-4">
       <label className="grid gap-1">
@@ -157,17 +141,11 @@ function FilterBar({ filters }: { filters: Filters }) {
           <option value="all">All CVEs</option>
         </select>
       </label>
-      <label className="grid grow basis-64 gap-1">
-        <span className="text-sm text-muted">Search</span>
-        <input
-          type="search"
-          value={text}
-          maxLength={100}
-          onChange={(event) => setText(event.target.value)}
-          placeholder="CVE ID, vendor, product or name"
-          className={FIELD}
-        />
-      </label>
+      <SearchField
+        value={filters.search}
+        placeholder="CVE ID, vendor, product or name"
+        onSearch={(value) => change("search", value)}
+      />
       <label className="grid gap-1">
         <span className="text-sm text-muted">Severity</span>
         <select
@@ -342,31 +320,12 @@ function Results({ page, filters }: { page: VulnerabilityPage; filters: Filters 
           </tbody>
         </table>
       </div>
-      <nav aria-label="Pages" className="mt-4 flex justify-between">
-        <PageButton
-          label="Newer"
-          disabled={filters.page <= 1}
-          onClick={() => filters.change("page", filters.page > 2 ? String(filters.page - 1) : "")}
-        />
-        <PageButton
-          label="Older"
-          disabled={last >= page.total}
-          onClick={() => filters.change("page", String(filters.page + 1))}
-        />
-      </nav>
+      <PageButtons
+        page={filters.page}
+        hasMore={last < page.total}
+        onChange={(next) => filters.change("page", next > 1 ? String(next) : "")}
+        labels={["Newer", "Older"]}
+      />
     </>
-  );
-}
-
-function PageButton(props: { label: string; disabled: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      disabled={props.disabled}
-      onClick={props.onClick}
-      className="cursor-pointer rounded-md border border-line px-4 py-2 hover:border-muted disabled:cursor-default disabled:opacity-40"
-    >
-      {props.label}
-    </button>
   );
 }

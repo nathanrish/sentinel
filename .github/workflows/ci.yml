@@ -62,11 +62,13 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+        # The download hung once.
+        timeout-minutes: 5
       - run: npm run e2e
 
   containers:
     runs-on: ubuntu-latest
-    env: { SENTINEL_DB_PASSWORD: ci-only, SENTINEL_CVE_ENABLED: "false", SENTINEL_EPSS_ENABLED: "false" }
+    env: { SENTINEL_DB_PASSWORD: ci-only, SENTINEL_ATTACK_ENABLED: "false", SENTINEL_CVE_ENABLED: "false", SENTINEL_EPSS_ENABLED: "false" }
     steps:
       - uses: actions/checkout@v7
       - name: Start the whole system [S0-07.1]

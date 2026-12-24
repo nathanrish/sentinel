@@ -1,26 +1,36 @@
 """Projections of the current state of vulnerabilities. They can be rebuilt from raw records."""
 
 import json
+import uuid
 import zlib
 from datetime import date, datetime
+from enum import StrEnum
 from typing import Any
 
 from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
     ColumnElement,
     DateTime,
     Dialect,
     ForeignKey,
+    Identity,
     Index,
     LargeBinary,
     String,
     TypeDecorator,
+    UniqueConstraint,
+    and_,
     literal_column,
+    or_,
     text,
 )
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB, REAL, TEXT
+from sqlalchemy.dialects.postgresql import ARRAY, BIGINT, JSONB, REAL, TEXT
 from sqlalchemy.orm import Mapped, mapped_column
 
+from sentinel.intelligence.domain import AttackRelationshipType
 from sentinel.platform.db import Base
+from sentinel.provenance.domain import Classification
 
 _Timestamp = DateTime(timezone=True)
 
@@ -143,3 +153,92 @@ class EpssChangeRow(Base):
     cve_id: Mapped[str] = mapped_column(String(collation="C"), primary_key=True)
     day: Mapped[date] = mapped_column(primary_key=True)
     score: Mapped[float | None] = mapped_column(REAL)
+
+
+class AttackReleaseRow(Base):
+    """A release of ATT&CK that was loaded (ADR-020)."""
+
+    __tablename__ = "attack_releases"
+
+    # Counts the loaded releases, oldest first.
+    number: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    version: Mapped[str] = mapped_column(unique=True)
+    released_at: Mapped[datetime] = mapped_column(_Timestamp)
+    retrieved_at: Mapped[datetime] = mapped_column(_Timestamp)
+    source_url: Mapped[str]
+    content_sha256: Mapped[bytes]
+    # MITRE's notice, which its terms require on every copy.
+    copyright: Mapped[str]
+
+
+class _InReleases:
+    """A state that holds from one release until another, which has a different state or none."""
+
+    first_release: Mapped[int] = mapped_column(ForeignKey("attack_releases.number"))
+    # Null while the state is current.
+    until_release: Mapped[int | None] = mapped_column(ForeignKey("attack_releases.number"))
+    content_sha256: Mapped[bytes]
+
+    @classmethod
+    def in_release(cls, number: int) -> ColumnElement[bool]:
+        return and_(cls.first_release <= number, or_(cls.until_release.is_(None), cls.until_release > number))
+
+
+class AttackObjectRow(_InReleases, Base):
+    __tablename__ = "attack_objects"
+    __table_args__ = (UniqueConstraint("entity_id", "first_release"), Index(None, "attack_id"))
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    entity_id: Mapped[int] = mapped_column(ForeignKey("entities.id"))
+    kind: Mapped[str]
+    attack_id: Mapped[str] = mapped_column(String(collation="C"))
+    name: Mapped[str]
+    description: Mapped[str]
+    aliases: Mapped[list[str]] = mapped_column(ARRAY(TEXT))
+    tactics: Mapped[list[str]] = mapped_column(ARRAY(TEXT))
+    platforms: Mapped[list[str]] = mapped_column(ARRAY(TEXT))
+    parent_id: Mapped[str | None]
+    replaced_by: Mapped[str | None]
+    revoked: Mapped[bool]
+    deprecated: Mapped[bool]
+    url: Mapped[str]
+    updated_at: Mapped[datetime] = mapped_column(_Timestamp)
+    reference_ids: Mapped[list[int]] = mapped_column(ARRAY(BIGINT))
+
+
+class AttackReferenceRow(Base):
+    """A report that ATT&CK cites. Most are cited many times."""
+
+    __tablename__ = "attack_references"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    content_sha256: Mapped[bytes] = mapped_column(unique=True)
+    name: Mapped[str]
+    citation: Mapped[str]
+    url: Mapped[str]
+
+
+def _one_of(column: str, values: type[StrEnum]) -> str:
+    return f"{column} IN ({', '.join(repr(item.value) for item in values)})"
+
+
+class AttackRelationshipRow(_InReleases, Base):
+    """What a source says about two objects. The database refuses one without a type or evidence."""
+
+    __tablename__ = "attack_relationships"
+    __table_args__ = (
+        UniqueConstraint("stix_id", "first_release"),
+        CheckConstraint(_one_of("type", AttackRelationshipType), name="type"),
+        CheckConstraint(_one_of("classification", Classification), name="classification"),
+        CheckConstraint("cardinality(reference_ids) > 0", name="evidence"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    stix_id: Mapped[uuid.UUID]
+    source_id: Mapped[str] = mapped_column(ForeignKey("sources.id"))
+    classification: Mapped[str]
+    type: Mapped[str]
+    from_entity_id: Mapped[int] = mapped_column(ForeignKey("entities.id"), index=True)
+    to_entity_id: Mapped[int] = mapped_column(ForeignKey("entities.id"), index=True)
+    description: Mapped[str]
+    reference_ids: Mapped[list[int]] = mapped_column(ARRAY(BIGINT))

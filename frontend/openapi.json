@@ -127,6 +127,377 @@
         "title": "AffectedVersion",
         "type": "object"
       },
+      "AttackDetail": {
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "attack_id": {
+            "title": "Attack Id",
+            "type": "string"
+          },
+          "deprecated": {
+            "title": "Deprecated",
+            "type": "boolean"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AttackKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttackLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "platforms": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Platforms",
+            "type": "array"
+          },
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/AttackEvidence"
+            },
+            "title": "References",
+            "type": "array"
+          },
+          "related": {
+            "items": {
+              "$ref": "#/components/schemas/RelatedCount"
+            },
+            "title": "Related",
+            "type": "array"
+          },
+          "release": {
+            "$ref": "#/components/schemas/AttackRelease"
+          },
+          "replaced_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttackLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revoked": {
+            "title": "Revoked",
+            "type": "boolean"
+          },
+          "tactics": {
+            "items": {
+              "$ref": "#/components/schemas/AttackLink"
+            },
+            "title": "Tactics",
+            "type": "array"
+          },
+          "techniques": {
+            "items": {
+              "$ref": "#/components/schemas/AttackLink"
+            },
+            "title": "Techniques",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "release",
+          "kind",
+          "attack_id",
+          "name",
+          "description",
+          "aliases",
+          "platforms",
+          "revoked",
+          "deprecated",
+          "url",
+          "updated_at",
+          "tactics",
+          "parent",
+          "techniques",
+          "replaced_by",
+          "related",
+          "references"
+        ],
+        "title": "AttackDetail",
+        "type": "object"
+      },
+      "AttackEvidence": {
+        "description": "A report that supports a statement.",
+        "properties": {
+          "citation": {
+            "title": "Citation",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "citation",
+          "url"
+        ],
+        "title": "AttackEvidence",
+        "type": "object"
+      },
+      "AttackKind": {
+        "enum": [
+          "tactic",
+          "technique",
+          "group",
+          "software",
+          "campaign",
+          "mitigation"
+        ],
+        "title": "AttackKind",
+        "type": "string"
+      },
+      "AttackLink": {
+        "description": "Enough to name an object and to open it.",
+        "properties": {
+          "attack_id": {
+            "title": "Attack Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AttackKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "attack_id",
+          "name"
+        ],
+        "title": "AttackLink",
+        "type": "object"
+      },
+      "AttackPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AttackSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "release": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttackRelease"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "release",
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "AttackPage",
+        "type": "object"
+      },
+      "AttackRelation": {
+        "description": "A relationship as stated by its source, seen from one of its two objects.",
+        "properties": {
+          "classification": {
+            "$ref": "#/components/schemas/Classification"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "outgoing",
+              "incoming"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/AttackEvidence"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "other": {
+            "$ref": "#/components/schemas/AttackLink"
+          },
+          "source_name": {
+            "title": "Source Name",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/AttackRelationshipType"
+          }
+        },
+        "required": [
+          "type",
+          "direction",
+          "other",
+          "description",
+          "source_name",
+          "classification",
+          "evidence"
+        ],
+        "title": "AttackRelation",
+        "type": "object"
+      },
+      "AttackRelationshipType": {
+        "enum": [
+          "uses",
+          "mitigates",
+          "attributed-to"
+        ],
+        "title": "AttackRelationshipType",
+        "type": "string"
+      },
+      "AttackRelease": {
+        "properties": {
+          "copyright": {
+            "title": "Copyright",
+            "type": "string"
+          },
+          "released_at": {
+            "format": "date-time",
+            "title": "Released At",
+            "type": "string"
+          },
+          "retrieved_at": {
+            "format": "date-time",
+            "title": "Retrieved At",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "released_at",
+          "retrieved_at",
+          "source_url",
+          "copyright"
+        ],
+        "title": "AttackRelease",
+        "type": "object"
+      },
+      "AttackSummary": {
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "attack_id": {
+            "title": "Attack Id",
+            "type": "string"
+          },
+          "deprecated": {
+            "title": "Deprecated",
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AttackKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "platforms": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Platforms",
+            "type": "array"
+          },
+          "revoked": {
+            "title": "Revoked",
+            "type": "boolean"
+          },
+          "tactics": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tactics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "attack_id",
+          "name",
+          "aliases",
+          "tactics",
+          "platforms",
+          "revoked",
+          "deprecated"
+        ],
+        "title": "AttackSummary",
+        "type": "object"
+      },
       "Classification": {
         "enum": [
           "observed",
@@ -796,6 +1167,23 @@
         "title": "Problem",
         "type": "object"
       },
+      "RelatedCount": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AttackKind"
+          }
+        },
+        "required": [
+          "kind",
+          "count"
+        ],
+        "title": "RelatedCount",
+        "type": "object"
+      },
       "Run": {
         "properties": {
           "error_code": {
@@ -1412,6 +1800,365 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/attack/objects": {
+      "get": {
+        "description": "List the objects of one kind, by ATT&CK ID.",
+        "operationId": "get_objects_api_v1_attack_objects_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{1,3}\\.\\d{1,3}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AttackKind",
+              "default": "technique"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tactic",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^TA\\d{4}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tactic"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_retired",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Retired",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttackPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Objects",
+        "tags": [
+          "attack"
+        ]
+      }
+    },
+    "/api/v1/attack/objects/{kind}/{attack_id}": {
+      "get": {
+        "operationId": "get_object_api_v1_attack_objects__kind___attack_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AttackKind"
+            }
+          },
+          {
+            "in": "path",
+            "name": "attack_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Z]{1,2}\\d{4}(\\.\\d{3})?$",
+              "title": "Attack Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{1,3}\\.\\d{1,3}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttackDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Object",
+        "tags": [
+          "attack"
+        ]
+      }
+    },
+    "/api/v1/attack/objects/{kind}/{attack_id}/relationships": {
+      "get": {
+        "description": "List what sources say about an object and others of one kind, with the evidence they give.",
+        "operationId": "get_relationships_api_v1_attack_objects__kind___attack_id__relationships_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AttackKind"
+            }
+          },
+          {
+            "in": "path",
+            "name": "attack_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Z]{1,2}\\d{4}(\\.\\d{3})?$",
+              "title": "Attack Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The kind of the objects at the other end",
+            "in": "query",
+            "name": "related",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AttackKind",
+              "description": "The kind of the objects at the other end"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{1,3}\\.\\d{1,3}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AttackRelation"
+                  },
+                  "title": "Response Get Relationships Api V1 Attack Objects  Kind   Attack Id  Relationships Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Relationships",
+        "tags": [
+          "attack"
+        ]
+      }
+    },
+    "/api/v1/attack/releases": {
+      "get": {
+        "description": "List the loaded releases, newest first.",
+        "operationId": "get_releases_api_v1_attack_releases_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AttackRelease"
+                  },
+                  "title": "Response Get Releases Api V1 Attack Releases Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Releases",
+        "tags": [
+          "attack"
+        ]
+      }
+    },
     "/api/v1/forecasts/kev-weekly": {
       "get": {
         "description": "How many CVEs CISA will add to KEV next week, and how earlier forecasts did.",
