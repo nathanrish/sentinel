@@ -12,6 +12,13 @@ export type EvidenceEntry = components["schemas"]["EvidenceEntry"];
 export type SourceStatus = components["schemas"]["SourceStatus"];
 export type ForecastOverview = components["schemas"]["ForecastOverview"];
 export type Forecast = components["schemas"]["Forecast"];
+export type AttackKind = components["schemas"]["AttackKind"];
+export type AttackRelease = components["schemas"]["AttackRelease"];
+export type AttackPage = components["schemas"]["AttackPage"];
+export type AttackLink = components["schemas"]["AttackLink"];
+export type AttackDetail = components["schemas"]["AttackDetail"];
+export type AttackRelation = components["schemas"]["AttackRelation"];
+export type AttackEvidence = components["schemas"]["AttackEvidence"];
 export type Run = components["schemas"]["Run"];
 
 export class ApiError extends Error {
@@ -56,6 +63,27 @@ export interface VulnerabilityQuery {
   offset: number;
 }
 
+export interface AttackQuery {
+  version?: string;
+  kind: AttackKind;
+  search?: string;
+  include_retired?: boolean;
+  limit: number;
+  offset: number;
+}
+
+export interface AttackObjectKey {
+  kind: AttackKind;
+  attack_id: string;
+}
+
+export interface RelationQuery {
+  version?: string;
+  related: AttackKind;
+  limit: number;
+  offset: number;
+}
+
 export const api = {
   vulnerabilities: (query: VulnerabilityQuery, signal: AbortSignal) =>
     unwrap(client.GET("/api/v1/vulnerabilities", { params: { query }, signal })),
@@ -77,6 +105,24 @@ export const api = {
     unwrap(
       client.GET("/api/v1/vulnerabilities/{cve_id}/evidence", {
         params: { path: { cve_id: cveId } },
+        signal,
+      }),
+    ),
+  attackReleases: (signal: AbortSignal) =>
+    unwrap(client.GET("/api/v1/attack/releases", { signal })),
+  attackObjects: (query: AttackQuery, signal: AbortSignal) =>
+    unwrap(client.GET("/api/v1/attack/objects", { params: { query }, signal })),
+  attackObject: (path: AttackObjectKey, version: string | undefined, signal: AbortSignal) =>
+    unwrap(
+      client.GET("/api/v1/attack/objects/{kind}/{attack_id}", {
+        params: { path, query: { version } },
+        signal,
+      }),
+    ),
+  attackRelations: (path: AttackObjectKey, query: RelationQuery, signal: AbortSignal) =>
+    unwrap(
+      client.GET("/api/v1/attack/objects/{kind}/{attack_id}/relationships", {
+        params: { path, query },
         signal,
       }),
     ),

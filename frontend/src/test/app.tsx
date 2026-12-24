@@ -4,6 +4,10 @@ import { MemoryRouter, useLocation } from "react-router";
 import { vi } from "vitest";
 import { App } from "../App";
 import type {
+  AttackDetail,
+  AttackPage,
+  AttackRelation,
+  AttackRelease,
   EpssHistoryPoint,
   EvidenceEntry,
   Forecast,
@@ -161,6 +165,71 @@ export const forecastOverview: ForecastOverview = {
   earlier: [],
 };
 
+export const attackRelease: AttackRelease = {
+  version: "20.2",
+  released_at: "2026-12-23T17:20:18Z",
+  retrieved_at: "2026-12-24T09:00:00Z",
+  source_url: "https://example.test/enterprise-attack-20.2.json",
+  copyright: "Copyright 2015-2026, The MITRE Corporation.",
+};
+
+export const attackPage: AttackPage = {
+  release: attackRelease,
+  items: [
+    {
+      kind: "technique",
+      attack_id: "T1059.001",
+      name: "PowerShell",
+      aliases: [],
+      tactics: ["TA0002"],
+      platforms: ["Windows"],
+      revoked: false,
+      deprecated: false,
+    },
+  ],
+  total: 1,
+  limit: 25,
+  offset: 0,
+};
+
+export const technique: AttackDetail = {
+  release: attackRelease,
+  kind: "technique",
+  attack_id: "T1059.001",
+  name: "PowerShell",
+  description:
+    "Adversaries may abuse <code>powershell.exe</code>, as [APT28](https://attack.mitre.org/groups/G0007) did.(Citation: Report A)",
+  aliases: [],
+  platforms: ["Windows"],
+  revoked: false,
+  deprecated: false,
+  url: "https://attack.mitre.org/techniques/T1059/001",
+  updated_at: "2026-11-04T03:09:58Z",
+  tactics: [{ kind: "tactic", attack_id: "TA0002", name: "Execution" }],
+  parent: { kind: "technique", attack_id: "T1059", name: "Command and Scripting Interpreter" },
+  techniques: [],
+  replaced_by: null,
+  related: [
+    { kind: "group", count: 1 },
+    { kind: "mitigation", count: 1 },
+  ],
+  references: [],
+};
+
+export const attackRelation: AttackRelation = {
+  type: "uses",
+  direction: "incoming",
+  other: { kind: "group", attack_id: "G0007", name: "APT28" },
+  description: "[APT28](https://attack.mitre.org/groups/G0007) downloads and executes scripts.",
+  source_name: "MITRE ATT&CK for Enterprise",
+  classification: "source_claim",
+  evidence: [
+    { name: "Report A", citation: "A. (2020). A report.", url: "https://example.test/report-a" },
+  ],
+};
+
+const TECHNIQUE_PATH = "/api/v1/attack/objects/technique/T1059.001";
+
 type Reply = { status: number; body: unknown };
 type Handler = unknown | ((url: URL) => unknown);
 
@@ -176,6 +245,10 @@ export function stubApi(overrides: Record<string, Handler> = {}): URL[] {
     "/api/v1/sources": [source],
     "/api/v1/sources/cisa-kev/runs": [],
     "/api/v1/forecasts/kev-weekly": forecastOverview,
+    "/api/v1/attack/releases": [attackRelease, { ...attackRelease, version: "20.1" }],
+    "/api/v1/attack/objects": attackPage,
+    [TECHNIQUE_PATH]: technique,
+    [`${TECHNIQUE_PATH}/relationships`]: [attackRelation],
     "/api/v1/vulnerabilities": page,
     [`/api/v1/vulnerabilities/${detail.cve_id}`]: detail,
     [`/api/v1/vulnerabilities/${detail.cve_id}/epss`]: epssHistory,

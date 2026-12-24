@@ -387,7 +387,7 @@ As an analyst, I want CVSS, EPSS and KEV kept apart, so that severity, likelihoo
 ## Slice 5: ATT&CK
 
 ### S5-01 Versioned ATT&CK catalogue
-**Status:** Planned
+**Status:** Done
 
 As an analyst, I want techniques, groups and software by version, so that references stay stable.
 
@@ -398,7 +398,7 @@ As an analyst, I want techniques, groups and software by version, so that refere
 | S5-01.3 | ui | Given any ATT&CK page, when shown, then the version and MITRE's copyright notice are visible |
 
 ### S5-02 Sourced relationships
-**Status:** Planned
+**Status:** Done
 
 As an analyst, I want relationships with their origin, so that inference never looks like fact.
 

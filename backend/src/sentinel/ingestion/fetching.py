@@ -24,7 +24,7 @@ class FetchPolicy:
     max_attempts: int = 4
     first_delay_seconds: float = 1.0
     max_delay_seconds: float = 60.0
-    max_bytes: int = 64 * 1024 * 1024
+    max_bytes: int = 128 * 1024 * 1024
     max_stream_bytes: int = 2 * 1024**3
 
 

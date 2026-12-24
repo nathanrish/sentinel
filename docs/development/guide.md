@@ -10,10 +10,12 @@ docker compose up --build --wait
 ```
 
 Open <http://localhost:8080>. The worker collects the KEV catalogue when it starts, and then every six hours.
-After each collection it scores finished weeks, issues the forecast for next week and updates the CVE List and EPSS.
+After each collection it scores finished weeks, issues the forecast for next week and updates
+ATT&CK, the CVE List and EPSS.
 
 The first load of the CVE List downloads 700 MB and takes several minutes. The database then grows to about
-700 MB. Set `SENTINEL_CVE_ENABLED=false` and `SENTINEL_EPSS_ENABLED=false` to work with KEV alone, or
+700 MB. Set `SENTINEL_ATTACK_ENABLED`, `SENTINEL_CVE_ENABLED` and `SENTINEL_EPSS_ENABLED` to `false` to work
+with KEV alone, or
 `SENTINEL_CVE_DETAIL_DAYS=90` for a database half that size.
 
 ## Develop
@@ -53,7 +55,7 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | --- | --- |
 | `run` | Starts the worker |
 | `update` | Collects every source and updates the forecast, once. For hosts that schedule commands |
-| `collect kev`, `collect cve`, `collect epss` | Collects one source once |
+| `collect kev`, `collect attack`, `collect cve`, `collect epss` | Collects one source once |
 | `forecast` | Scores finished weeks and issues the next forecast, if it is due |
 | `correct-forecast <id> "<explanation>"` | Attaches a correction to a forecast, which itself stays unchanged |
 | `backtest <file>` | Tests the model on a KEV catalogue file |
@@ -68,9 +70,10 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | `SENTINEL_KEV_URL` | CISA's GitHub mirror | The KEV catalogue in JSON |
 | `SENTINEL_KEV_INTERVAL` | `PT6H` | Time between collections |
 | `SENTINEL_KEV_STALE_AFTER` | `PT24H` | Age at which the data is shown as out of date |
+| `SENTINEL_ATTACK_ENABLED` | `true` | Whether `run` and `update` collect ATT&CK |
 | `SENTINEL_CVE_ENABLED` | `true` | Whether `run` and `update` collect the CVE List |
 | `SENTINEL_CVE_DETAIL_DAYS` | none | CVEs published longer ago keep no description, products detail, references or EPSS history, unless they are in KEV |
-| `SENTINEL_CVE_DATABASE_LIMIT_MB` | none | Database size at which CVE and EPSS collection stop |
+| `SENTINEL_CVE_DATABASE_LIMIT_MB` | none | Database size at which CVE and EPSS collection stop, and no new ATT&CK release is loaded |
 | `SENTINEL_EPSS_ENABLED` | `true` | Whether `run` and `update` collect EPSS |
 | `SENTINEL_EPSS_BACKFILL_DAYS` | `90` | Days of EPSS history that the first collection reads |
 | `SENTINEL_LOG_LEVEL` | `INFO` | Log level |

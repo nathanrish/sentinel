@@ -10,6 +10,7 @@ from typing import Any
 KEV_SOURCE_ID = "cisa-kev"
 CVE_LIST_SOURCE_ID = "cve-list"
 EPSS_SOURCE_ID = "epss"
+ATTACK_SOURCE_ID = "mitre-attack"
 
 
 class KevEventType(StrEnum):
@@ -130,3 +131,63 @@ def epss_history(
         if points or day in changes:
             points.append(EpssPoint(day, score, model_starts[starts[bisect_right(starts, day) - 1]]))
     return points
+
+
+class AttackKind(StrEnum):
+    TACTIC = "tactic"
+    TECHNIQUE = "technique"
+    GROUP = "group"
+    SOFTWARE = "software"
+    CAMPAIGN = "campaign"
+    MITIGATION = "mitigation"
+
+
+class AttackRelationshipType(StrEnum):
+    USES = "uses"
+    MITIGATES = "mitigates"
+    ATTRIBUTED_TO = "attributed-to"
+
+
+@dataclass(frozen=True, slots=True)
+class AttackReference:
+    """A report that MITRE cites."""
+
+    name: str
+    citation: str
+    url: str
+
+
+@dataclass(frozen=True, slots=True)
+class AttackObject:
+    """A tactic, technique, group, software, campaign or mitigation of one ATT&CK release."""
+
+    stix_id: str
+    kind: AttackKind
+    # Such as T1059.001. Unique within a kind only: retired mitigations share the ID of a technique.
+    attack_id: str
+    name: str
+    description: str
+    aliases: tuple[str, ...]
+    # ATT&CK IDs of the tactics that a technique serves.
+    tactics: tuple[str, ...]
+    platforms: tuple[str, ...]
+    # The technique that a sub-technique belongs to.
+    parent_id: str | None
+    # The object that took the place of a revoked one.
+    replaced_by: str | None
+    revoked: bool
+    deprecated: bool
+    url: str
+    updated_at: datetime
+    references: tuple[AttackReference, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class AttackRelationship:
+    stix_id: str
+    type: AttackRelationshipType
+    # STIX IDs of the two objects.
+    source: str
+    target: str
+    description: str
+    references: tuple[AttackReference, ...]
