@@ -28,9 +28,11 @@ An automated test names the cases it covers:
 
 Frontend tests put the ID in the test title: `it("[S1-05.1] shows ...")`.
 
-`scripts/check_traceability.py` runs in CI. It fails when a `Done` story has an automated test case with
-no test, and when a test names a case that does not exist. Cases at level `manual` are exempt and need
-their evidence recorded in the story.
+A CI step names the `ci` cases it covers the same way, in its step name.
+
+`scripts/check_traceability.py` runs in CI. It fails when a `Done` story has a case that nothing covers,
+and when a test names a case that does not exist. Cases at level `manual` are exempt and need their
+evidence recorded in the story.
 
 ## Test levels
 

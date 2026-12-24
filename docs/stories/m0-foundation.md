@@ -5,7 +5,7 @@ Gate: all seven slices done, with at least four live forecasts scored.
 ## Slice 0: foundation
 
 ### S0-01 Reproducible project setup
-**Status:** Planned
+**Status:** Done
 
 As a contributor, I want one documented setup, so that a fresh clone runs the same everywhere.
 
@@ -16,7 +16,7 @@ As a contributor, I want one documented setup, so that a fresh clone runs the sa
 | S0-01.3 | unit | Given a database URL with a password, when settings are printed or logged, then the password is hidden |
 
 ### S0-02 Enforced module boundaries
-**Status:** Planned
+**Status:** Done
 
 As a maintainer, I want module dependencies checked by a tool, so that the modular monolith stays modular.
 
@@ -26,7 +26,7 @@ As a maintainer, I want module dependencies checked by a tool, so that the modul
 | S0-02.2 | ci | Given a business module that imports the API or worker layer, when the architecture check runs, then it fails |
 
 ### S0-03 Provenance and event schema
-**Status:** Planned
+**Status:** Done
 
 As an analyst, I want every fact stored with its origin, so that I can trace any claim.
 
@@ -40,7 +40,7 @@ As an analyst, I want every fact stored with its origin, so that I can trace any
 | S0-03.6 | integration | Given a stored raw record or event, when it is updated or deleted, then the database rejects the change |
 
 ### S0-04 API shell and health
-**Status:** Planned
+**Status:** Done
 
 As an operator, I want health endpoints, so that I can tell a dead process from a lost database.
 
@@ -54,7 +54,7 @@ As an operator, I want health endpoints, so that I can tell a dead process from 
 | S0-04.6 | integration | Given the published API description, when its operations are listed, then every one is a GET |
 
 ### S0-05 Web application shell
-**Status:** Planned
+**Status:** Done
 
 As a user, I want a navigable browser app, so that later features have a consistent home.
 
@@ -65,7 +65,7 @@ As a user, I want a navigable browser app, so that later features have a consist
 | S0-05.3 | ui | Given a failed API call, when a page renders, then it shows an error and a retry control |
 
 ### S0-06 Continuous integration
-**Status:** Planned
+**Status:** Done
 
 As a maintainer, I want every change checked, so that main always works.
 
@@ -77,7 +77,7 @@ As a maintainer, I want every change checked, so that main always works.
 | S0-06.4 | unit | Given a story marked Done with an untested case, when the traceability check runs, then it fails and names the case |
 
 ### S0-07 Container deployment
-**Status:** Planned
+**Status:** In progress. Automatic deployment waits for a hosting decision
 
 As an operator, I want one command to run the whole system, so that it can be deployed to any container host.
 
@@ -90,7 +90,7 @@ As an operator, I want one command to run the whole system, so that it can be de
 ## Slice 1: KEV end to end
 
 ### S1-01 Source adapter contract
-**Status:** Planned
+**Status:** Done
 
 As a developer, I want one interface for every source, so that adding a provider does not change the pipeline.
 
@@ -102,7 +102,7 @@ As a developer, I want one interface for every source, so that adding a provider
 | S1-01.4 | unit | Given a response larger than the limit, when it is read, then the fetch stops with an error |
 
 ### S1-02 KEV parsing and validation
-**Status:** Planned
+**Status:** Done
 
 As an analyst, I want bad source data rejected, so that a broken feed never corrupts what I see.
 
@@ -116,7 +116,7 @@ As an analyst, I want bad source data rejected, so that a broken feed never corr
 | S1-02.6 | unit | Given an absent ransomware or CWE value, when it is parsed, then it is unknown, not "no" or zero |
 
 ### S1-03 Idempotent KEV ingestion
-**Status:** Planned
+**Status:** Done
 
 As an operator, I want collectors to be safe to repeat, so that retries never create duplicates.
 
@@ -133,7 +133,7 @@ As an operator, I want collectors to be safe to repeat, so that retries never cr
 | S1-03.9 | integration | Given a catalogue older than the last one collected, when it is collected, then the run fails and nothing changes |
 
 ### S1-04 Raw snapshots
-**Status:** Planned
+**Status:** Done
 
 As a researcher, I want each payload kept exactly as received, so that results can be reproduced.
 
@@ -145,7 +145,7 @@ As a researcher, I want each payload kept exactly as received, so that results c
 | S1-04.4 | unit | Given a key that is not a SHA-256 digest, when it is read, then it is refused |
 
 ### S1-05 Vulnerability API
-**Status:** Planned
+**Status:** Done
 
 As a user, I want to search and open KEV entries, so that I can find what matters.
 
@@ -160,7 +160,7 @@ As a user, I want to search and open KEV entries, so that I can find what matter
 | S1-05.7 | integration | Given a removed entry, when the list is requested, then it is left out unless asked for, and its detail says removed |
 
 ### S1-06 Source freshness
-**Status:** Planned
+**Status:** Done
 
 As a user, I want to see how current each source is, so that I do not trust stale data.
 
@@ -171,7 +171,7 @@ As a user, I want to see how current each source is, so that I do not trust stal
 | S1-06.3 | integration | Given several runs, when they are requested, then newest come first with counts and a safe error summary |
 
 ### S1-07 KEV screens
-**Status:** Planned
+**Status:** Done
 
 As a user, I want list, detail and source pages, so that I can use the data in a browser.
 
@@ -187,7 +187,7 @@ As a user, I want list, detail and source pages, so that I can use the data in a
 | S1-07.8 | e2e | Given a collected catalogue, when a user searches, opens a CVE and follows its evidence, then each step works |
 
 ### S1-08 Scheduled collection
-**Status:** Planned
+**Status:** Done
 
 As an operator, I want collection to run by itself, so that data stays current.
 

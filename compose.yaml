@@ -1,0 +1,78 @@
+# Runs the whole system: docker compose up --build --wait
+# Needs SENTINEL_DB_PASSWORD, for example in a .env file. See .env.example.
+name: sentinel
+
+x-backend: &backend
+  build:
+    context: backend
+    dockerfile: ../infra/docker/backend.Dockerfile
+  image: sentinel-backend
+  environment:
+    SENTINEL_DATABASE_URL: postgresql+psycopg://sentinel:${SENTINEL_DB_PASSWORD:?Set SENTINEL_DB_PASSWORD}@db:5432/sentinel
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: postgres:17-alpine
+    user: postgres
+    environment:
+      POSTGRES_USER: sentinel
+      POSTGRES_PASSWORD: ${SENTINEL_DB_PASSWORD:?Set SENTINEL_DB_PASSWORD}
+    volumes: ["database:/var/lib/postgresql/data"]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, pg_isready, --username=sentinel, --host=127.0.0.1]
+      interval: 5s
+      retries: 12
+
+  migrate:
+    <<: *backend
+    command: [alembic, upgrade, head]
+    restart: "no"
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=4)"]
+      interval: 10s
+      start_period: 10s
+
+  worker:
+    <<: *backend
+    command: [sentinel, run]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    volumes: ["snapshots:/var/lib/sentinel"]
+    healthcheck:
+      test: [CMD, sentinel, healthcheck]
+      interval: 30s
+      start_period: 15s
+      start_interval: 3s
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+    image: sentinel-web
+    # This version has no accounts, so it is reachable from this machine only.
+    ports: ["127.0.0.1:${SENTINEL_WEB_PORT:-8080}:8080"]
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/api/v1/health"]
+      interval: 10s
+
+volumes:
+  database:
+  snapshots:

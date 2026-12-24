@@ -1,0 +1,107 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render } from "@testing-library/react";
+import { MemoryRouter, useLocation } from "react-router";
+import { vi } from "vitest";
+import { App } from "../App";
+import type {
+  EvidenceEntry,
+  SourceStatus,
+  VulnerabilityDetail,
+  VulnerabilityPage,
+} from "../api/client";
+
+export const source: SourceStatus = {
+  id: "cisa-kev",
+  name: "CISA KEV",
+  homepage_url: "https://www.cisa.gov/kev",
+  licence: "CC0-1.0",
+  freshness: "fresh",
+  last_success_at: "2026-12-23T19:00:00Z",
+  source_version: "2026.12.23",
+  last_failure: null,
+};
+
+export const detail: VulnerabilityDetail = {
+  cve_id: "CVE-2026-1001",
+  name: "Acme Gateway flaw",
+  kev: {
+    vendor: "Acme",
+    product: "Gateway",
+    date_added: "2026-12-20",
+    due_date: "2026-12-27",
+    ransomware_use: "known",
+    listed: true,
+    description: "A flaw in the gateway.",
+    required_action: "Apply the update.",
+    cwes: ["CWE-89"],
+    notes: "",
+    first_observed_at: "2026-12-23T19:00:00Z",
+    removed_at: null,
+  },
+};
+
+export const page: VulnerabilityPage = {
+  items: [{ cve_id: detail.cve_id, name: detail.name, kev: detail.kev }],
+  total: 60,
+  limit: 25,
+  offset: 0,
+};
+
+export const evidence: EvidenceEntry = {
+  event_type: "kev_listed",
+  event_time: "2026-12-20T00:00:00Z",
+  observed_at: "2026-12-23T19:00:00Z",
+  classification: "observed",
+  source_name: "CISA KEV",
+  source_url: "https://www.cisa.gov/kev",
+  retrieved_at: "2026-12-23T19:00:00Z",
+  content_sha256: "ab".repeat(32),
+};
+
+type Reply = { status: number; body: unknown };
+type Handler = unknown | ((url: URL) => unknown);
+
+export const failure = (status: number, detail: string): Reply => ({ status, body: { detail } });
+
+function isReply(value: unknown): value is Reply {
+  return typeof value === "object" && value !== null && "status" in value && "body" in value;
+}
+
+/** Answer API calls by path. Returns the addresses that were requested. */
+export function stubApi(overrides: Record<string, Handler> = {}): URL[] {
+  const handlers: Record<string, Handler> = {
+    "/api/v1/sources": [source],
+    "/api/v1/sources/cisa-kev/runs": [],
+    "/api/v1/vulnerabilities": page,
+    [`/api/v1/vulnerabilities/${detail.cve_id}`]: detail,
+    [`/api/v1/vulnerabilities/${detail.cve_id}/evidence`]: [evidence],
+    ...overrides,
+  };
+  const requests: URL[] = [];
+  vi.stubGlobal("fetch", async (request: Request) => {
+    const url = new URL(request.url);
+    requests.push(url);
+    const handler = handlers[url.pathname] ?? failure(404, "Not found.");
+    const result = typeof handler === "function" ? handler(url) : handler;
+    const { status, body } = isReply(result) ? result : { status: 200, body: result };
+    return Response.json(body, { status });
+  });
+  return requests;
+}
+
+function Address() {
+  const { pathname, search } = useLocation();
+  return <output data-testid="address">{pathname + search}</output>;
+}
+
+export function renderApp(address: string) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[address]}>
+        <App />
+        <Address />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}

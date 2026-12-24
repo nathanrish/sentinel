@@ -1,0 +1,63 @@
+# Development guide
+
+## Run the whole system
+
+You need Docker with Compose.
+
+```sh
+cp .env.example .env      # then set a password in it
+docker compose up --build --wait
+```
+
+Open <http://localhost:8080>. The worker collects the KEV catalogue when it starts, and then every six hours.
+
+## Develop
+
+You need [uv](https://docs.astral.sh/uv/), Node.js 22 or later, PostgreSQL 16 or later, and Make.
+
+```sh
+make setup
+export SENTINEL_DATABASE_URL=postgresql+psycopg://user:password@localhost:5432/sentinel
+export TEST_DATABASE_URL=postgresql+psycopg://user:password@localhost:5432/postgres
+
+cd backend
+uv run alembic upgrade head
+uv run sentinel collect kev
+uv run uvicorn --factory sentinel.api.app:create_app --reload
+
+cd frontend               # in a second terminal
+npm run dev
+```
+
+The tests create and drop their own database, so the `TEST_DATABASE_URL` user must be a superuser of a
+development server. Never point it at a production server.
+
+| Command | Does |
+| --- | --- |
+| `make check` | Formatting, lint, types, boundaries, tests, build, stories and licences |
+| `make e2e` | The browser test, against a recorded catalogue and without the network |
+| `make api-types` | Updates the frontend's types after an API change |
+
+On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by hand.
+
+## Settings
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SENTINEL_DATABASE_URL` | none, required | Starts with `postgresql+psycopg://` |
+| `SENTINEL_SNAPSHOT_DIR` | `var/snapshots` | Where raw payloads are kept |
+| `SENTINEL_KEV_URL` | CISA's GitHub mirror | The KEV catalogue in JSON |
+| `SENTINEL_KEV_INTERVAL` | `PT6H` | Time between collections |
+| `SENTINEL_KEV_STALE_AFTER` | `PT24H` | Age at which the data is shown as out of date |
+| `SENTINEL_LOG_LEVEL` | `INFO` | Log level |
+
+## Change the database
+
+```sh
+uv run alembic revision --autogenerate --rev-id 0003 -m "what changes"
+```
+
+Read the generated file before using it. A new append-only table also needs the `append_only` trigger, as in
+migration 0001.
+
+TypeScript stays on version 5 because `openapi-typescript` does not support later versions yet.

@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #0f1318;
+  --color-panel: #171d24;
+  --color-line: #2b343f;
+  --color-ink: #e8ecf1;
+  --color-muted: #a3afbd;
+  --color-link: #8cc4ff;
+  /* Warm colours are kept for things that need attention. */
+  --color-warning: #f5b84c;
+  --color-critical: #ff8f7d;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-link;
+  }
+}

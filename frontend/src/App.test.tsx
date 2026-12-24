@@ -1,0 +1,37 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+import { failure, page, renderApp, stubApi } from "./test/app";
+
+describe("application shell", () => {
+  it("[S0-05.1] lists only features that work", async () => {
+    stubApi();
+    renderApp("/");
+    const links = within(screen.getByRole("navigation", { name: "Main" })).getAllByRole("link");
+    expect(links.map((link) => link.textContent)).toEqual(["Exploited vulnerabilities", "Sources"]);
+    for (const link of links) {
+      await userEvent.click(link);
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(link.textContent ?? "");
+    }
+  });
+
+  it("[S0-05.2] shows a not-found page that links back", async () => {
+    stubApi();
+    renderApp("/nothing");
+    expect(screen.getByRole("heading", { name: "Page not found" })).toBeVisible();
+    await userEvent.click(screen.getByRole("link", { name: "Go to exploited vulnerabilities" }));
+    expect(screen.getByRole("heading", { name: "Exploited vulnerabilities" })).toBeVisible();
+  });
+
+  it("[S0-05.3] shows an error and recovers on retry", async () => {
+    let calls = 0;
+    stubApi({
+      "/api/v1/vulnerabilities": () =>
+        calls++ === 0 ? failure(500, "The server could not complete the request.") : page,
+    });
+    renderApp("/vulnerabilities");
+    expect(await screen.findByRole("alert")).toHaveTextContent("could not complete the request");
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("Acme Gateway flaw")).toBeVisible();
+  });
+});

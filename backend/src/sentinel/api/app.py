@@ -1,0 +1,43 @@
+"""The HTTP application."""
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from sentinel.api.errors import register_error_handlers
+from sentinel.api.middleware import register_middleware
+from sentinel.api.routes import health, sources, vulnerabilities
+from sentinel.platform.config import Settings, get_settings
+from sentinel.platform.db import build_engine, build_session_factory
+from sentinel.platform.logging import configure_logging
+
+API_PREFIX = "/api/v1"
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    configure_logging(settings.log_level)
+    # The API only reads. The database refuses a write even if a route attempts one.
+    engine = build_engine(settings).execution_options(postgresql_readonly=True)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        engine.dispose()
+
+    app = FastAPI(
+        title="SENTINEL API",
+        version="0.1.0",
+        lifespan=lifespan,
+        openapi_url=f"{API_PREFIX}/openapi.json",
+        docs_url=None,
+        redoc_url=None,
+    )
+    app.state.settings = settings
+    app.state.session_factory = build_session_factory(engine)
+    register_error_handlers(app)
+    register_middleware(app)
+    for module in (health, sources, vulnerabilities):
+        app.include_router(module.router, prefix=API_PREFIX)
+    return app

@@ -1,0 +1,45 @@
+"""Request IDs, access logs, security headers and a safe answer to unexpected errors."""
+
+import logging
+import time
+import uuid
+
+from fastapi import FastAPI, Request, Response
+from starlette.middleware.base import RequestResponseEndpoint
+
+from sentinel.api.errors import problem_response
+
+logger = logging.getLogger("sentinel.access")
+
+SECURITY_HEADERS = {
+    "Cache-Control": "no-store",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+}
+
+
+def register_middleware(app: FastAPI) -> None:
+    @app.middleware("http")
+    async def _wrap_request(request: Request, call_next: RequestResponseEndpoint) -> Response:
+        request.state.request_id = str(uuid.uuid4())
+        started = time.perf_counter()
+        try:
+            response = await call_next(request)
+        except Exception:
+            logger.exception("unhandled error", extra={"request_id": request.state.request_id})
+            response = problem_response(request, 500, "The server could not complete the request.")
+        response.headers.update(SECURITY_HEADERS)
+        response.headers["X-Request-ID"] = request.state.request_id
+        logger.info(
+            "request",
+            extra={
+                "request_id": request.state.request_id,
+                "method": request.method,
+                "path": request.url.path,
+                "status": response.status_code,
+                "duration_ms": round((time.perf_counter() - started) * 1000, 1),
+            },
+        )
+        return response

@@ -1,0 +1,35 @@
+"""Application settings, read from environment variables that start with SENTINEL_."""
+
+from datetime import timedelta
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+KEV_FEED_URL = "https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="SENTINEL_", frozen=True, hide_input_in_errors=True)
+
+    database_url: SecretStr
+    snapshot_dir: Path = Path("var/snapshots")
+    heartbeat_file: Path = Path("var/worker-heartbeat")
+    log_level: str = "INFO"
+
+    kev_url: str = KEV_FEED_URL
+    kev_interval: timedelta = Field(default=timedelta(hours=6), gt=timedelta(minutes=1))
+    kev_stale_after: timedelta = Field(default=timedelta(hours=24), gt=timedelta(minutes=1))
+
+    @field_validator("database_url")
+    @classmethod
+    def _require_psycopg_url(cls, value: SecretStr) -> SecretStr:
+        if not value.get_secret_value().startswith("postgresql+psycopg://"):
+            raise ValueError("must start with postgresql+psycopg://")
+        return value
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
