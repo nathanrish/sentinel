@@ -1,0 +1,12 @@
+name: Story
+description: Propose a story. Accepted stories move into docs/stories
+labels: [story]
+body:
+  - type: textarea
+    id: story
+    attributes: { label: Story, placeholder: "As a ..., I want ..., so that ..." }
+    validations: { required: true }
+  - type: textarea
+    id: cases
+    attributes: { label: Test cases, description: "Given, when, then" }
+    validations: { required: true }

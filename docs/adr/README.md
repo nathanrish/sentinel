@@ -1,0 +1,13 @@
+# Architecture decisions
+
+ADR-001 to ADR-010 come from section 17 of [the handover packet](../handover/01-handover-packet.md) and are
+accepted. Later decisions are recorded here.
+
+| ADR | Decision | Status |
+| --- | --- | --- |
+| [011](011-repository-layout.md) | One backend package with enforced modules | Accepted |
+| [012](012-cve-list-primary.md) | CVE List as the main vulnerability source, NVD as a supplement | Accepted |
+| [013](013-append-only-provenance.md) | Append-only raw records and events, with projections | Accepted |
+| [014](014-open-source-stack.md) | Open-source dependencies only | Accepted |
+| [015](015-first-forecast.md) | Weekly KEV additions as the first forecast | Assumed, awaiting the product owner |
+| [016](016-m0-access.md) | Read-only API without accounts in M0 | Assumed, awaiting the product owner |

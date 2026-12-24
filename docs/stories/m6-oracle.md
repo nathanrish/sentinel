@@ -1,0 +1,43 @@
+# M6 stories: ORACLE
+
+Gate: the combined forecast beats its best single model on at least 26 weeks of live results.
+
+### O1-01 Combined forecasts
+**Status:** Planned
+
+As an analyst, I want models combined, so that forecasts are more reliable than any one model.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| O1-01.1 | unit | Given stacking weights, when learned, then only out-of-fold, time-ordered predictions are used |
+| O1-01.2 | integration | Given an unavailable member model, when a forecast is due, then the fallback is used and recorded |
+
+### O2-01 Model disagreement
+**Status:** Planned
+
+As an analyst, I want disagreement surfaced, so that I know when to look closer.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| O2-01.1 | integration | Given members that differ beyond the threshold, when a forecast is issued, then it is flagged for review |
+| O2-01.2 | ui | Given a flagged forecast, when opened, then each member forecast is shown |
+
+### O3-01 Early warnings
+**Status:** Planned
+
+As a security team, I want few and useful alerts, so that they are acted on.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| O3-01.1 | unit | Given a threshold, when set, then its past alert rate and precision are shown first |
+| O3-01.2 | integration | Given a stale source or degraded model, when a threshold is crossed, then the alert says so or is held back |
+
+### O4-01 Timeline replay
+**Status:** Planned
+
+As a researcher, I want to replay a past date, so that I can prove a forecast was made in advance.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| O4-01.1 | integration | Given a past date, when replayed, then only data retrieved by then is shown |
+| O4-01.2 | e2e | Given a scored forecast, when replayed, then the evidence it used can be opened |

@@ -1,0 +1,53 @@
+# System overview
+
+SENTINEL is a modular monolith. One Python package is deployed as two processes that share a PostgreSQL
+database and a snapshot store.
+
+```mermaid
+flowchart LR
+  src[Public sources] --> worker
+  subgraph backend [Python package: sentinel]
+    worker[Worker: scheduled collectors]
+    api[API: read-only HTTP]
+  end
+  worker --> snap[(Snapshot store: raw payloads)]
+  worker --> db[(PostgreSQL)]
+  api --> db
+  web[Web app: React] --> api
+  user[Analyst] --> web
+```
+
+## Modules
+
+| Module | Owns | Milestone |
+| --- | --- | --- |
+| `platform` | Settings, database sessions, logging | M0 |
+| `provenance` | Sources, runs, raw records, events, entities, evidence, snapshots | M0 |
+| `ingestion` | HTTP fetching, source adapters, collection use cases | M0 |
+| `intelligence` | Vulnerabilities and their queries | M0 |
+| `forecasting` | Datasets, models, the prediction ledger, scoring | M0, slice 2 |
+| `api` | HTTP routes and response contracts | M0 |
+| `worker` | Scheduling and the command line | M0 |
+| `quantum`, `lab` | SENTINEL Q and the research lab | M4, M5 |
+
+## Dependency rules
+
+`api` and `worker` are the outer layer and may use any module. Dependencies then point one way:
+
+```text
+api, worker  >  ingestion, forecasting  >  intelligence  >  provenance  >  platform
+```
+
+Files named `domain.py` hold business rules and import no framework, database or HTTP library.
+`import-linter` checks both rules in CI.
+
+## How a fact is stored
+
+1. A collector fetches a payload, and the exact bytes go to the snapshot store under their SHA-256.
+2. A **source run** records the attempt, its result and the snapshot used.
+3. Each entry becomes a **raw record**, unique by source, record ID and content hash. It is never changed.
+4. A new or changed raw record creates an **event**, which is never changed either.
+5. **Evidence** ties the event to its raw record and public link.
+6. **Projections**, such as the current KEV list, are updated in the same transaction. They can be rebuilt.
+
+Steps 3 to 6 share one transaction, so a failed run leaves no partial data.

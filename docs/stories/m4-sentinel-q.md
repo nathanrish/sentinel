@@ -1,0 +1,55 @@
+# M4 stories: SENTINEL Q
+
+Gate: one real inventory yields a prioritised plan, with unknowns shown as unknown.
+
+### Q1-01 Cryptographic inventory
+**Status:** Planned
+
+As a security architect, I want to import what cryptography we use, so that I know our exposure.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| Q1-01.1 | contract | Given a CycloneDX cryptographic bill of materials, when imported, then algorithms, protocols and certificates map correctly |
+| Q1-01.2 | integration | Given a field that is absent, when saved, then it is unknown and lowers completeness |
+| Q1-01.3 | integration | Given an asset with no authorisation record, when imported, then it is refused |
+
+### Q2-01 Standards catalogue
+**Status:** Planned
+
+As a security architect, I want current standards tracked, so that advice has an authority.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| Q2-01.1 | integration | Given FIPS 203, 204 and 205, when shown, then each links to NIST with its status and date |
+| Q2-01.2 | manual | Given a migration deadline, when added, then an authoritative source is attached |
+
+### Q3-01 Exposure assessment
+**Status:** Planned
+
+As a security architect, I want vulnerable public-key use identified, so that it can be planned for.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| Q3-01.1 | unit | Given RSA, DH, ECDH and ECDSA, when classified, then all are quantum-vulnerable |
+| Q3-01.2 | unit | Given AES-256 or SHA-384, when classified, then it is not flagged for replacement |
+| Q3-01.3 | unit | Given an unknown algorithm, when classified, then it is unknown and not safe |
+
+### Q4-01 Lifetime planning
+**Status:** Planned
+
+As a security architect, I want data lifetime weighed against migration time, so that long-lived data goes first.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| Q4-01.1 | unit | Given a range for the quantum horizon, when assessed, then the result is a range and not a date |
+| Q4-01.2 | ui | Given a result, when shown, then its assumptions can be edited and it says it does not predict quantum computers |
+
+### Q5-01 Migration plan
+**Status:** Planned
+
+As a security architect, I want ordered workstreams, so that dependencies do not block us.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| Q5-01.1 | unit | Given dependent components, when planned, then no step comes before one it needs |
+| Q5-01.2 | unit | Given a dependency cycle, when planned, then the cycle is reported |

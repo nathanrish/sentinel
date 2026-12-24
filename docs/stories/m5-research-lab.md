@@ -1,0 +1,67 @@
+# M5 stories: AI research lab
+
+Gate: the lab reproduces a known result and rejects a deliberately weak model.
+
+### L1-01 Sandboxed execution
+**Status:** Planned
+
+As a maintainer, I want generated code isolated, so that it cannot harm the platform.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| L1-01.1 | integration | Given sandboxed code, when it opens a network connection, then it fails |
+| L1-01.2 | integration | Given sandboxed code, when it reads host files, environment or credentials, then nothing is exposed |
+| L1-01.3 | integration | Given code past its time, memory or process limit, when it runs, then it is stopped and recorded |
+
+### L2-01 Experiment record
+**Status:** Planned
+
+As a researcher, I want complete experiment records, so that results can be repeated.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| L2-01.1 | integration | Given an experiment without a metric, baseline and failure criterion, when submitted, then it is refused |
+| L2-01.2 | integration | Given a finished experiment, when edited, then the edit is refused |
+| L2-01.3 | integration | Given a record, when rerun, then its metrics match within the stated tolerance |
+
+### L3-01 Research agents
+**Status:** Planned
+
+As a researcher, I want agents to propose and implement models, so that more ideas are tested.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| L3-01.1 | integration | Given feed text containing instructions, when an agent reads it, then no instruction is followed |
+| L3-01.2 | integration | Given a spent budget, when an agent continues, then it is stopped |
+| L3-01.3 | unit | Given the model provider, when changed, then only its adapter changes, and an open-weight model is supported |
+
+### L4-01 Independent evaluator
+**Status:** Planned
+
+As a maintainer, I want evaluation separate from authorship, so that no agent grades itself.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| L4-01.1 | integration | Given a candidate, when evaluated, then its author cannot see or change the held-out data |
+| L4-01.2 | integration | Given a model with deliberate leakage, when evaluated, then it is rejected |
+| L4-01.3 | integration | Given a deliberately weak model, when evaluated, then it is rejected and recorded |
+
+### L5-01 Model registry and promotion
+**Status:** Planned
+
+As a maintainer, I want human-approved promotion, so that people stay accountable.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| L5-01.1 | integration | Given an agent identity, when it requests promotion, then it is refused |
+| L5-01.2 | integration | Given a promoted model, when rolled back, then the earlier version serves the next forecast |
+
+### L6-01 Lab workspace
+**Status:** Planned
+
+As a researcher, I want to compare experiments, so that I can decide what to try next.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| L6-01.1 | ui | Given rejected experiments, when the list opens, then they are shown beside successful ones |
+| L6-01.2 | ui | Given two experiments on different data, when compared, then a warning says they are not comparable |
