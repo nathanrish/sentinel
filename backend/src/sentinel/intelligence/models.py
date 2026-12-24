@@ -28,7 +28,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, BIGINT, JSONB, REAL, TEXT
 from sqlalchemy.orm import Mapped, mapped_column
 
-from sentinel.intelligence.domain import AttackRelationshipType
+from sentinel.intelligence.domain import AttackRelationshipType, CvssScore, NvdAnalysis
 from sentinel.platform.db import Base
 from sentinel.provenance.domain import Classification
 
@@ -97,7 +97,7 @@ class CveRecordRow(Base):
     products: Mapped[str]
     published_at: Mapped[datetime | None] = mapped_column(_Timestamp)
     updated_at: Mapped[datetime] = mapped_column(_Timestamp)
-    # The main score, copied here for sorting and filters.
+    # The main score, for sorting and filters. It is NVD's if nobody in the CVE List gave one (ADR-021).
     cvss_score: Mapped[float | None]
     cvss_severity: Mapped[str | None]
     cvss_version: Mapped[str | None]
@@ -105,7 +105,7 @@ class CveRecordRow(Base):
     # Field values of CvssScore and Weakness, without names. Names would add 30 MB over the whole list.
     scores: Mapped[list[list[Any]]] = mapped_column(JSONB)
     weaknesses: Mapped[list[list[str]]] = mapped_column(JSONB)
-    # Copied from the weaknesses. Unlike JSON, an array index gives exact matches, which filters need.
+    # From the weaknesses and from NVD. Unlike JSON, an array index gives exact matches, which filters need.
     cwe_ids: Mapped[list[str]] = mapped_column(ARRAY(TEXT))
     # Both are null when the record is older than the detail window.
     description: Mapped[str | None]
@@ -121,6 +121,45 @@ class CveRecordRow(Base):
 
 
 CVE_SEARCH_DOCUMENT: ColumnElement[Any] = literal_column(_search_document("cve_records."))
+
+
+class NvdBlockRow(Base):
+    """NVD's analysis of up to 1,000 CVEs whose IDs differ only in the last three digits (ADR-021)."""
+
+    __tablename__ = "nvd_blocks"
+
+    prefix: Mapped[str] = mapped_column(String(collation="C"), primary_key=True)
+    # An entry of `nvd_entry` for each of the three digits.
+    entries: Mapped[dict[str, Any]] = mapped_column(CompressedJson)
+
+
+def nvd_entry(analysis: NvdAnalysis) -> list[Any]:
+    """An analysis without field names, which would double the size."""
+    scores = [[score.version, score.score, score.vector] for score in analysis.scores]
+    return [analysis.status, analysis.updated_at.isoformat(), scores, list(analysis.cwe_ids)]
+
+
+def read_nvd_entry(cve_id: str, entry: list[Any]) -> NvdAnalysis:
+    status, updated_at, scores, cwe_ids = entry
+    return NvdAnalysis(
+        cve_id=cve_id,
+        status=status,
+        updated_at=datetime.fromisoformat(updated_at),
+        scores=tuple(CvssScore("NVD", *score) for score in scores),
+        cwe_ids=tuple(cwe_ids),
+    )
+
+
+class NvdSyncRow(Base):
+    """How far the collection of NVD got. There is one row."""
+
+    __tablename__ = "nvd_sync"
+    __table_args__ = (CheckConstraint("id = 1", name="single"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    # The position in the first load, or null once that is complete.
+    next_index: Mapped[int | None]
+    synced_until: Mapped[datetime] = mapped_column(_Timestamp)
 
 
 class EpssDayRow(Base):

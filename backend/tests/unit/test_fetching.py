@@ -4,8 +4,9 @@ import httpx2
 import pytest
 
 from sentinel.ingestion import fetching
+from sentinel.ingestion.adapters.nvd import SECONDS_BETWEEN_REQUESTS
 from sentinel.ingestion.domain import FetchError
-from sentinel.ingestion.fetching import Fetcher, FetchPolicy
+from sentinel.ingestion.fetching import Fetcher, FetchPolicy, Pace
 
 URL = "https://source.test/feed.json"
 
@@ -132,3 +133,29 @@ def test_stream_has_a_size_limit(fetcher: Callable[..., Fetcher]) -> None:
     server = Server(httpx2.Response(200, content=b"12345"))
     with pytest.raises(FetchError, match="larger than 4 bytes"):
         list(fetcher(server, max_stream_bytes=4).stream(URL))
+
+
+@pytest.mark.case("S3-02.1")
+def test_limit_of_nvd_is_never_exceeded() -> None:
+    now = 0.0
+    sent: list[float] = []
+
+    def sleep(seconds: float) -> None:
+        nonlocal now
+        now += seconds
+
+    def answer(_: httpx2.Request) -> httpx2.Response:
+        nonlocal now
+        sent.append(now)
+        now += 0.1
+        # Some requests fail, and are sent again.
+        return httpx2.Response(503 if len(sent) % 7 == 0 else 200, content=b"page")
+
+    client = httpx2.Client(transport=httpx2.MockTransport(answer))
+    pace = Pace(SECONDS_BETWEEN_REQUESTS, clock=lambda: now, sleep=sleep)
+    fetcher = Fetcher(client, sleep=sleep, pace=pace)
+    for _ in range(50):
+        fetcher.fetch(URL)
+    assert len(sent) > 50
+    # NVD allows 5 requests in any 30 seconds without a key.
+    assert all(sixth - first >= 30 for first, sixth in zip(sent, sent[5:], strict=False))

@@ -15,6 +15,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from sentinel.ingestion.adapters import cve_list
+from sentinel.ingestion.cve_filters import filter_columns, stored_analyses
 from sentinel.ingestion.domain import ChangeCounts, NotFoundError
 from sentinel.ingestion.fetching import Fetcher
 from sentinel.ingestion.runs import CollectionResult, RunRecorder, utc_now
@@ -183,6 +184,9 @@ class CveCollector:
         for batch in batched(rows(), _BATCH_SIZE, strict=False):
             require_space(self._sessions, self._options.database_limit_mb)
             with self._sessions.begin() as session:
+                analyses = stored_analyses(session, (row["cve_id"] for row in batch))
+                for row in batch:
+                    row.update(filter_columns(row, analyses.get(row["cve_id"])))
                 counts = _save(session, batch)
             progress.added += counts.added
             progress.changed += counts.changed
@@ -217,7 +221,6 @@ class CveCollector:
 
 
 def _row(record: CveRecord, digest: bytes, retrieved_at: datetime, detailed: bool) -> dict[str, Any]:
-    main = record.main_score
     return {
         "cve_id": record.cve_id,
         "rejected": record.rejected,
@@ -226,13 +229,8 @@ def _row(record: CveRecord, digest: bytes, retrieved_at: datetime, detailed: boo
         "products": _products(record),
         "published_at": record.published_at,
         "updated_at": record.updated_at,
-        "cvss_score": main and main.score,
-        "cvss_severity": main and main.severity,
-        "cvss_version": main and main.version,
-        "cvss_provider": main and main.provider,
         "scores": [astuple(score) for score in record.scores],
         "weaknesses": [astuple(weakness) for weakness in record.weaknesses],
-        "cwe_ids": sorted({weakness.cwe_id for weakness in record.weaknesses}),
         "description": record.description if detailed else None,
         "details": {"affected": record.affected, "references": record.references} if detailed else None,
         "content_sha256": digest,

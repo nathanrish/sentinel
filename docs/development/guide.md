@@ -11,12 +11,13 @@ docker compose up --build --wait
 
 Open <http://localhost:8080>. The worker collects the KEV catalogue when it starts, and then every six hours.
 After each collection it scores finished weeks, issues the forecast for next week and updates
-ATT&CK, the CVE List and EPSS.
+ATT&CK, the CVE List, EPSS and NVD.
 
 The first load of the CVE List downloads 700 MB and takes several minutes. The database then grows to about
-700 MB. Set `SENTINEL_ATTACK_ENABLED`, `SENTINEL_CVE_ENABLED` and `SENTINEL_EPSS_ENABLED` to `false` to work
-with KEV alone, or
-`SENTINEL_CVE_DETAIL_DAYS=90` for a database half that size.
+700 MB. NVD limits how fast it may be read, so its first load takes 25 minutes.
+
+Set `SENTINEL_ATTACK_ENABLED`, `SENTINEL_CVE_ENABLED`, `SENTINEL_EPSS_ENABLED` and `SENTINEL_NVD_ENABLED` to
+`false` to work with KEV alone, or `SENTINEL_CVE_DETAIL_DAYS=90` for a database half that size.
 
 ## Develop
 
@@ -73,9 +74,10 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | `SENTINEL_ATTACK_ENABLED` | `true` | Whether `run` and `update` collect ATT&CK |
 | `SENTINEL_CVE_ENABLED` | `true` | Whether `run` and `update` collect the CVE List |
 | `SENTINEL_CVE_DETAIL_DAYS` | none | CVEs published longer ago keep no description, products detail, references or EPSS history, unless they are in KEV |
-| `SENTINEL_CVE_DATABASE_LIMIT_MB` | none | Database size at which CVE and EPSS collection stop, and no new ATT&CK release is loaded |
+| `SENTINEL_CVE_DATABASE_LIMIT_MB` | none | Database size at which CVE, EPSS and NVD collection stop, and no new ATT&CK release is loaded |
 | `SENTINEL_EPSS_ENABLED` | `true` | Whether `run` and `update` collect EPSS |
 | `SENTINEL_EPSS_BACKFILL_DAYS` | `90` | Days of EPSS history that the first collection reads |
+| `SENTINEL_NVD_ENABLED` | `true` | Whether `run` and `update` collect NVD |
 | `SENTINEL_LOG_LEVEL` | `INFO` | Log level |
 
 ## Hosted deployment

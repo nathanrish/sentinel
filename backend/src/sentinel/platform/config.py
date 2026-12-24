@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     cve_detail_days: int | None = Field(default=None, ge=30)
     cve_database_limit_mb: int | None = Field(default=None, gt=0)
 
+    nvd_enabled: bool = True
+
     epss_enabled: bool = True
     # How far back the first collection reads. Older files have another format.
     epss_backfill_days: int = Field(default=90, ge=0, le=1000)

@@ -1,7 +1,7 @@
 """Vulnerability concepts."""
 
 from bisect import bisect_right
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
 from enum import StrEnum
@@ -10,6 +10,7 @@ from typing import Any
 KEV_SOURCE_ID = "cisa-kev"
 CVE_LIST_SOURCE_ID = "cve-list"
 EPSS_SOURCE_ID = "epss"
+NVD_SOURCE_ID = "nvd"
 ATTACK_SOURCE_ID = "mitre-attack"
 
 
@@ -90,10 +91,25 @@ class CveRecord:
     affected: tuple[dict[str, Any], ...]
     references: tuple[str, ...]
 
-    @property
-    def main_score(self) -> CvssScore | None:
-        """The issuer's score if it gave one, and among those the newest CVSS version."""
-        return max(self.scores, key=lambda item: (item.provider == self.issuer, item.version), default=None)
+
+@dataclass(frozen=True, slots=True)
+class NvdAnalysis:
+    """What NVD itself says about a CVE. It may have said nothing yet, as its status tells."""
+
+    cve_id: str
+    # In NVD's words, such as "Analyzed" or "Awaiting Analysis".
+    status: str
+    updated_at: datetime
+    scores: tuple[CvssScore, ...]
+    cwe_ids: tuple[str, ...]
+
+
+def main_score(issuer: str, scores: Iterable[CvssScore], nvd: NvdAnalysis | None) -> CvssScore | None:
+    """The issuer's score if it gave one, then any other in the CVE List, then NVD's. Newest version first."""
+    listed = max(scores, key=lambda item: (item.provider == issuer, item.version), default=None)
+    if listed is None and nvd is not None:
+        return max(nvd.scores, key=lambda item: item.version, default=None)
+    return listed
 
 
 @dataclass(frozen=True, slots=True)

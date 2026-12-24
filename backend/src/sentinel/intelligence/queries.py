@@ -15,6 +15,7 @@ from sentinel.intelligence.domain import (
     EpssPoint,
     EpssScore,
     KevEventType,
+    NvdAnalysis,
     Severity,
     epss_history,
 )
@@ -25,6 +26,8 @@ from sentinel.intelligence.models import (
     EpssChangeRow,
     EpssDayRow,
     KevEntryRow,
+    NvdBlockRow,
+    read_nvd_entry,
 )
 from sentinel.provenance.models import Event, Evidence, RawRecord
 
@@ -131,6 +134,12 @@ def _search_records(text: str) -> ColumnElement[Any]:
 def get_vulnerability(session: Session, cve_id: str) -> Vulnerability | None:
     kev, record = session.get(KevEntryRow, cve_id), session.get(CveRecordRow, cve_id)
     return Vulnerability(kev, record) if kev or record else None
+
+
+def get_nvd_analysis(session: Session, cve_id: str) -> NvdAnalysis | None:
+    block = session.get(NvdBlockRow, cve_id[:-3])
+    entry = block.entries.get(cve_id[-3:]) if block else None
+    return read_nvd_entry(cve_id, entry) if entry else None
 
 
 def current_epss(session: Session, cve_ids: Collection[str]) -> dict[str, EpssScore]:

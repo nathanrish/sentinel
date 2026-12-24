@@ -1088,6 +1088,59 @@
         "title": "MainScore",
         "type": "object"
       },
+      "NvdDetail": {
+        "description": "What NVD itself adds to a CVE. Scores that it repeats from others are in the CVE record.",
+        "properties": {
+          "cwe_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cwe Ids",
+            "type": "array"
+          },
+          "no_score_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No Score Reason"
+          },
+          "record_url": {
+            "title": "Record Url",
+            "type": "string"
+          },
+          "scores": {
+            "items": {
+              "$ref": "#/components/schemas/Score"
+            },
+            "title": "Scores",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "updated_at",
+          "scores",
+          "no_score_reason",
+          "cwe_ids",
+          "record_url"
+        ],
+        "title": "NvdDetail",
+        "type": "object"
+      },
       "Outcome": {
         "properties": {
           "absolute_error": {
@@ -1579,6 +1632,16 @@
             "title": "Name",
             "type": "string"
           },
+          "nvd": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NvdDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "published_at": {
             "anyOf": [
               {
@@ -1631,7 +1694,8 @@
           "score",
           "epss",
           "kev",
-          "record"
+          "record",
+          "nvd"
         ],
         "title": "VulnerabilityDetail",
         "type": "object"

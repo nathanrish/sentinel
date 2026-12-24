@@ -15,3 +15,4 @@ accepted. Later decisions are recorded here.
 | [018](018-cve-list-storage.md) | CVE records as a projection, within a storage limit | Accepted |
 | [019](019-epss-storage.md) | EPSS as current scores and a list of changes | Accepted |
 | [020](020-attack-releases.md) | ATT&CK as states that hold for a range of releases | Accepted |
+| [021](021-nvd-supplement.md) | NVD's own analysis as a supplement to the CVE List | Accepted |

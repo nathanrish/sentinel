@@ -10,6 +10,7 @@ x-backend: &backend
     SENTINEL_ATTACK_ENABLED: ${SENTINEL_ATTACK_ENABLED:-true}
     SENTINEL_CVE_ENABLED: ${SENTINEL_CVE_ENABLED:-true}
     SENTINEL_EPSS_ENABLED: ${SENTINEL_EPSS_ENABLED:-true}
+    SENTINEL_NVD_ENABLED: ${SENTINEL_NVD_ENABLED:-true}
   restart: unless-stopped
   read_only: true
   tmpfs: [/tmp]

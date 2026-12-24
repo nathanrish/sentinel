@@ -52,7 +52,8 @@ Files named `domain.py` hold business rules and import no framework, database or
 
 Steps 3 to 6 share one transaction, so a failed run leaves no partial data.
 
-The CVE List, EPSS and ATT&CK are exceptions. The CVE List is too large to keep in every version, so it is stored as a projection with the
-hash of each record and a link to the official one. [ADR-018](../adr/018-cve-list-storage.md) explains why.
+The CVE List, EPSS, ATT&CK and NVD are exceptions. The CVE List is too large to keep in every version, so it is
+stored as a projection with the hash of each record and a link to the official one. [ADR-018](../adr/018-cve-list-storage.md) explains why.
 EPSS is stored as current scores and a list of changes, as [ADR-019](../adr/019-epss-storage.md) explains.
 ATT&CK is stored by release, with evidence for each relationship, as [ADR-020](../adr/020-attack-releases.md) explains.
+Of NVD only its own current analysis is stored, as [ADR-021](../adr/021-nvd-supplement.md) explains.

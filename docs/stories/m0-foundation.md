@@ -291,7 +291,7 @@ As an analyst, I want the full CVE List, so that coverage does not depend on NVD
 | S3-01.5 | unit | Given a connection lost during a large download, when it continues, then no byte is missing or repeated |
 
 ### S3-02 NVD supplement
-**Status:** Planned. NVD's rate limits must be confirmed at the source first
+**Status:** Done
 
 As an analyst, I want NVD data where it exists, so that I gain its analysis without relying on it.
 
@@ -301,6 +301,8 @@ As an analyst, I want NVD data where it exists, so that I gain its analysis with
 | S3-02.2 | integration | Given a long gap since the last sync, when it runs, then the period is split into allowed ranges with no gaps |
 | S3-02.3 | contract | Given a record NVD has not enriched, when parsed, then its status is kept and no score is made up |
 | S3-02.4 | integration | Given NVD is unavailable, when a user searches, then CVE List data still works and NVD shows as stale |
+| S3-02.5 | integration | Given a CVE that only NVD scored, when the list is filtered by severity, then it is found and NVD is named |
+| S3-02.6 | integration | Given a first load that is cut off, when the next run starts, then it goes on from the last saved page |
 
 ### S3-03 Scores by provider
 **Status:** Done

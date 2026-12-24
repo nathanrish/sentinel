@@ -8,13 +8,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from sentinel.api.dependencies import SessionDep
 from sentinel.api.errors import Problem
-from sentinel.intelligence.domain import CvssScore, EpssScore, Severity, Weakness
+from sentinel.intelligence.domain import CvssScore, EpssScore, NvdAnalysis, Severity, Weakness
 from sentinel.intelligence.models import CveRecordRow, KevEntryRow
 from sentinel.intelligence.queries import (
     Vulnerability,
     VulnerabilityFilter,
     current_epss,
     get_epss_history,
+    get_nvd_analysis,
     get_vulnerability,
     list_vulnerabilities,
 )
@@ -147,6 +148,19 @@ class CveDetail(BaseModel):
     content_sha256: str
 
 
+class NvdDetail(BaseModel):
+    """What NVD itself adds to a CVE. Scores that it repeats from others are in the CVE record."""
+
+    # In NVD's words. NVD may not have analysed the CVE, and may never do so.
+    status: str
+    updated_at: datetime
+    scores: list[Score]
+    # Why there is no score, if there is none.
+    no_score_reason: str | None
+    cwe_ids: list[str]
+    record_url: str
+
+
 class VulnerabilityDetail(BaseModel):
     cve_id: str
     name: str
@@ -157,6 +171,8 @@ class VulnerabilityDetail(BaseModel):
     kev: KevDetail | None
     # Null when the CVE List has no record of it, or has not been collected.
     record: CveDetail | None
+    # Null when NVD has no record of it, or has not been collected.
+    nvd: NvdDetail | None
 
 
 class VulnerabilityPage(BaseModel):
@@ -256,6 +272,21 @@ def _cve_detail(row: CveRecordRow) -> CveDetail:
     )
 
 
+def _nvd_detail(analysis: NvdAnalysis) -> NvdDetail:
+    return NvdDetail(
+        status=analysis.status,
+        updated_at=analysis.updated_at,
+        scores=[Score.model_validate(score) for score in analysis.scores],
+        no_score_reason=(
+            None
+            if analysis.scores
+            else f'NVD has given no score of its own. Its status is "{analysis.status}".'
+        ),
+        cwe_ids=list(analysis.cwe_ids),
+        record_url=f"https://nvd.nist.gov/vuln/detail/{analysis.cve_id}",
+    )
+
+
 class VulnerabilityQuery(BaseModel):
     # "exploited" lists what CISA has in KEV, newest listing first. "all" lists every CVE, newest first.
     scope: Literal["exploited", "all"] = "exploited"
@@ -304,6 +335,7 @@ def get_one_vulnerability(session: SessionDep, cve_id: CveId) -> VulnerabilityDe
     item = get_vulnerability(session, cve_id)
     if item is None:
         raise HTTPException(404, "SENTINEL has no record of this CVE.")
+    nvd = get_nvd_analysis(session, cve_id)
     summary = _summary(item, current_epss(session, [cve_id]).get(cve_id))
     return VulnerabilityDetail(
         cve_id=summary.cve_id,
@@ -314,6 +346,7 @@ def get_one_vulnerability(session: SessionDep, cve_id: CveId) -> VulnerabilityDe
         epss=summary.epss,
         kev=_kev_detail(item.kev) if item.kev else None,
         record=_cve_detail(item.record) if item.record else None,
+        nvd=_nvd_detail(nvd) if nvd else None,
     )
 
 

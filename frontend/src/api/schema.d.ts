@@ -686,6 +686,27 @@ export interface components {
             /** Version */
             version: string;
         };
+        /**
+         * NvdDetail
+         * @description What NVD itself adds to a CVE. Scores that it repeats from others are in the CVE record.
+         */
+        NvdDetail: {
+            /** Cwe Ids */
+            cwe_ids: string[];
+            /** No Score Reason */
+            no_score_reason: string | null;
+            /** Record Url */
+            record_url: string;
+            /** Scores */
+            scores: components["schemas"]["Score"][];
+            /** Status */
+            status: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** Outcome */
         Outcome: {
             /** Absolute Error */
@@ -838,6 +859,7 @@ export interface components {
             kev: components["schemas"]["KevDetail"] | null;
             /** Name */
             name: string;
+            nvd: components["schemas"]["NvdDetail"] | null;
             /** Published At */
             published_at: string | null;
             record: components["schemas"]["CveDetail"] | null;

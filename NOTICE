@@ -16,6 +16,11 @@ Third-party data
 - EPSS scores, FIRST and Empirical Security. Used under the FIRST EPSS Usage Agreement.
   https://www.first.org/epss
 
+- National Vulnerability Database, NIST. Public domain.
+  https://nvd.nist.gov
+  This product uses data from the NVD API but is not endorsed or certified by the NVD.
+  The tests hold an excerpt of four records.
+
 - MITRE ATT&CK for Enterprise. Used under the ATT&CK Terms of Use, reproduced here.
   https://attack.mitre.org
   The tests hold an excerpt of release 20.2.
