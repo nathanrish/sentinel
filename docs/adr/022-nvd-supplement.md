@@ -28,6 +28,9 @@ stops after 5 minutes ([ADR-017](017-free-hosting.md)).
 ## Consequences
 - On the free host, the first load spreads over several runs, about two days. Until it is complete, the page of a
   CVE may have no NVD part, and the source counts as never collected.
+- In a trial with the whole list, NVD filled in 169,210 of the missing scores. Its data and the changed rows took
+  about 50 MB, and the smaller index saved 16 MB. With EPSS and ATT&CK, about 435 MB are expected in all.
+  The list grows every year, so storage needs another decision before the limit of 500 MB is reached.
 - SENTINEL needs no key. With one, the limit is ten times higher, but it would be one more secret to manage.
 - NVD analyses only selected CVEs since April 2026. The status shows when it has not analysed one.
 - NVD asks for this notice wherever its data is shown: "This product uses data from the NVD API but is not endorsed
