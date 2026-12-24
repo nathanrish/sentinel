@@ -1,4 +1,4 @@
-"""Collects NVD's own analysis: every record once, then what changed since (ADR-021)."""
+"""Collects NVD's own analysis: every record once, then what changed since (ADR-022)."""
 
 import logging
 from collections import defaultdict

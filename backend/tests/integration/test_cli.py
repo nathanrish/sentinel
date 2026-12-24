@@ -7,6 +7,7 @@ import pytest
 from sqlalchemy import select
 from tests.kev_data import catalogue, entries
 
+from sentinel.intelligence.overview import OverviewRow
 from sentinel.platform.config import Settings, get_settings
 from sentinel.platform.db import SessionFactory
 from sentinel.provenance.models import Snapshot, SourceRun
@@ -66,7 +67,7 @@ def test_forecast_commands(
         get_settings.cache_clear()
 
 
-@pytest.mark.case("S0-08.4")
+@pytest.mark.case("S0-08.4", "S7-01.4")
 @pytest.mark.parametrize(("path", "exit_code"), [("/kev.json", 0), ("/missing.json", 1)])
 def test_update_runs_the_whole_job_once(
     *,
@@ -96,7 +97,25 @@ def test_update_runs_the_whole_job_once(
     with session_factory() as session:
         run = session.scalars(select(SourceRun)).one()
         stored = session.scalars(select(Snapshot.sha256)).all()
+        overview = session.get(OverviewRow, 1)
+    assert overview is not None
+    assert len(overview.content["exploited"]) == (2 if exit_code == 0 else 0)
     assert stored == ([run.snapshot_sha256] if exit_code == 0 else [])
     assert not settings.snapshot_dir.exists()
     # The forecast is updated after a failed collection too.
     assert "forecast" in capsys.readouterr().out
+
+
+@pytest.mark.case("S7-01.6")
+def test_overview_is_rebuilt_without_a_collection(
+    monkeypatch: pytest.MonkeyPatch, session_factory: SessionFactory, settings: Settings
+) -> None:
+    monkeypatch.setenv("SENTINEL_DATABASE_URL", settings.database_url.get_secret_value())
+    get_settings.cache_clear()
+    try:
+        assert main(["overview"]) == 0
+    finally:
+        get_settings.cache_clear()
+    with session_factory() as session:
+        assert session.get(OverviewRow, 1) is not None
+        assert session.scalars(select(SourceRun)).all() == []

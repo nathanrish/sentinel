@@ -4,7 +4,7 @@ Every story is written here, with its test cases, before any code for it.
 
 | File | Milestone | Stories |
 | --- | --- | --- |
-| [m0-foundation.md](m0-foundation.md) | M0, seven slices | S0 to S6 |
+| [m0-foundation.md](m0-foundation.md) | M0, eight slices | S0 to S7 |
 | [m1-graph.md](m1-graph.md) | M1 Graph intelligence | G1 to G6 |
 | [m2-prediction.md](m2-prediction.md) | M2 Prediction | P1 to P5 |
 | [m3-scenarios.md](m3-scenarios.md) | M3 Causal and scenario analysis | C1 to C4 |

@@ -97,7 +97,7 @@ class CveRecordRow(Base):
     products: Mapped[str]
     published_at: Mapped[datetime | None] = mapped_column(_Timestamp)
     updated_at: Mapped[datetime] = mapped_column(_Timestamp)
-    # The main score, for sorting and filters. It is NVD's if nobody in the CVE List gave one (ADR-021).
+    # The main score, for sorting and filters. It is NVD's if nobody in the CVE List gave one (ADR-022).
     cvss_score: Mapped[float | None]
     cvss_severity: Mapped[str | None]
     cvss_version: Mapped[str | None]
@@ -114,7 +114,7 @@ class CveRecordRow(Base):
     retrieved_at: Mapped[datetime] = mapped_column(_Timestamp)
 
     __table_args__ = (
-        Index("ix_cve_records_newest", published_at.desc().nulls_last(), cve_id.desc()),
+        Index("ix_cve_records_published_at", published_at.desc().nulls_last()),
         Index("ix_cve_records_search", text(_search_document()), postgresql_using="gin"),
         Index("ix_cve_records_cwe_ids", cwe_ids, postgresql_using="gin"),
     )
@@ -124,7 +124,7 @@ CVE_SEARCH_DOCUMENT: ColumnElement[Any] = literal_column(_search_document("cve_r
 
 
 class NvdBlockRow(Base):
-    """NVD's analysis of up to 1,000 CVEs whose IDs differ only in the last three digits (ADR-021)."""
+    """NVD's analysis of up to 1,000 CVEs whose IDs differ only in the last three digits (ADR-022)."""
 
     __tablename__ = "nvd_blocks"
 

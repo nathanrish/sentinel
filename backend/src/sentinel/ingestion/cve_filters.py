@@ -1,4 +1,4 @@
-"""What the list of CVEs filters and sorts by. It combines the CVE List with NVD (ADR-021)."""
+"""What the list of CVEs filters and sorts by. It combines the CVE List with NVD (ADR-022)."""
 
 from collections.abc import Iterable, Mapping
 from typing import Any

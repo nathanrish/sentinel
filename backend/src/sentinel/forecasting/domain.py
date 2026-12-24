@@ -71,6 +71,10 @@ class CountDistribution:
             cumulative += math.exp(self.log_probability(count))
         return count
 
+    def probabilities(self, share: float) -> list[float]:
+        """The probability of each count from zero, up to the quantile of this share."""
+        return [math.exp(self.log_probability(count)) for count in range(self.quantile(share) + 1)]
+
     def interval(self, level: float) -> tuple[int, int]:
         """The central interval that holds at least this share of the probability."""
         tail = (1 - level) / 2

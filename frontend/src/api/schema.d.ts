@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/v1/attack/matrix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Matrix
+         * @description Every current technique, without sub-techniques, with its tactics and how many groups use it.
+         */
+        get: operations["get_matrix_api_v1_attack_matrix_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/attack/objects": {
         parameters: {
             query?: never;
@@ -113,6 +133,26 @@ export interface paths {
          * @description Say that the process is running. Does not use the database.
          */
         get: operations["get_health_api_v1_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Overview
+         * @description Totals over all CVEs, and every CVE that CISA lists as exploited, as of the last collection.
+         */
+        get: operations["get_overview_api_v1_overview_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -364,6 +404,14 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** AttackMatrix */
+        AttackMatrix: {
+            release: components["schemas"]["AttackRelease"] | null;
+            /** Tactics */
+            tactics: components["schemas"]["AttackLink"][];
+            /** Techniques */
+            techniques: components["schemas"]["MatrixTechnique"][];
+        };
         /** AttackPage */
         AttackPage: {
             /** Items */
@@ -519,6 +567,36 @@ export interface components {
             /** Score */
             score: number | null;
         };
+        /** EpssRise */
+        EpssRise: {
+            /** After */
+            after: number;
+            /** Before */
+            before: number;
+            /** Cve Id */
+            cve_id: string;
+            /** Exploited */
+            exploited: boolean;
+            /** Name */
+            name: string | null;
+        };
+        /** EpssSummary */
+        EpssSummary: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Model Version */
+            model_version: string;
+            /** Rises */
+            rises: components["schemas"]["EpssRise"][] | null;
+            /**
+             * Rises Since
+             * Format: date
+             */
+            rises_since: string;
+        };
         /** EvidenceEntry */
         EvidenceEntry: {
             classification: components["schemas"]["Classification"];
@@ -543,6 +621,43 @@ export interface components {
             /** Source Url */
             source_url: string;
         };
+        /**
+         * ExploitedCve
+         * @description An entry that CISA lists, with the separate signals of other sources.
+         */
+        ExploitedCve: {
+            /** Cve Id */
+            cve_id: string;
+            /** Cvss Provider */
+            cvss_provider: string | null;
+            /** Cvss Score */
+            cvss_score: number | null;
+            cvss_severity: components["schemas"]["Severity"] | null;
+            /** Cvss Version */
+            cvss_version: string | null;
+            /** Cwes */
+            cwes: string[];
+            /**
+             * Date Added
+             * Format: date
+             */
+            date_added: string;
+            /** Epss Score */
+            epss_score: number | null;
+            /** Name */
+            name: string;
+            /** Product */
+            product: string;
+            /** Published On */
+            published_on: string | null;
+            /**
+             * Ransomware Use
+             * @enum {string}
+             */
+            ransomware_use: "known" | "unknown";
+            /** Vendor */
+            vendor: string;
+        };
         /** Forecast */
         Forecast: {
             /** Corrections */
@@ -552,6 +667,8 @@ export interface components {
              * Format: date-time
              */
             data_cutoff: string;
+            /** Distribution */
+            distribution: number[];
             /** Expected */
             expected: number;
             /**
@@ -673,6 +790,18 @@ export interface components {
             /** Vendor */
             vendor: string;
         };
+        /** LandscapeWeek */
+        LandscapeWeek: {
+            /** Scored */
+            scored: number[];
+            /** Unscored */
+            unscored: number;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+        };
         /**
          * MainScore
          * @description The issuer's score if it gave one, otherwise another provider's.
@@ -685,6 +814,17 @@ export interface components {
             severity: components["schemas"]["Severity"];
             /** Version */
             version: string;
+        };
+        /** MatrixTechnique */
+        MatrixTechnique: {
+            /** Attack Id */
+            attack_id: string;
+            /** Groups */
+            groups: number;
+            /** Name */
+            name: string;
+            /** Tactics */
+            tactics: string[];
         };
         /**
          * NvdDetail
@@ -724,6 +864,21 @@ export interface components {
             snapshot_sha256: string | null;
             /** Within Interval */
             within_interval: boolean;
+        };
+        /** Overview */
+        Overview: {
+            /**
+             * Built At
+             * Format: date-time
+             */
+            built_at: string;
+            epss: components["schemas"]["EpssSummary"] | null;
+            /** Exploited */
+            exploited: components["schemas"]["ExploitedCve"][];
+            /** Landscape */
+            landscape: components["schemas"]["LandscapeWeek"][];
+            /** Severities */
+            severities: components["schemas"]["SeverityCount"][];
         };
         /** Problem */
         Problem: {
@@ -801,6 +956,12 @@ export interface components {
          * @enum {string}
          */
         Severity: "none" | "low" | "medium" | "high" | "critical";
+        /** SeverityCount */
+        SeverityCount: {
+            /** Count */
+            count: number;
+            severity: components["schemas"]["Severity"] | null;
+        };
         /** SourceStatus */
         SourceStatus: {
             freshness: components["schemas"]["Freshness"];
@@ -920,6 +1081,46 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_matrix_api_v1_attack_matrix_get: {
+        parameters: {
+            query?: {
+                version?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttackMatrix"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_objects_api_v1_attack_objects_get: {
         parameters: {
             query?: {
@@ -1123,6 +1324,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    get_overview_api_v1_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Overview"];
                 };
             };
         };

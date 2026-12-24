@@ -22,6 +22,7 @@ from sentinel.ingestion.fetching import Fetcher, Pace, build_http_client
 from sentinel.ingestion.nvd_collection import NvdCollector
 from sentinel.ingestion.runs import CollectionResult
 from sentinel.ingestion.service import CollectionService, kev_source
+from sentinel.intelligence.overview import refresh_overview
 from sentinel.platform.config import Settings, get_settings
 from sentinel.platform.db import build_engine, build_session_factory
 from sentinel.platform.logging import configure_logging
@@ -39,6 +40,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     collect = commands.add_parser("collect", help="collect one source now")
     collect.add_argument("source", choices=["kev", "attack", "cve", "epss", "nvd"])
     commands.add_parser("forecast", help="score finished weeks and issue the next forecast")
+    commands.add_parser("overview", help="rebuild the stored overview")
     correct = commands.add_parser("correct-forecast", help="attach a correction to an issued forecast")
     correct.add_argument("forecast_id", type=UUID)
     correct.add_argument("explanation")
@@ -57,6 +59,9 @@ def main(arguments: Sequence[str] | None = None) -> int:
 
     engine = build_engine(settings)
     try:
+        if command == "overview":
+            refresh_overview(build_session_factory(engine))
+            return 0
         forecasts = ForecastService(build_session_factory(engine), settings.kev_stale_after)
         if command == "forecast":
             forecasts.update()
@@ -86,13 +91,16 @@ def _collect(
             return _exit_code(collectors[source]())
 
         # The forecast must not wait for the long collections. EPSS uses dates from the CVE List.
-        steps: list[Callable[[], CollectionResult | None]] = [collectors["kev"], forecasts.update]
+        # The first overview counts when the host cuts off a long collection (ADR-021).
+        refresh = partial(refresh_overview, build_session_factory(engine))
+        steps: list[Callable[[], CollectionResult | None]] = [collectors["kev"], forecasts.update, refresh]
         if settings.attack_enabled:
             steps.append(collectors["attack"])
         if settings.cve_enabled:
             steps.append(collectors["cve"])
         if settings.epss_enabled:
             steps.append(collectors["epss"])
+        steps.append(refresh)
         # The first load of NVD takes about half an hour, so it comes last.
         if settings.nvd_enabled:
             steps.append(collectors["nvd"])

@@ -1,19 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { api, type Run, type SourceStatus } from "../api/client";
 import { QueryState } from "../components/QueryState";
-import { formatCount, formatTime } from "../format";
-
-const FRESHNESS = {
-  fresh: { label: "Up to date", className: "text-ink" },
-  stale: { label: "Out of date", className: "text-warning" },
-  never_collected: { label: "Never collected", className: "text-warning" },
-};
+import { formatCount, formatQuantity, formatTime } from "../format";
+import { FRESHNESS } from "../freshness";
 
 export function SourcesPage() {
   const query = useQuery({ queryKey: ["sources"], queryFn: ({ signal }) => api.sources(signal) });
   return (
     <>
-      <h1 className="text-2xl font-semibold">Sources</h1>
+      <h1 className="text-3xl font-semibold">Sources</h1>
       <p className="mt-2 text-muted">Where the data comes from and how current it is.</p>
       <div className="mt-6 grid gap-6">
         <QueryState query={query} loadingLabel="Loading sources…">
@@ -36,15 +31,19 @@ function Source({ source }: { source: SourceStatus }) {
     queryFn: ({ signal }) => api.runs(source.id, signal),
   });
   const freshness = FRESHNESS[source.freshness];
+  const Icon = freshness.icon;
   return (
-    <section aria-label={source.name} className="rounded-lg border border-line bg-panel p-5">
+    <section aria-label={source.name} className="panel p-5">
       <h2 className="text-xl font-semibold">
         <a href={source.homepage_url} rel="noreferrer" className="hover:underline">
           {source.name}
         </a>
       </h2>
       <p className="mt-2">
-        <span className={`font-medium ${freshness.className}`}>{freshness.label}.</span>{" "}
+        <span className={`font-medium ${freshness.className}`}>
+          <Icon aria-hidden="true" className="mr-1.5 inline size-5 align-text-bottom" />
+          {freshness.label}.
+        </span>{" "}
         {source.last_success_at &&
           `Last collected ${formatTime(source.last_success_at)}, version ${source.source_version}.`}
       </p>
@@ -56,9 +55,42 @@ function Source({ source }: { source: SourceStatus }) {
       <p className="mt-2 text-sm text-muted">Data licence: {source.licence}</p>
       <h3 className="mt-6 font-semibold">Recent collections</h3>
       <QueryState query={runs} loadingLabel="Loading collections…">
-        {(items) => <Runs items={items} />}
+        {(items) => (
+          <>
+            <RunMarks items={items} />
+            <Runs items={items} />
+          </>
+        )}
       </QueryState>
     </section>
+  );
+}
+
+/** The runs at a glance, oldest first. The table below holds the same runs. */
+function RunMarks({ items }: { items: Run[] }) {
+  const failed = items.filter(({ status }) => status === "failed").length;
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <span aria-hidden="true" className="flex gap-1">
+        {items.toReversed().map((run) => (
+          <span
+            key={run.id}
+            className={`grid h-7 w-3 place-items-center rounded-sm ${
+              run.status === "succeeded"
+                ? "bg-volume"
+                : run.status === "failed"
+                  ? "border-2 border-warning"
+                  : "bg-line"
+            }`}
+          />
+        ))}
+      </span>
+      <span className="text-sm text-muted">
+        {failed === 0
+          ? `No failure in ${formatQuantity(items.length, "collection")}`
+          : `${failed} of ${formatQuantity(items.length, "collection")} failed`}
+      </span>
+    </div>
   );
 }
 

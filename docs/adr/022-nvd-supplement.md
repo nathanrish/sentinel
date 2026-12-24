@@ -1,4 +1,4 @@
-# ADR-021: Collect NVD's own analysis as a supplement
+# ADR-022: Collect NVD's own analysis as a supplement
 
 **Status:** Accepted, 24 December 2026
 
@@ -21,6 +21,8 @@ stops after 5 minutes ([ADR-017](017-free-hosting.md)).
   meanwhile are read afterwards by date range.
 - A range with more than 20,000 changes is halved until a run can finish it. Its pages are read from last to
   first, because a record that changes again leaves the range and moves the others up.
+- The list's index holds only the date of publication, which halves it and pays for part of NVD's space. The space
+  of replaced rows is freed when 2% of the table is dead, and not 20%.
 - Requests are 6.5 seconds apart, including repeated ones. NVD comes last in a run, so it delays nothing else.
 
 ## Consequences

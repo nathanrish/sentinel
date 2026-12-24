@@ -56,4 +56,4 @@ The CVE List, EPSS, ATT&CK and NVD are exceptions. The CVE List is too large to 
 stored as a projection with the hash of each record and a link to the official one. [ADR-018](../adr/018-cve-list-storage.md) explains why.
 EPSS is stored as current scores and a list of changes, as [ADR-019](../adr/019-epss-storage.md) explains.
 ATT&CK is stored by release, with evidence for each relationship, as [ADR-020](../adr/020-attack-releases.md) explains.
-Of NVD only its own current analysis is stored, as [ADR-021](../adr/021-nvd-supplement.md) explains.
+Of NVD only its own current analysis is stored, as [ADR-022](../adr/022-nvd-supplement.md) explains.

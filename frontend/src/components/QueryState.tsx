@@ -14,7 +14,7 @@ export function QueryState<T>({ query, loadingLabel, children }: Props<T>) {
   }
   if (query.isError) {
     return (
-      <div role="alert" className="rounded-lg border border-critical/50 bg-panel p-5">
+      <div role="alert" className="rounded-xl border border-critical/50 bg-panel p-5">
         <p className="font-semibold">This could not be loaded</p>
         <p className="mt-1 text-muted">{query.error.message}</p>
         <button

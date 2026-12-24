@@ -9,6 +9,7 @@ describe("application shell", () => {
     renderApp("/");
     const links = within(screen.getByRole("navigation", { name: "Main" })).getAllByRole("link");
     expect(links.map((link) => link.textContent)).toEqual([
+      "Command center",
       "Vulnerabilities",
       "ATT&CK",
       "KEV forecast",

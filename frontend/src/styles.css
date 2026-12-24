@@ -1,23 +1,86 @@
 @import "tailwindcss";
+@import "@fontsource-variable/saira/standard.css";
 
 @theme {
-  --color-canvas: #0f1318;
-  --color-panel: #171d24;
-  --color-line: #2b343f;
-  --color-ink: #e8ecf1;
-  --color-muted: #a3afbd;
-  --color-link: #8cc4ff;
-  /* Warm colours are kept for things that need attention. */
+  --font-sans: "Saira Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: #060818;
+  --color-panel: #0c1030;
+  --color-raised: #161b47;
+  --color-line: #232a5e;
+  --color-ink: #eef0ff;
+  --color-muted: #a9b0d8;
+  --color-link: #b3a6ff;
+
+  /* What a mark stands for. The same colour means the same thing on every page. */
+  --color-volume: #8f7bff;
+  --color-exploited: #f0529c;
+  --color-forecast: #22a7d0;
+
+  /* Warm colours are kept for severity and for things that need attention. */
   --color-warning: #f5b84c;
-  --color-critical: #ff8f7d;
+  --color-critical: #ff7383;
+  --color-severity-critical: #f2495c;
+  --color-severity-high: #e07b2e;
+  --color-severity-medium: #b99a2a;
+  --color-severity-low: #6a7fb8;
+  --color-severity-none: #4a5290;
 }
 
 @layer base {
   body {
     @apply bg-canvas text-ink antialiased;
+    font-size: 0.9875rem;
   }
 
-  :focus-visible {
+  h1,
+  h2,
+  h3 {
+    font-stretch: 112%;
+    text-wrap: balance;
+  }
+
+  button,
+  summary,
+  select {
+    cursor: pointer;
+  }
+
+  input,
+  select {
+    color-scheme: dark;
+    accent-color: var(--color-volume);
+  }
+
+  /* The calendar button inside a date field has the focus, and not the field itself. */
+  :focus-visible,
+  input[type="date"]:focus-within {
     @apply outline-2 outline-offset-2 outline-link;
+  }
+
+  ::selection {
+    background: var(--color-volume);
+    color: var(--color-canvas);
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-xl border border-line bg-panel;
+  }
+
+  .field {
+    @apply rounded-md border border-line bg-panel px-3 py-2 hover:border-severity-none;
+  }
+
+  /* Large numbers use the wide cut of the typeface. */
+  .figure {
+    font-stretch: 122%;
+    font-weight: 560;
+    letter-spacing: -0.01em;
+  }
+
+  .text-link-underlined {
+    @apply text-link underline decoration-link/40 underline-offset-4 hover:decoration-link;
   }
 }

@@ -1,19 +1,24 @@
 """nvd
 
-Revision ID: 0008
-Revises: 0007
+Revision ID: 0009
+Revises: 0008
 """
 
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0008"
-down_revision = "0007"
+revision = "0009"
+down_revision = "0008"
 branch_labels = None
 depends_on = None
 
 
 def upgrade() -> None:
+    # The date alone keeps the list fast, and the index at half the size.
+    op.drop_index("ix_cve_records_newest", table_name="cve_records")
+    op.create_index(
+        "ix_cve_records_published_at", "cve_records", [sa.literal_column("published_at DESC NULLS LAST")]
+    )
     # NVD fills in scores of many old CVEs. By default, PostgreSQL frees the space of the replaced rows only
     # when a fifth of the table is dead, which could exceed a small database's limit.
     op.execute("ALTER TABLE cve_records SET (autovacuum_vacuum_scale_factor = 0.02)")
@@ -34,6 +39,12 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    op.drop_index("ix_cve_records_published_at", table_name="cve_records")
+    op.create_index(
+        "ix_cve_records_newest",
+        "cve_records",
+        [sa.literal_column("published_at DESC NULLS LAST"), sa.literal_column("cve_id DESC")],
+    )
     op.drop_table("nvd_sync")
     op.drop_table("nvd_blocks")
     op.execute("ALTER TABLE cve_records RESET (autovacuum_vacuum_scale_factor)")
