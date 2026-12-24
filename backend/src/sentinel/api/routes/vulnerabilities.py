@@ -8,8 +8,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from sentinel.api.dependencies import SessionDep
 from sentinel.api.errors import Problem
-from sentinel.intelligence.models import KevEntryRow
-from sentinel.intelligence.queries import KevFilter, get_kev_entry, list_kev_entries
+from sentinel.intelligence.domain import CvssScore, Severity, Weakness
+from sentinel.intelligence.models import CveRecordRow, KevEntryRow
+from sentinel.intelligence.queries import (
+    Vulnerability,
+    VulnerabilityFilter,
+    get_vulnerability,
+    list_vulnerabilities,
+)
 from sentinel.provenance.domain import Classification
 from sentinel.provenance.queries import list_evidence
 
@@ -37,16 +43,95 @@ class KevDetail(KevSummary):
     removed_at: datetime | None
 
 
+class Score(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    provider: str
+    version: str
+    score: float
+    severity: Severity
+    vector: str
+
+
+class MainScore(BaseModel):
+    """The issuer's score if it gave one, otherwise another provider's."""
+
+    provider: str
+    version: str
+    score: float
+    severity: Severity
+
+
 class VulnerabilitySummary(BaseModel):
     cve_id: str
     name: str
-    kev: KevSummary
+    products: str | None
+    published_at: datetime | None
+    # Withdrawn by its issuer. Null when the CVE List has not been collected.
+    rejected: bool | None
+    score: MainScore | None
+    kev: KevSummary | None
+
+
+class WeaknessClaim(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    provider: str
+    cwe_id: str
+
+
+class StatusChange(BaseModel):
+    at: str
+    status: str
+
+
+class AffectedVersion(BaseModel):
+    version: str = ""
+    status: str
+    less_than: str | None = None
+    less_than_or_equal: str | None = None
+    type: str | None = None
+    changes: list[StatusChange] = []
+
+
+class AffectedProduct(BaseModel):
+    provider: str
+    vendor: str | None = None
+    product: str | None = None
+    package: str | None = None
+    platforms: list[str] = []
+    default_status: str
+    versions: list[AffectedVersion] = []
+
+
+class CveDetail(BaseModel):
+    """The CVE List's record of a CVE."""
+
+    issuer: str
+    # Null when this record is older than the period kept in full. The official record has the text.
+    description: str | None
+    updated_at: datetime
+    scores: list[Score]
+    # Why there is no score, if there is none.
+    no_score_reason: str | None
+    weaknesses: list[WeaknessClaim]
+    # Null for the same reason as the description.
+    affected: list[AffectedProduct] | None
+    references: list[str] | None
+    record_url: str
+    retrieved_at: datetime
+    content_sha256: str
 
 
 class VulnerabilityDetail(BaseModel):
     cve_id: str
     name: str
-    kev: KevDetail
+    published_at: datetime | None
+    rejected: bool | None
+    score: MainScore | None
+    kev: KevDetail | None
+    # Null when the CVE List has no record of it, or has not been collected.
+    record: CveDetail | None
 
 
 class VulnerabilityPage(BaseModel):
@@ -80,8 +165,79 @@ def _kev_summary(row: KevEntryRow) -> KevSummary:
     )
 
 
+def _main_score(record: CveRecordRow | None) -> MainScore | None:
+    if record is None or record.cvss_score is None:
+        return None
+    return MainScore.model_validate(
+        {
+            "provider": record.cvss_provider,
+            "version": record.cvss_version,
+            "score": record.cvss_score,
+            "severity": record.cvss_severity,
+        }
+    )
+
+
+def _summary(item: Vulnerability) -> VulnerabilitySummary:
+    kev, record = item.kev, item.record
+    return VulnerabilitySummary(
+        cve_id=_identity(item).cve_id,
+        name=_identity(item).name,
+        products=record.products if record else None,
+        published_at=record.published_at if record else None,
+        rejected=record.rejected if record else None,
+        score=_main_score(record),
+        kev=_kev_summary(kev) if kev else None,
+    )
+
+
+def _identity(item: Vulnerability) -> KevEntryRow | CveRecordRow:
+    """The row that names the CVE. CISA's names are shorter and always present."""
+    row = item.kev or item.record
+    if row is None:
+        raise ValueError("a vulnerability needs a KEV entry or a CVE record")
+    return row
+
+
+def _kev_detail(row: KevEntryRow) -> KevDetail:
+    return KevDetail(
+        **_kev_summary(row).model_dump(),
+        description=row.description,
+        required_action=row.required_action,
+        cwes=row.cwes,
+        notes=row.notes,
+        first_observed_at=row.first_observed_at,
+        removed_at=row.removed_at,
+    )
+
+
+def _cve_detail(row: CveRecordRow) -> CveDetail:
+    details = row.details
+    return CveDetail(
+        issuer=row.issuer,
+        description=row.description,
+        updated_at=row.updated_at,
+        scores=[Score.model_validate(CvssScore(*values)) for values in row.scores],
+        no_score_reason=None if row.scores else "No provider in the CVE List has scored this CVE.",
+        weaknesses=[WeaknessClaim.model_validate(Weakness(*values)) for values in row.weaknesses],
+        affected=(
+            [AffectedProduct.model_validate(item) for item in details["affected"]] if details else None
+        ),
+        references=details["references"] if details else None,
+        record_url=f"https://www.cve.org/CVERecord?id={row.cve_id}",
+        retrieved_at=row.retrieved_at,
+        content_sha256=row.content_sha256.hex(),
+    )
+
+
 class VulnerabilityQuery(BaseModel):
+    # "exploited" lists what CISA has in KEV, newest listing first. "all" lists every CVE, newest first.
+    scope: Literal["exploited", "all"] = "exploited"
     search: str | None = Field(default=None, max_length=100)
+    severity: Severity | None = None
+    cwe: str | None = Field(default=None, pattern=r"^CWE-\d{1,5}$")
+    published_from: date | None = None
+    published_to: date | None = None
     ransomware_only: bool = False
     added_from: date | None = None
     added_to: date | None = None
@@ -94,40 +250,46 @@ class VulnerabilityQuery(BaseModel):
 def get_vulnerabilities(
     session: SessionDep, query: Annotated[VulnerabilityQuery, Query()]
 ) -> VulnerabilityPage:
-    """List vulnerabilities known to be exploited, newest first."""
-    criteria = KevFilter(
+    """List vulnerabilities, by default only those known to be exploited."""
+    criteria = VulnerabilityFilter(
+        exploited_only=query.scope == "exploited",
         search=query.search.strip() if query.search else None,
+        severity=query.severity,
+        cwe_id=query.cwe,
+        published_from=query.published_from,
+        published_to=query.published_to,
         ransomware_only=query.ransomware_only,
         added_from=query.added_from,
         added_to=query.added_to,
         include_removed=query.include_removed,
     )
-    rows, total = list_kev_entries(session, criteria, query.limit, query.offset)
-    items = [VulnerabilitySummary(cve_id=row.cve_id, name=row.name, kev=_kev_summary(row)) for row in rows]
-    return VulnerabilityPage(items=items, total=total, limit=query.limit, offset=query.offset)
+    rows, total = list_vulnerabilities(session, criteria, query.limit, query.offset)
+    return VulnerabilityPage(
+        items=[_summary(row) for row in rows], total=total, limit=query.limit, offset=query.offset
+    )
 
 
 @router.get("/{cve_id}", responses={404: {"model": Problem}})
-def get_vulnerability(session: SessionDep, cve_id: CveId) -> VulnerabilityDetail:
-    row = get_kev_entry(session, cve_id)
-    if row is None:
+def get_one_vulnerability(session: SessionDep, cve_id: CveId) -> VulnerabilityDetail:
+    item = get_vulnerability(session, cve_id)
+    if item is None:
         raise HTTPException(404, "SENTINEL has no record of this CVE.")
-    detail = KevDetail(
-        **_kev_summary(row).model_dump(),
-        description=row.description,
-        required_action=row.required_action,
-        cwes=row.cwes,
-        notes=row.notes,
-        first_observed_at=row.first_observed_at,
-        removed_at=row.removed_at,
+    summary = _summary(item)
+    return VulnerabilityDetail(
+        cve_id=summary.cve_id,
+        name=summary.name,
+        published_at=summary.published_at,
+        rejected=summary.rejected,
+        score=summary.score,
+        kev=_kev_detail(item.kev) if item.kev else None,
+        record=_cve_detail(item.record) if item.record else None,
     )
-    return VulnerabilityDetail(cve_id=row.cve_id, name=row.name, kev=detail)
 
 
 @router.get("/{cve_id}/evidence", responses={404: {"model": Problem}})
 def get_vulnerability_evidence(session: SessionDep, cve_id: CveId) -> list[EvidenceEntry]:
     """List every stored event about a CVE with its source, newest first."""
     items = list_evidence(session, "cve", cve_id)
-    if not items:
+    if not items and get_vulnerability(session, cve_id) is None:
         raise HTTPException(404, "SENTINEL has no record of this CVE.")
     return [EvidenceEntry.model_validate(item) for item in items]

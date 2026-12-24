@@ -1,43 +1,30 @@
 """Runs one collection from fetch to stored facts."""
 
 import logging
-from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime
-from enum import StrEnum
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Engine, func, select, update
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
 from sentinel.ingestion.adapters import kev
 from sentinel.ingestion.domain import (
     ChangeCounts,
-    CollectionError,
     OutdatedPayloadError,
     ParsedPayload,
 )
 from sentinel.ingestion.fetching import Fetcher
 from sentinel.ingestion.kev_changes import apply_kev_catalogue
+from sentinel.ingestion.runs import CollectionResult, RunRecorder, utc_now
 from sentinel.platform.db import SessionFactory, build_session_factory
 from sentinel.provenance.domain import RunStatus
-from sentinel.provenance.models import Source, SourceRun
+from sentinel.provenance.models import SourceRun
 from sentinel.provenance.snapshots import SnapshotStore
 
 logger = logging.getLogger(__name__)
-
-
-def _now() -> datetime:
-    return datetime.now(UTC)
-
-
-class CollectionResult(StrEnum):
-    SUCCEEDED = "succeeded"
-    FAILED = "failed"
-    SKIPPED = "skipped"
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,40 +58,23 @@ class CollectionService:
         engine: Engine,
         fetcher: Fetcher,
         snapshots: SnapshotStore,
-        clock: Callable[[], datetime] = _now,
+        clock: Callable[[], datetime] = utc_now,
     ) -> None:
-        self._engine = engine
+        self._runs = RunRecorder(engine, clock)
         self._sessions: SessionFactory = build_session_factory(engine)
         self._fetcher = fetcher
         self._snapshots = snapshots
         self._clock = clock
 
     def collect(self, source: SourceDefinition[Any]) -> CollectionResult:
-        with self._exclusive(source.id) as acquired:
-            if not acquired:
-                logger.info("collection already in progress", extra={"source": source.id})
-                return CollectionResult.SKIPPED
-            run_id = self._start(source)
-            try:
-                self._run(source, run_id)
-            except CollectionError as error:
-                self._fail(run_id, error.code, str(error))
-                logger.warning(
-                    "collection failed",
-                    extra={"source": source.id, "run_id": run_id, "code": error.code, "reason": str(error)},
-                )
-                return CollectionResult.FAILED
-            except Exception:
-                self._fail(run_id, "internal_error", "The collection stopped on an unexpected error.")
-                raise
-            return CollectionResult.SUCCEEDED
+        return self._runs.record(source, lambda run_id: self._run(source, run_id))
 
     def _run(self, source: SourceDefinition[Any], run_id: UUID) -> None:
         content = self._fetcher.fetch(source.url)
         retrieved_at = self._clock()
         # Kept before parsing, so that a payload that fails can be examined.
         digest = self._snapshots.put(content)
-        self._update_run(run_id, retrieved_at=retrieved_at, snapshot_sha256=digest)
+        self._runs.update(run_id, retrieved_at=retrieved_at, snapshot_sha256=digest)
 
         payload = source.parse(content)
         for rejected in payload.rejected:
@@ -149,52 +119,3 @@ class CollectionService:
                 f"The payload was released on {payload.released_at:%Y-%m-%d %H:%M} UTC, "
                 "before the one already collected."
             )
-
-    def _start(self, source: SourceDefinition[Any]) -> UUID:
-        details = {"name": source.name, "homepage_url": source.homepage_url, "licence": source.licence}
-        with self._sessions.begin() as session:
-            session.execute(
-                insert(Source)
-                .values(id=source.id, **details)
-                .on_conflict_do_update(index_elements=[Source.id], set_=details)
-            )
-            # This process holds the lock, so a run still marked as running was cut off.
-            session.execute(
-                update(SourceRun)
-                .where(SourceRun.source_id == source.id, SourceRun.status == RunStatus.RUNNING)
-                .values(
-                    status=RunStatus.FAILED,
-                    finished_at=self._clock(),
-                    error_code="interrupted",
-                    error_summary="The collector stopped before it finished.",
-                )
-            )
-            run = SourceRun(source_id=source.id, started_at=self._clock())
-            session.add(run)
-            session.flush()
-            return run.id
-
-    def _fail(self, run_id: UUID, code: str, summary: str) -> None:
-        self._update_run(
-            run_id,
-            status=RunStatus.FAILED,
-            finished_at=self._clock(),
-            error_code=code,
-            error_summary=summary,
-        )
-
-    def _update_run(self, run_id: UUID, **values: Any) -> None:
-        with self._sessions.begin() as session:
-            session.execute(update(SourceRun).where(SourceRun.id == run_id).values(**values))
-
-    @contextmanager
-    def _exclusive(self, source_id: str) -> Iterator[bool]:
-        """Hold a database lock for the source, so that only one process collects it at a time."""
-        key = func.hashtextextended(f"collect:{source_id}", 0)
-        with self._engine.connect().execution_options(isolation_level="AUTOCOMMIT") as connection:
-            acquired = bool(connection.scalar(select(func.pg_try_advisory_lock(key))))
-            try:
-                yield acquired
-            finally:
-                if acquired:
-                    connection.execute(select(func.pg_advisory_unlock(key)))

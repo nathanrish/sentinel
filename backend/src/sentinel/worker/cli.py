@@ -5,6 +5,7 @@ import signal
 import sys
 import time
 from collections.abc import Sequence
+from datetime import timedelta
 from functools import partial
 from pathlib import Path
 from uuid import UUID
@@ -13,8 +14,10 @@ from apscheduler.schedulers.blocking import BlockingScheduler
 from sqlalchemy import Engine
 
 from sentinel.forecasting.service import ForecastService
+from sentinel.ingestion.cve_collection import CveCollector, CveListOptions
 from sentinel.ingestion.fetching import Fetcher, build_http_client
-from sentinel.ingestion.service import CollectionResult, CollectionService, kev_source
+from sentinel.ingestion.runs import CollectionResult
+from sentinel.ingestion.service import CollectionService, kev_source
 from sentinel.platform.config import Settings, get_settings
 from sentinel.platform.db import build_engine, build_session_factory
 from sentinel.platform.logging import configure_logging
@@ -30,7 +33,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     commands.add_parser("healthcheck", help="exit with 0 if the worker is alive")
     commands.add_parser("update", help="collect every source and update the forecast, once")
     collect = commands.add_parser("collect", help="collect one source now")
-    collect.add_argument("source", choices=["kev"])
+    collect.add_argument("source", choices=["kev", "cve"])
     commands.add_parser("forecast", help="score finished weeks and issue the next forecast")
     correct = commands.add_parser("correct-forecast", help="attach a correction to an issued forecast")
     correct.add_argument("forecast_id", type=UUID)
@@ -56,28 +59,50 @@ def main(arguments: Sequence[str] | None = None) -> int:
             return 0
         if command == "correct-forecast":
             return _correct(forecasts, options.forecast_id, options.explanation)
-        return _collect(command, settings, engine, forecasts)
+        return _collect(command, getattr(options, "source", None), settings, engine, forecasts)
     finally:
         engine.dispose()
 
 
-def _collect(command: str, settings: Settings, engine: Engine, forecasts: ForecastService) -> int:
+def _collect(
+    command: str, source: str | None, settings: Settings, engine: Engine, forecasts: ForecastService
+) -> int:
     with build_http_client() as client:
-        service = CollectionService(engine, Fetcher(client), _snapshot_store(settings, engine))
+        fetcher = Fetcher(client)
+        service = CollectionService(engine, fetcher, _snapshot_store(settings, engine))
         collect_kev = partial(service.collect, kev_source(settings.kev_url))
+        collect_cve = CveCollector(engine, fetcher, _cve_options(settings)).collect
+        if source is not None:
+            return _exit_code(collect_kev() if source == "kev" else collect_cve())
 
-        def collect_and_forecast() -> CollectionResult:
-            # A failed collection still leaves weeks to score and may make a forecast stale.
+        def update_everything() -> int:
+            """Collect KEV, forecast, then collect the CVE List. A failure does not stop the later steps."""
             try:
-                return collect_kev()
+                kev = collect_kev()
             finally:
-                forecasts.update()
+                try:
+                    forecasts.update()
+                finally:
+                    # Last, because it is the longest and the forecast must not wait for it.
+                    cve = collect_cve() if settings.cve_enabled else CollectionResult.SKIPPED
+            return max(_exit_code(kev), _exit_code(cve))
 
         if command == "run":
-            _run_forever(settings, {"kev": Job(collect_and_forecast, settings.kev_interval)})
+            _run_forever(settings, {"update": Job(update_everything, settings.kev_interval)})
             return 0
-        result = collect_and_forecast() if command == "update" else collect_kev()
-        return 1 if result is CollectionResult.FAILED else 0
+        return update_everything()
+
+
+def _exit_code(result: CollectionResult) -> int:
+    return 1 if result is CollectionResult.FAILED else 0
+
+
+def _cve_options(settings: Settings) -> CveListOptions:
+    days = settings.cve_detail_days
+    return CveListOptions(
+        detail_window=None if days is None else timedelta(days=days),
+        database_limit_mb=settings.cve_database_limit_mb,
+    )
 
 
 def _snapshot_store(settings: Settings, engine: Engine) -> SnapshotStore:

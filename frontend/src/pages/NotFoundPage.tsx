@@ -9,7 +9,7 @@ export function NotFoundPage() {
         to="/vulnerabilities"
         className="mt-4 inline-block text-link underline underline-offset-4"
       >
-        Go to exploited vulnerabilities
+        Go to vulnerabilities
       </Link>
     </>
   );

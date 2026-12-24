@@ -26,6 +26,11 @@ class Settings(BaseSettings):
     kev_interval: timedelta = Field(default=timedelta(hours=6), gt=timedelta(minutes=1))
     kev_stale_after: timedelta = Field(default=timedelta(hours=24), gt=timedelta(minutes=1))
 
+    cve_enabled: bool = True
+    # CVEs published longer ago keep only what is needed to find them, unless they are in KEV.
+    cve_detail_days: int | None = Field(default=None, ge=30)
+    cve_database_limit_mb: int | None = Field(default=None, gt=0)
+
     @field_validator("database_url")
     @classmethod
     def _require_psycopg_url(cls, value: SecretStr) -> SecretStr:

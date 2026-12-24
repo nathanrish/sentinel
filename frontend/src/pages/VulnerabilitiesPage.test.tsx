@@ -10,7 +10,14 @@ describe("vulnerability list", () => {
     stubApi();
     renderApp("/vulnerabilities");
     const row = (await screen.findByText("Acme Gateway flaw")).closest("tr") as HTMLElement;
-    for (const text of ["CVE-2026-1001", "Acme", "Gateway", "20 Dec 2026", "Known"]) {
+    for (const text of [
+      "CVE-2026-1001",
+      "Acme",
+      "Gateway",
+      "20 Dec 2026",
+      "Known",
+      "CVSS 4.0 by acme",
+    ]) {
       expect(within(row).getByText(text)).toBeVisible();
     }
   });
@@ -90,5 +97,37 @@ describe("vulnerability list", () => {
     renderApp("/vulnerabilities");
     await screen.findByText("Acme Gateway flaw");
     expect(screen.queryByText("Data notice:")).toBeNull();
+  });
+
+  it("lists every CVE, also those outside KEV", async () => {
+    const other = { ...page.items[0], cve_id: "CVE-2026-2002", name: "Quiet flaw" };
+    const requests = stubApi({
+      "/api/v1/vulnerabilities": (url: URL) =>
+        url.searchParams.get("scope") === "all"
+          ? { ...page, items: [{ ...other, kev: null, score: null, products: "" }] }
+          : page,
+    });
+    renderApp("/vulnerabilities?search=acme&from=2026-12-01&ransomware=known&severity=high");
+    await screen.findByText("Acme Gateway flaw");
+    await userEvent.selectOptions(screen.getByLabelText("Show"), "All CVEs");
+    const row = (await screen.findByText("Quiet flaw")).closest("tr") as HTMLElement;
+    for (const text of ["Not listed", "Not scored", "Unknown", "18 Dec 2026"]) {
+      expect(within(row).getByText(text)).toBeVisible();
+    }
+    expect(address()).toBe("/vulnerabilities?scope=all&search=acme&severity=high");
+    expect(requests.at(-1)?.search).toBe("?search=acme&severity=high&scope=all&limit=25&offset=0");
+    expect(screen.queryByRole("checkbox")).toBeNull();
+  });
+
+  it("filters by weakness when the ID is complete", async () => {
+    const requests = stubApi();
+    renderApp("/vulnerabilities");
+    await screen.findByText("Acme Gateway flaw");
+    await userEvent.type(screen.getByLabelText("Weakness"), "79{Enter}");
+    await waitFor(() => expect(requests.at(-1)?.searchParams.get("cwe")).toBe("CWE-79"));
+    expect(screen.getByLabelText("Weakness")).toHaveValue("CWE-79");
+    await userEvent.clear(screen.getByLabelText("Weakness"));
+    await userEvent.type(screen.getByLabelText("Weakness"), "injection{Enter}");
+    expect(address()).toBe("/vulnerabilities?cwe=CWE-79");
   });
 });
