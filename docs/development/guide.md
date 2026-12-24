@@ -68,8 +68,9 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 
 ## Hosted deployment
 
-A push to `main` deploys to Vercel. [ADR-017](../adr/017-free-hosting.md) explains the setup. The Vercel project
-needs these variables, for production only:
+The site is at <https://sentinel-kev.vercel.app>. A push to `main` deploys it to Vercel.
+[ADR-017](../adr/017-free-hosting.md) explains the setup. The Vercel project needs these variables, for production
+only:
 
 | Variable | Value |
 | --- | --- |
