@@ -11,3 +11,4 @@ accepted. Later decisions are recorded here.
 | [014](014-open-source-stack.md) | Open-source dependencies only | Accepted |
 | [015](015-first-forecast.md) | Weekly KEV additions as the first forecast | Assumed, awaiting the product owner |
 | [016](016-m0-access.md) | Read-only API without accounts in M0 | Assumed, awaiting the product owner |
+| [017](017-free-hosting.md) | Free hosting on Vercel and Supabase | Accepted |

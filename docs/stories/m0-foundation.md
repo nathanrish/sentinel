@@ -87,6 +87,21 @@ As an operator, I want one command to run the whole system, so that it can be de
 | S0-07.2 | ci | Given the images, when they run, then no process runs as root |
 | S0-07.3 | manual | Given a commit to main, when CI passes, then the deployed app updates. Needs a hosting decision |
 
+### S0-08 Free hosted deployment
+**Status:** In progress
+
+As an operator without a server, I want the whole system on free hosting, so that it runs without my computer.
+See [ADR-017](../adr/017-free-hosting.md).
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| S0-08.1 | integration | Given the database snapshot store, when a payload is stored twice and read back, then the bytes match and one copy exists |
+| S0-08.2 | integration | Given a damaged, missing or malformed snapshot key, when it is read from the database, then an error is raised |
+| S0-08.3 | integration | Given a stored snapshot, when anything tries to change or delete it, then the database refuses |
+| S0-08.4 | integration | Given `sentinel update`, when it runs, then it collects once, updates the forecast even after a failure, and its exit code shows the result |
+| S0-08.5 | manual | Given the hosted site, when someone who is not signed in opens any page or API address, then they get no data |
+| S0-08.6 | manual | Given the hosted site, when the schedule fires, then a new successful run shows on the sources page |
+
 ## Slice 1: KEV end to end
 
 ### S1-01 Source adapter contract

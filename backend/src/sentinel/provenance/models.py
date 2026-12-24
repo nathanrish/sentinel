@@ -1,6 +1,6 @@
 """Tables that record sources, collection runs and the facts drawn from them.
 
-Raw records, events and evidence are append-only. A database trigger rejects changes to them (ADR-013).
+Snapshots, raw records, events and evidence are append-only. A database trigger rejects changes (ADR-013).
 """
 
 import uuid
@@ -54,6 +54,14 @@ class SourceRun(Base):
     records_rejected: Mapped[int | None]
     error_code: Mapped[str | None]
     error_summary: Mapped[str | None]
+
+
+class Snapshot(Base):
+    __tablename__ = "snapshots"
+
+    sha256: Mapped[str] = mapped_column(primary_key=True)
+    # Compressed with gzip. The digest is of the content before compression.
+    content: Mapped[bytes]
 
 
 class RawRecord(Base):

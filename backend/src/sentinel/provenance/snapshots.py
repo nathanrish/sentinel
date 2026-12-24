@@ -5,8 +5,15 @@ import hashlib
 import os
 import re
 import tempfile
+import zlib
 from pathlib import Path
 from typing import Protocol
+
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
+
+from sentinel.platform.db import SessionFactory
+from sentinel.provenance.models import Snapshot
 
 _DIGEST = re.compile(r"[0-9a-f]{64}")
 
@@ -21,6 +28,21 @@ class SnapshotStore(Protocol):
         ...
 
     def get(self, digest: str) -> bytes: ...
+
+
+def _require_digest(key: str) -> None:
+    if not _DIGEST.fullmatch(key):
+        raise ValueError("a snapshot key must be a SHA-256 digest")
+
+
+def _unpack(compressed: bytes, digest: str) -> bytes:
+    try:
+        content = gzip.decompress(compressed)
+    except (EOFError, OSError, zlib.error) as error:
+        raise SnapshotIntegrityError(digest) from error
+    if hashlib.sha256(content).hexdigest() != digest:
+        raise SnapshotIntegrityError(digest)
+    return content
 
 
 class FileSnapshotStore:
@@ -44,17 +66,30 @@ class FileSnapshotStore:
         return digest
 
     def get(self, digest: str) -> bytes:
-        try:
-            content = gzip.decompress(self._path(digest).read_bytes())
-        except (EOFError, OSError) as error:
-            if isinstance(error, FileNotFoundError):
-                raise
-            raise SnapshotIntegrityError(digest) from error
-        if hashlib.sha256(content).hexdigest() != digest:
-            raise SnapshotIntegrityError(digest)
-        return content
+        return _unpack(self._path(digest).read_bytes(), digest)
 
     def _path(self, digest: str) -> Path:
-        if not _DIGEST.fullmatch(digest):
-            raise ValueError("a snapshot key must be a SHA-256 digest")
+        _require_digest(digest)
         return self._directory / digest[:2] / f"{digest}.gz"
+
+
+class DatabaseSnapshotStore:
+    """Gzip content in PostgreSQL, for hosts without a lasting disk."""
+
+    def __init__(self, sessions: SessionFactory) -> None:
+        self._sessions = sessions
+
+    def put(self, content: bytes) -> str:
+        digest = hashlib.sha256(content).hexdigest()
+        row = {"sha256": digest, "content": gzip.compress(content, mtime=0)}
+        with self._sessions.begin() as session:
+            session.execute(insert(Snapshot).values(row).on_conflict_do_nothing())
+        return digest
+
+    def get(self, digest: str) -> bytes:
+        _require_digest(digest)
+        with self._sessions() as session:
+            compressed = session.scalar(select(Snapshot.content).where(Snapshot.sha256 == digest))
+        if compressed is None:
+            raise FileNotFoundError(digest)
+        return _unpack(compressed, digest)
