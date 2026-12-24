@@ -71,6 +71,7 @@ def session_factory(engine: Engine) -> SessionFactory:
 def settings(database_url: str, tmp_path: Path) -> Settings:
     return Settings(
         database_url=database_url,
+        api_uses_reader_role=True,
         snapshot_dir=tmp_path / "snapshots",
         heartbeat_file=tmp_path / "heartbeat",
     )

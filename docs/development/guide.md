@@ -56,9 +56,11 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | --- | --- |
 | `run` | Starts the worker |
 | `update` | Collects every source and updates the forecast, once. For hosts that schedule commands |
-| `collect kev`, `collect attack`, `collect cve`, `collect epss` | Collects one source once |
+| `collect kev`, `collect attack`, `collect cve`, `collect epss`, `collect nvd` | Collects one source once |
 | `forecast` | Scores finished weeks and issues the next forecast, if it is due |
 | `correct-forecast <id> "<explanation>"` | Attaches a correction to a forecast, which itself stays unchanged |
+| `alerts` | Lists sources that are out of date or failing, and exits with 1 if there are any |
+| `verify` | Checks that every stored payload is there and intact |
 | `backtest <file>` | Tests the model on a KEV catalogue file |
 
 ## Settings
@@ -66,6 +68,7 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `SENTINEL_DATABASE_URL` | none, required | Starts with `postgresql+psycopg://` |
+| `SENTINEL_API_USES_READER_ROLE` | `false` | Whether the API uses a database role that may only read. See the [runbook](../operations/runbook.md#limit-the-api-to-reading) |
 | `SENTINEL_SNAPSHOT_STORE` | `directory` | `directory` or `database`: where raw payloads are kept |
 | `SENTINEL_SNAPSHOT_DIR` | `var/snapshots` | The directory for them |
 | `SENTINEL_KEV_URL` | CISA's GitHub mirror | The KEV catalogue in JSON |

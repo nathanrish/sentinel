@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -7,6 +8,7 @@ from sqlalchemy.exc import DBAPIError
 
 from sentinel.api.app import create_app
 from sentinel.platform.config import Settings
+from sentinel.platform.logging import configure_logging
 
 
 @pytest.fixture
@@ -77,3 +79,23 @@ def test_unexpected_error_reveals_nothing(client: TestClient, monkeypatch: pytes
 def test_api_connection_cannot_write(client: TestClient) -> None:
     with client.app.state.session_factory() as session, pytest.raises(DBAPIError, match="read-only"):
         session.execute(text("DELETE FROM sources"))
+
+
+@pytest.mark.case("S6-03.2")
+def test_role_of_the_api_may_only_read(client: TestClient) -> None:
+    with client.app.state.session_factory() as session:
+        # Even without the read-only transaction.
+        session.connection().exec_driver_sql("SET TRANSACTION READ WRITE")
+        assert session.scalar(text("SELECT count(*) FROM sources")) == 0
+        with pytest.raises(DBAPIError, match="permission denied"):
+            session.execute(text("DELETE FROM sources"))
+
+
+@pytest.mark.case("S6-04.1", "S6-04.2")
+def test_request_is_measured(client: TestClient, capsys: pytest.CaptureFixture[str]) -> None:
+    configure_logging("INFO")
+    response = client.get("/api/v1/health")
+    line = json.loads(capsys.readouterr().out.splitlines()[-1])
+    assert line["status"] == 200
+    assert line["duration_ms"] >= 0
+    assert line["request_id"] == response.headers["X-Request-ID"]

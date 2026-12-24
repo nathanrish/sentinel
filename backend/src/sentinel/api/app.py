@@ -9,7 +9,7 @@ from sentinel.api.errors import register_error_handlers
 from sentinel.api.middleware import register_middleware
 from sentinel.api.routes import attack, forecasts, health, overview, sources, vulnerabilities
 from sentinel.platform.config import Settings, get_settings
-from sentinel.platform.db import build_engine, build_session_factory
+from sentinel.platform.db import build_engine, build_session_factory, restrict_to_reader_role
 from sentinel.platform.logging import configure_logging
 
 API_PREFIX = "/api/v1"
@@ -20,6 +20,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     configure_logging(settings.log_level)
     # The API only reads. The database refuses a write even if a route attempts one.
     engine = build_engine(settings).execution_options(postgresql_readonly=True)
+    if settings.api_uses_reader_role:
+        restrict_to_reader_role(engine)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:

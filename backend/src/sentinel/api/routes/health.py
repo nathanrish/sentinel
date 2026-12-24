@@ -1,18 +1,30 @@
 """Process and dependency health."""
 
 import logging
+from datetime import UTC, datetime
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from sentinel.api.dependencies import SessionDep
+from sentinel.api.dependencies import SessionDep, SettingsDep
 from sentinel.api.errors import Problem
+from sentinel.provenance.domain import AlertCondition
+from sentinel.provenance.queries import list_alerts
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["health"])
+
+
+class SourceAlert(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    source_id: str
+    condition: AlertCondition
+    last_success_at: datetime | None
+    error_summary: str | None
 
 
 class Health(BaseModel):
@@ -34,3 +46,10 @@ def get_ready(session: SessionDep) -> Health:
         logger.warning("database not ready", extra={"error": type(error).__name__})
         raise HTTPException(503, "The database is not ready.") from error
     return Health()
+
+
+@router.get("/alerts")
+def get_alerts(session: SessionDep, settings: SettingsDep) -> list[SourceAlert]:
+    """List the sources that are out of date or failing. An empty list means that all is well."""
+    alerts = list_alerts(session, settings.kev_stale_after, datetime.now(UTC))
+    return [SourceAlert.model_validate(alert) for alert in alerts]

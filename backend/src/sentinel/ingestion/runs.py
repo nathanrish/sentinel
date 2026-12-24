@@ -1,6 +1,7 @@
 """Records each collection attempt and lets only one process collect a source at a time."""
 
 import logging
+import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
@@ -13,6 +14,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 from sentinel.ingestion.domain import CollectionError
 from sentinel.platform.db import SessionFactory, build_session_factory
+from sentinel.platform.logging import log_context
 from sentinel.provenance.domain import RunStatus
 from sentinel.provenance.models import Source, SourceRun
 
@@ -53,19 +55,28 @@ class RunRecorder:
                 logger.info("collection already in progress", extra={"source": source.id})
                 return CollectionResult.SKIPPED
             run_id = self._start(source)
-            try:
-                collect(run_id)
-            except CollectionError as error:
-                self._fail(run_id, error.code, str(error))
-                logger.warning(
-                    "collection failed",
-                    extra={"source": source.id, "run_id": run_id, "code": error.code, "reason": str(error)},
-                )
-                return CollectionResult.FAILED
-            except Exception:
-                self._fail(run_id, "internal_error", "The collection stopped on an unexpected error.")
-                raise
-            return CollectionResult.SUCCEEDED
+            started = time.perf_counter()
+            result = CollectionResult.FAILED
+            with log_context(run_id=str(run_id)):
+                try:
+                    collect(run_id)
+                    result = CollectionResult.SUCCEEDED
+                except CollectionError as error:
+                    self._fail(run_id, error.code, str(error))
+                    logger.warning(
+                        "collection failed",
+                        extra={"source": source.id, "code": error.code, "reason": str(error)},
+                    )
+                except Exception:
+                    self._fail(run_id, "internal_error", "The collection stopped on an unexpected error.")
+                    raise
+                finally:
+                    seconds = round(time.perf_counter() - started, 1)
+                    logger.info(
+                        "collection ended",
+                        extra={"source": source.id, "result": result, "duration_s": seconds},
+                    )
+            return result
 
     def _start(self, source: SourceInfo) -> UUID:
         details = {"name": source.name, "homepage_url": source.homepage_url, "licence": source.licence}
