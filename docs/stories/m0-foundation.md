@@ -51,7 +51,7 @@ As an operator, I want health endpoints, so that I can tell a dead process from 
 | S0-04.3 | integration | Given an unreachable database, when `/api/v1/ready` is called, then it returns 503 and reveals no connection details |
 | S0-04.4 | integration | Given an unknown resource or invalid parameter, when it is requested, then the error is a problem-details document with a request ID |
 | S0-04.5 | integration | Given any response, when headers are read, then the security headers are present |
-| S0-04.6 | integration | Given the published API description, when its operations are listed, then every one is a GET |
+| S0-04.6 | integration | Given the published API description, when a stranger tries each operation that is not a GET, then every one returns 401 |
 
 ### S0-05 Web application shell
 **Status:** Done

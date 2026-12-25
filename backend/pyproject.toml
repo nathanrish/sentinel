@@ -72,12 +72,12 @@ layers = [
   "sentinel.api | sentinel.worker",
   "sentinel.ingestion | sentinel.forecasting",
   "sentinel.intelligence",
-  "sentinel.provenance",
+  "sentinel.provenance | sentinel.accounts",
   "sentinel.platform",
 ]
 
 [[tool.importlinter.contracts]]
 name = "Domain code has no framework, database or HTTP dependency"
 type = "forbidden"
-source_modules = ["sentinel.provenance.domain", "sentinel.ingestion.domain", "sentinel.intelligence.domain", "sentinel.forecasting.domain"]
+source_modules = ["sentinel.accounts.domain", "sentinel.provenance.domain", "sentinel.ingestion.domain", "sentinel.intelligence.domain", "sentinel.forecasting.domain"]
 forbidden_modules = ["sqlalchemy", "fastapi", "httpx2", "psycopg", "apscheduler"]

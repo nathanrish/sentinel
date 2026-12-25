@@ -11,7 +11,7 @@ from sentinel.platform.config import Settings
 SessionFactory = sessionmaker[Session]
 
 READER_ROLE = "sentinel_reader"
-# In a model's `__table_args__`: every row can be collected or computed again, so backups leave them out.
+# In a model's `__table_args__`: nothing is lost if every row goes, so backups leave them out.
 REBUILT: dict[str, Any] = {"info": {"rebuilt": True}}
 # Two migrations at once may both try to create the role, which belongs to the whole server.
 _CREATE_READER_ROLE = f"""

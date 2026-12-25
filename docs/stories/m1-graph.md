@@ -17,7 +17,7 @@ What M0 taught, and what it changes:
 Order: G2-03, G2-04, G2-01, G4-01, G4-02, G3-01, G2-02, G2-05, G1-01, G5-01, G6-01.
 
 ### G1-01 Accounts and roles
-**Status:** Planned
+**Status:** In progress
 
 As an administrator, I want named users with roles, so that edits are attributable.
 
@@ -27,6 +27,8 @@ As an administrator, I want named users with roles, so that edits are attributab
 | G1-01.2 | integration | Given a viewer, when they attempt an analyst action, then it returns 403 and is audited |
 | G1-01.3 | integration | Given an administrator without a second factor, when they sign in, then they must enrol one before continuing |
 | G1-01.4 | integration | Given a cross-site request, when it attempts a write, then it is refused |
+| G1-01.5 | integration | Given an administrator, when they change a role, then it counts at once and is recorded, and the last administrator cannot be demoted |
+| G1-01.6 | integration | Given a session that expired or was ended, or a disabled account, when it is used, then it is refused, and the database holds no usable token |
 
 ### G2-01 Entity resolution
 **Status:** Done
