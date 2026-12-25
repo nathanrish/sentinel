@@ -22,6 +22,7 @@ from sentinel.ingestion.fetching import Fetcher, Pace, build_http_client
 from sentinel.ingestion.nvd_collection import NvdCollector
 from sentinel.ingestion.runs import CollectionResult
 from sentinel.ingestion.service import CollectionService, kev_source, mappings_source
+from sentinel.intelligence.entity_resolution import refresh_affected
 from sentinel.intelligence.overview import refresh_overview
 from sentinel.platform.config import Settings, get_settings
 from sentinel.platform.db import SessionFactory, build_engine, build_session_factory
@@ -45,6 +46,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     collect.add_argument("source", choices=["kev", "attack", "mappings", "cve", "epss", "nvd"])
     commands.add_parser("forecast", help="score finished weeks and issue the next forecast")
     commands.add_parser("overview", help="rebuild the stored overview")
+    commands.add_parser("vendors", help="match the names of vendors and products again")
     commands.add_parser("alerts", help="list what is out of date or failing; exit with 1 if anything is")
     commands.add_parser("backup", help="store a copy of what cannot be collected again")
     commands.add_parser("verify", help="check that every snapshot is there and intact; exit with 1 if not")
@@ -78,6 +80,8 @@ def _run_command(options: argparse.Namespace, settings: Settings, engine: Engine
     match options.command:
         case "overview":
             refresh_overview(sessions)
+        case "vendors":
+            refresh_affected(sessions)
         case "forecast":
             forecasts.update()
         case "correct-forecast":
@@ -125,6 +129,8 @@ def _collect(
             steps.append(collectors["mappings"])
         if settings.cve_enabled:
             steps.append(collectors["cve"])
+        # Uses the products that KEV and the CVE List name.
+        steps.append(partial(refresh_affected, build_session_factory(engine)))
         if settings.epss_enabled:
             steps.append(collectors["epss"])
         steps.append(refresh)

@@ -1,6 +1,57 @@
 {
   "components": {
     "schemas": {
+      "AffectedEntity": {
+        "description": "What a source says that a CVE affects.",
+        "properties": {
+          "product": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamedEntity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "product_spelling": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Spelling"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_name": {
+            "title": "Source Name",
+            "type": "string"
+          },
+          "vendor": {
+            "$ref": "#/components/schemas/NamedEntity"
+          },
+          "vendor_spelling": {
+            "title": "Vendor Spelling",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vendor",
+          "product",
+          "vendor_spelling",
+          "product_spelling",
+          "source_id",
+          "source_name"
+        ],
+        "title": "AffectedEntity",
+        "type": "object"
+      },
       "AffectedProduct": {
         "properties": {
           "default_status": {
@@ -571,6 +622,35 @@
         "title": "Correction",
         "type": "object"
       },
+      "CountedEntity": {
+        "description": "A vendor or product.",
+        "properties": {
+          "cve_count": {
+            "title": "Cve Count",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kev_count": {
+            "title": "Kev Count",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "cve_count",
+          "kev_count"
+        ],
+        "title": "CountedEntity",
+        "type": "object"
+      },
       "CveDetail": {
         "description": "The CVE List's record of a CVE.",
         "properties": {
@@ -1000,6 +1080,61 @@
         "title": "ExploitedCve",
         "type": "object"
       },
+      "ExploitedVulnerability": {
+        "properties": {
+          "cve_id": {
+            "title": "Cve Id",
+            "type": "string"
+          },
+          "date_added": {
+            "format": "date",
+            "title": "Date Added",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cve_id",
+          "name",
+          "date_added"
+        ],
+        "title": "ExploitedVulnerability",
+        "type": "object"
+      },
+      "ExploitedVulnerabilityPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExploitedVulnerability"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "ExploitedVulnerabilityPage",
+        "type": "object"
+      },
       "Forecast": {
         "properties": {
           "corrections": {
@@ -1402,6 +1537,32 @@
         "title": "MatrixTechnique",
         "type": "object"
       },
+      "MergeMethod": {
+        "enum": [
+          "spelling",
+          "review"
+        ],
+        "title": "MergeMethod",
+        "type": "string"
+      },
+      "NamedEntity": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "NamedEntity",
+        "type": "object"
+      },
       "NvdDetail": {
         "description": "What NVD itself adds to a CVE. Scores that it repeats from others are in the CVE record.",
         "properties": {
@@ -1495,6 +1656,47 @@
           "error_summary"
         ],
         "title": "OperatorAlert",
+        "type": "object"
+      },
+      "OtherName": {
+        "description": "A name that some source uses for the vendor, and why it is taken to mean the same.",
+        "properties": {
+          "merged_at": {
+            "format": "date-time",
+            "title": "Merged At",
+            "type": "string"
+          },
+          "method": {
+            "$ref": "#/components/schemas/MergeMethod"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          }
+        },
+        "required": [
+          "name",
+          "method",
+          "reason",
+          "source_url",
+          "merged_at"
+        ],
+        "title": "OtherName",
         "type": "object"
       },
       "Outcome": {
@@ -2165,6 +2367,71 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VendorDetail": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "other_names": {
+            "items": {
+              "$ref": "#/components/schemas/OtherName"
+            },
+            "title": "Other Names",
+            "type": "array"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/CountedEntity"
+            },
+            "title": "Products",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "other_names",
+          "products"
+        ],
+        "title": "VendorDetail",
+        "type": "object"
+      },
+      "VendorPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CountedEntity"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "VendorPage",
         "type": "object"
       },
       "VulnerabilityDetail": {
@@ -3185,6 +3452,232 @@
         ]
       }
     },
+    "/api/v1/vendors": {
+      "get": {
+        "description": "List the vendors with exploited CVEs, those that CISA lists most often first.",
+        "operationId": "get_vendors_api_v1_vendors_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Vendors",
+        "tags": [
+          "vendors"
+        ]
+      }
+    },
+    "/api/v1/vendors/{vendor_id}": {
+      "get": {
+        "operationId": "get_vendor_api_v1_vendors__vendor_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vendor_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Vendor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Vendor",
+        "tags": [
+          "vendors"
+        ]
+      }
+    },
+    "/api/v1/vendors/{vendor_id}/vulnerabilities": {
+      "get": {
+        "description": "List the exploited CVEs that a source links to a vendor or one of its products, newest first.",
+        "operationId": "get_vendor_vulnerabilities_api_v1_vendors__vendor_id__vulnerabilities_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vendor_id",
+            "required": true,
+            "schema": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Vendor Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "product_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Product Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExploitedVulnerabilityPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Vendor Vulnerabilities",
+        "tags": [
+          "vendors"
+        ]
+      }
+    },
     "/api/v1/vulnerabilities": {
       "get": {
         "description": "List vulnerabilities, by default only those known to be exploited.",
@@ -3444,6 +3937,65 @@
           }
         },
         "summary": "Get One Vulnerability",
+        "tags": [
+          "vulnerabilities"
+        ]
+      }
+    },
+    "/api/v1/vulnerabilities/{cve_id}/affected": {
+      "get": {
+        "description": "List the vendors and products of an exploited CVE. Empty for a CVE that CISA does not list.",
+        "operationId": "get_vulnerability_affected_api_v1_vulnerabilities__cve_id__affected_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cve_id",
+            "required": true,
+            "schema": {
+              "maxLength": 30,
+              "pattern": "^CVE-\\d{4}-\\d{4,}$",
+              "title": "Cve Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AffectedEntity"
+                  },
+                  "title": "Response Get Vulnerability Affected Api V1 Vulnerabilities  Cve Id  Affected Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Vulnerability Affected",
         "tags": [
           "vulnerabilities"
         ]

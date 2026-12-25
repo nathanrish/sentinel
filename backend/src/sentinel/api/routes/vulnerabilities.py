@@ -9,7 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from sentinel.api.dependencies import SessionDep
 from sentinel.api.errors import Problem
 from sentinel.api.routes.attack import TechniqueClaim, technique_claim
-from sentinel.intelligence import attack_queries, technique_claims
+from sentinel.api.routes.vendors import AffectedEntity
+from sentinel.intelligence import attack_queries, technique_claims, vendors
 from sentinel.intelligence.domain import CvssScore, EpssScore, NvdAnalysis, Severity, Weakness
 from sentinel.intelligence.models import CveRecordRow, KevEntryRow
 from sentinel.intelligence.queries import (
@@ -369,6 +370,15 @@ def get_vulnerability_techniques(session: SessionDep, cve_id: CveId) -> list[Tec
     if not claims and get_vulnerability(session, cve_id) is None:
         raise HTTPException(404, "SENTINEL has no record of this CVE.")
     return [technique_claim(claim) for claim in claims]
+
+
+@router.get("/{cve_id}/affected", responses={404: {"model": Problem}})
+def get_vulnerability_affected(session: SessionDep, cve_id: CveId) -> list[AffectedEntity]:
+    """List the vendors and products of an exploited CVE. Empty for a CVE that CISA does not list."""
+    items = vendors.list_affected(session, cve_id)
+    if not items and get_vulnerability(session, cve_id) is None:
+        raise HTTPException(404, "SENTINEL has no record of this CVE.")
+    return [AffectedEntity.model_validate(item) for item in items]
 
 
 @router.get("/{cve_id}/evidence", responses={404: {"model": Problem}})

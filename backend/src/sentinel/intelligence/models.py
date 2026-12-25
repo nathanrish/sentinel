@@ -29,6 +29,7 @@ from sqlalchemy.dialects.postgresql import ARRAY, BIGINT, JSONB, REAL, TEXT
 from sqlalchemy.orm import Mapped, mapped_column
 
 from sentinel.intelligence.domain import AttackRelationshipType, CvssScore, NvdAnalysis, TechniqueClaimType
+from sentinel.intelligence.naming import MergeMethod
 from sentinel.platform.db import REBUILT, Base
 from sentinel.provenance.domain import Classification
 
@@ -325,3 +326,50 @@ class TechniqueClaimRow(Base):
     observed_at: Mapped[datetime] = mapped_column(_Timestamp)
     # Null while the source says so.
     withdrawn_at: Mapped[datetime | None] = mapped_column(_Timestamp)
+
+
+class ProductRow(Base):
+    """A product as a source spells it, under the vendor as the source spells it (ADR-025)."""
+
+    __tablename__ = "products"
+
+    entity_id: Mapped[int] = mapped_column(ForeignKey("entities.id"), primary_key=True, autoincrement=False)
+    vendor_id: Mapped[int] = mapped_column(ForeignKey("entities.id"), index=True)
+    name: Mapped[str]
+
+
+class EntityMergeRow(Base):
+    """A decision to show one entity as another, for as long as it holds. Neither entity changes."""
+
+    __tablename__ = "entity_merges"
+    __table_args__ = (
+        CheckConstraint(_one_of("method", MergeMethod), name="method"),
+        CheckConstraint("entity_id <> into_id", name="two_entities"),
+        CheckConstraint("(method = 'review') = (source_url IS NOT NULL)", name="evidence"),
+        Index(
+            "uq_entity_merges_current",
+            "entity_id",
+            unique=True,
+            postgresql_where=text("ended_at IS NULL"),
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    entity_id: Mapped[int] = mapped_column(ForeignKey("entities.id"))
+    into_id: Mapped[int] = mapped_column(ForeignKey("entities.id"))
+    method: Mapped[str]
+    reason: Mapped[str]
+    source_url: Mapped[str | None]
+    merged_at: Mapped[datetime] = mapped_column(_Timestamp)
+    ended_at: Mapped[datetime | None] = mapped_column(_Timestamp)
+
+
+class AffectedEntityRow(Base):
+    """A source names a product, or a vendor alone, as affected by an exploited CVE."""
+
+    __tablename__ = "affected_entities"
+    __table_args__ = (REBUILT,)
+
+    cve_id: Mapped[str] = mapped_column(ForeignKey("kev_entries.cve_id"), primary_key=True)
+    source_id: Mapped[str] = mapped_column(ForeignKey("sources.id"), primary_key=True)
+    entity_id: Mapped[int] = mapped_column(ForeignKey("entities.id"), primary_key=True, index=True)
