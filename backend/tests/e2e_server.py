@@ -23,6 +23,7 @@ from sentinel.ingestion.domain import FetchError
 from sentinel.ingestion.epss_collection import EpssCollector, EpssOptions
 from sentinel.ingestion.nvd_collection import NvdCollector
 from sentinel.ingestion.service import CollectionService, kev_source, mappings_source
+from sentinel.intelligence.entity_resolution import refresh_affected
 from sentinel.platform.config import Settings
 from sentinel.platform.db import build_engine, build_session_factory
 from sentinel.provenance.models import SourceRun
@@ -101,6 +102,7 @@ def main() -> None:
     cve_list = CveList()
     cve_list.publish_archive(*recorded_records())
     CveCollector(engine, cve_list, CveListOptions(), clock=lambda: NOW).collect()
+    refresh_affected(build_session_factory(engine))
     files = EpssFiles()
     files.publish(date(2026, 6, 10), {"CVE-2026-35458": 0.002}, model="v2025.03.14")
     files.publish(date(2026, 6, 15), {"CVE-2026-35458": 0.004})

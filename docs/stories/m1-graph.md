@@ -29,16 +29,26 @@ As an administrator, I want named users with roles, so that edits are attributab
 | G1-01.4 | integration | Given a cross-site request, when it attempts a write, then it is refused |
 
 ### G2-01 Entity resolution
-**Status:** Planned
+**Status:** Done
 
-As an analyst, I want duplicate vendors, products and groups merged, so that the graph is not fragmented.
+As an analyst, I want the different names of a vendor or product merged, so that the graph is not fragmented.
+
+It covers what KEV and the CVE List say about exploited CVEs. Groups follow in G2-02, because ATT&CK alone names
+each group once.
 
 | Case | Level | Given, when, then |
 | --- | --- | --- |
-| G2-01.1 | unit | Given names differing only in case, spacing or legal suffix, when compared, then they are proposed as one entity |
-| G2-01.2 | unit | Given two distinct products with similar names, when compared, then they are not merged automatically |
-| G2-01.3 | integration | Given a merge, when it is reversed, then both entities and all their links return as before |
+| G2-01.1 | unit | Given names differing only in case, spacing, punctuation or legal form, when compared, then they are one entity |
+| G2-01.2 | unit | Given two distinct products or vendors with similar names, when compared, then they are not merged automatically |
+| G2-01.3 | integration | Given a merge, when it is reversed, then both entities and all their links return as before, and the merge stays in the history |
 | G2-01.4 | manual | Given a random sample of 200 merges, when checked by hand, then at least 95% are correct |
+| G2-01.5 | unit | Given names that no rule can match, when a reviewed decision joins them, then they are one entity, with the reason and its source |
+| G2-01.6 | integration | Given several sources, when a vendor or a CVE is read, then each shows the merged names, what each source wrote and the exploited CVEs |
+| G2-01.7 | integration | Given an address of a vendor, when that vendor is later merged into another, then the address still leads to it |
+| G2-01.8 | integration | Given a CVE record that lists products as not affected, or fields without a name, when read, then they are left out |
+
+**Result of G2-01.4,** 25 December 2026: Claude compared a random 200 of 326 merges by name, without looking up each
+product. All 200 were correct.
 
 ### G2-02 Actor aliases
 **Status:** Planned

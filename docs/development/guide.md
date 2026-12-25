@@ -57,6 +57,7 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | `run` | Starts the worker |
 | `update` | Collects every source and updates the forecast, once. For hosts that schedule commands |
 | `collect kev`, `collect attack`, `collect mappings`, `collect cve`, `collect epss`, `collect nvd` | Collects one source once |
+| `vendors` | Matches the names of vendors and products again, also after a change in `name_decisions.py` |
 | `forecast` | Scores finished weeks and issues the next forecast, if it is due |
 | `correct-forecast <id> "<explanation>"` | Attaches a correction to a forecast, which itself stays unchanged |
 | `alerts` | Lists sources and backups that are out of date or failing, and exits with 1 if there are any |
