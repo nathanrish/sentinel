@@ -20,6 +20,8 @@ export type AttackLink = components["schemas"]["AttackLink"];
 export type AttackDetail = components["schemas"]["AttackDetail"];
 export type AttackRelation = components["schemas"]["AttackRelation"];
 export type AttackEvidence = components["schemas"]["AttackEvidence"];
+export type TechniqueClaim = components["schemas"]["TechniqueClaim"];
+export type TechniqueClaimPage = components["schemas"]["TechniqueClaimPage"];
 export type AttackMatrix = components["schemas"]["AttackMatrix"];
 export type Overview = components["schemas"]["Overview"];
 export type ExploitedCve = components["schemas"]["ExploitedCve"];
@@ -114,6 +116,24 @@ export const api = {
     unwrap(
       client.GET("/api/v1/vulnerabilities/{cve_id}/evidence", {
         params: { path: { cve_id: cveId } },
+        signal,
+      }),
+    ),
+  techniqueClaims: (cveId: string, signal: AbortSignal) =>
+    unwrap(
+      client.GET("/api/v1/vulnerabilities/{cve_id}/techniques", {
+        params: { path: { cve_id: cveId } },
+        signal,
+      }),
+    ),
+  techniqueVulnerabilities: (
+    attackId: string,
+    query: { version?: string; limit: number; offset: number },
+    signal: AbortSignal,
+  ) =>
+    unwrap(
+      client.GET("/api/v1/attack/objects/technique/{attack_id}/vulnerabilities", {
+        params: { path: { attack_id: attackId }, query },
         signal,
       }),
     ),

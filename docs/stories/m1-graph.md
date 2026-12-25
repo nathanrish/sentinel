@@ -65,7 +65,7 @@ to the groups that use such techniques.
 | G2-03.5 | integration | Given a mapping without evidence or a known type, when saved, then the database refuses it |
 
 ### G2-04 Show the techniques of a vulnerability
-**Status:** Planned
+**Status:** Done
 
 As an analyst, I want these links on the pages I already use, so that I can follow them.
 

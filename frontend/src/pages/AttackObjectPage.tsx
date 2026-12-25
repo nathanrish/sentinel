@@ -10,7 +10,7 @@ import {
   type AttackRelation,
   api,
 } from "../api/client";
-import { attackPath, KIND_LABELS, parseKind } from "../attack";
+import { attackPath, CLASSIFICATIONS, KIND_LABELS, parseKind } from "../attack";
 import { AttackNotice, ReleasePicker } from "../components/AttackRelease";
 import { AttackText } from "../components/AttackText";
 import { RelationshipMap } from "../components/charts/RelationshipMap";
@@ -18,6 +18,7 @@ import { Fact } from "../components/Fact";
 import { PageButtons } from "../components/PageButtons";
 import { QueryState } from "../components/QueryState";
 import { SourceNotice } from "../components/SourceNotice";
+import { ExploitedWith } from "../components/TechniqueClaims";
 import { formatCount, formatDate } from "../format";
 import { NotFoundPage } from "./NotFoundPage";
 
@@ -63,6 +64,9 @@ function ObjectPage({ kind, attackId }: { kind: AttackKind; attackId: string }) 
               <Detail detail={detail} version={version} />
               {/* A tactic has techniques, which are listed above, and nothing else. */}
               {detail.kind !== "tactic" && <Relationships detail={detail} version={version} />}
+              {detail.kind === "technique" && (
+                <ExploitedWith attackId={detail.attack_id} version={version} />
+              )}
               <References references={detail.references} />
               <AttackNotice release={detail.release} />
             </>
@@ -224,12 +228,6 @@ function Relationships({ detail, version }: SectionProps) {
 }
 
 const VERBS = { uses: "uses", mitigates: "mitigates", "attributed-to": "is attributed to" };
-const CLASSIFICATIONS: Record<AttackRelation["classification"], string> = {
-  observed: "Observed",
-  source_claim: "Stated by",
-  analyst: "Analyst judgement from",
-  inferred: "Inferred from",
-};
 
 function Relation(props: { item: AttackRelation; subject: string; version: string | undefined }) {
   const { item, subject, version } = props;

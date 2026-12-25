@@ -17,6 +17,7 @@ import type {
   LandscapeWeek,
   Overview,
   SourceStatus,
+  TechniqueClaim,
   VulnerabilityDetail,
   VulnerabilityPage,
 } from "../api/client";
@@ -234,6 +235,22 @@ export const attackRelation: AttackRelation = {
   ],
 };
 
+export const claim: TechniqueClaim = {
+  cve_id: detail.cve_id,
+  cve_name: detail.name,
+  type: "exploitation_technique",
+  technique_id: "T1190",
+  technique: { kind: "technique", attack_id: "T1190", name: "Exploit Public-Facing Application" },
+  replaced_by: null,
+  attack_version: "16.1",
+  comment: "Attackers send a crafted request.",
+  report_urls: ["https://reports.test/one"],
+  source_name: "CTID mappings",
+  source_url: "https://ctid.test",
+  classification: "source_claim",
+  observed_at: "2026-12-25T09:40:00Z",
+};
+
 const exploited = (changes: Partial<ExploitedCve>): ExploitedCve => ({
   cve_id: detail.cve_id,
   name: detail.name,
@@ -339,10 +356,12 @@ export function stubApi(overrides: Record<string, Handler> = {}): URL[] {
     "/api/v1/attack/objects": attackPage,
     [TECHNIQUE_PATH]: technique,
     [`${TECHNIQUE_PATH}/relationships`]: [attackRelation],
+    [`${TECHNIQUE_PATH}/vulnerabilities`]: { items: [claim], total: 1, limit: 25, offset: 0 },
     "/api/v1/vulnerabilities": page,
     [`/api/v1/vulnerabilities/${detail.cve_id}`]: detail,
     [`/api/v1/vulnerabilities/${detail.cve_id}/epss`]: epssHistory,
     [`/api/v1/vulnerabilities/${detail.cve_id}/evidence`]: [evidence],
+    [`/api/v1/vulnerabilities/${detail.cve_id}/techniques`]: [claim],
     ...overrides,
   };
   const requests: URL[] = [];
