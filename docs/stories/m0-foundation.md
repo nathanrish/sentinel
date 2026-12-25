@@ -303,6 +303,8 @@ As an analyst, I want NVD data where it exists, so that I gain its analysis with
 | S3-02.4 | integration | Given NVD is unavailable, when a user searches, then CVE List data still works and NVD shows as stale |
 | S3-02.5 | integration | Given a CVE that only NVD scored, when the list is filtered by severity, then it is found and NVD is named |
 | S3-02.6 | integration | Given a first load that is cut off, when the next run starts, then it goes on from the last saved page |
+| S3-02.7 | ui | Given what NVD says about a CVE, when its page opens, then NVD's status, scores and weaknesses stand apart from the CVE record |
+| S3-02.8 | ui | Given any page, when shown, then it carries the notice that NVD's terms require |
 
 ### S3-03 Scores by provider
 **Status:** Done

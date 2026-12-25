@@ -40,4 +40,14 @@ describe("application shell", () => {
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("Acme Gateway flaw")).toBeVisible();
   });
+
+  it("[S3-02.8] carries the notice that NVD's terms require", () => {
+    stubApi();
+    renderApp("/");
+    expect(
+      screen.getByText(
+        "This product uses data from the NVD API but is not endorsed or certified by the NVD.",
+      ),
+    ).toBeVisible();
+  });
 });
