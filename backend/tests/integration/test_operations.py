@@ -35,13 +35,13 @@ def test_missed_runs_raise_an_alert(
     assert client.get(ALERTS).json() == []
     finished(session_factory, now - settings.kev_stale_after - timedelta(minutes=1))
     (alert,) = client.get(ALERTS).json()
-    assert (alert["source_id"], alert["condition"], alert["error_summary"]) == ("cisa-kev", "stale", None)
+    assert (alert["subject"], alert["condition"], alert["error_summary"]) == ("cisa-kev", "stale", None)
 
 
 @pytest.mark.case("S6-01.2")
 def test_failed_run_raises_an_alert(client: TestClient, kev: Kev, session_factory: SessionFactory) -> None:
     kev.collect(FetchError("The source answered HTTP 503."))
-    assert client.get(ALERTS).json()[0]["condition"] == "never_collected"
+    assert client.get(ALERTS).json()[0]["condition"] == "never_succeeded"
     kev.collect(catalogue(entries(3)))
     kev.collect(FetchError("The source answered HTTP 503."))
     finished(session_factory, datetime.now(UTC))
@@ -60,7 +60,7 @@ def test_command_exits_with_1_when_there_is_an_alert(
         kev.collect(FetchError("The source answered HTTP 503."))
         capsys.readouterr()
         assert main(["alerts"]) == 1
-        assert "cisa-kev: never_collected, last success: never." in capsys.readouterr().out
+        assert "cisa-kev: never_succeeded, last success: never." in capsys.readouterr().out
     finally:
         get_settings.cache_clear()
 

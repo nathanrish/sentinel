@@ -26,6 +26,8 @@ from sentinel.intelligence.overview import refresh_overview
 from sentinel.platform.config import Settings, get_settings
 from sentinel.platform.db import SessionFactory, build_engine, build_session_factory
 from sentinel.platform.logging import configure_logging, log_context
+from sentinel.provenance.backup import BackupService
+from sentinel.provenance.backup_stores import BackupStore, DirectoryBackupStore, VercelBlobBackupStore
 from sentinel.provenance.integrity import check_integrity
 from sentinel.provenance.queries import list_alerts
 from sentinel.provenance.snapshots import DatabaseSnapshotStore, FileSnapshotStore, SnapshotStore
@@ -43,7 +45,8 @@ def main(arguments: Sequence[str] | None = None) -> int:
     collect.add_argument("source", choices=["kev", "attack", "cve", "epss", "nvd"])
     commands.add_parser("forecast", help="score finished weeks and issue the next forecast")
     commands.add_parser("overview", help="rebuild the stored overview")
-    commands.add_parser("alerts", help="list sources that are out of date or failing; exit with 1 if any")
+    commands.add_parser("alerts", help="list what is out of date or failing; exit with 1 if anything is")
+    commands.add_parser("backup", help="store a copy of what cannot be collected again")
     commands.add_parser("verify", help="check that every snapshot is there and intact; exit with 1 if not")
     correct = commands.add_parser("correct-forecast", help="attach a correction to an issued forecast")
     correct.add_argument("forecast_id", type=UUID)
@@ -75,18 +78,19 @@ def _run_command(options: argparse.Namespace, settings: Settings, engine: Engine
     match options.command:
         case "overview":
             refresh_overview(sessions)
-            return 0
         case "forecast":
             forecasts.update()
-            return 0
         case "correct-forecast":
             return _correct(forecasts, options.forecast_id, options.explanation)
         case "alerts":
             return _print_alerts(sessions, settings)
+        case "backup":
+            return _back_up(settings, engine)
         case "verify":
             return _verify(sessions, _snapshot_store(settings, engine))
         case command:
             return _collect(command, getattr(options, "source", None), settings, engine, forecasts)
+    return 0
 
 
 def _collect(
@@ -110,6 +114,10 @@ def _collect(
         # The first overview counts when the host cuts off a long collection (ADR-021).
         refresh = partial(refresh_overview, build_session_factory(engine))
         steps: list[Callable[[], CollectionResult | None]] = [collectors["kev"], forecasts.update, refresh]
+        # Before the long collections, for the same reason.
+        backup_store = _backup_store(settings)
+        if backup_store is not None:
+            steps.append(BackupService(engine, backup_store).run_if_due)
         if settings.attack_enabled:
             steps.append(collectors["attack"])
         if settings.cve_enabled:
@@ -169,6 +177,25 @@ def _snapshot_store(settings: Settings, engine: Engine) -> SnapshotStore:
     return FileSnapshotStore(settings.snapshot_dir)
 
 
+def _backup_store(settings: Settings) -> BackupStore | None:
+    match settings.backup_store:
+        case "none":
+            return None
+        case "directory":
+            return DirectoryBackupStore(settings.backup_dir)
+        case "vercel-blob":
+            return VercelBlobBackupStore()
+
+
+def _back_up(settings: Settings, engine: Engine) -> int:
+    store = _backup_store(settings)
+    if store is None:
+        print("SENTINEL_BACKUP_STORE says that there are no backups.", file=sys.stderr)
+        return 1
+    print(BackupService(engine, store).run())
+    return 0
+
+
 def _correct(forecasts: ForecastService, forecast_id: UUID, explanation: str) -> int:
     try:
         forecasts.correct(forecast_id, explanation)
@@ -180,11 +207,13 @@ def _correct(forecasts: ForecastService, forecast_id: UUID, explanation: str) ->
 
 def _print_alerts(sessions: SessionFactory, settings: Settings) -> int:
     with sessions() as session:
-        alerts = list_alerts(session, settings.kev_stale_after, datetime.now(UTC))
+        alerts = list_alerts(
+            session, settings.kev_stale_after, datetime.now(UTC), settings.backup_alert_after
+        )
     for alert in alerts:
         last = f"{alert.last_success_at:%Y-%m-%d %H:%M} UTC" if alert.last_success_at else "never"
         print(
-            f"{alert.source_id}: {alert.condition}, last success: {last}. {alert.error_summary or ''}".strip()
+            f"{alert.subject}: {alert.condition}, last success: {last}. {alert.error_summary or ''}".strip()
         )
     return 1 if alerts else 0
 

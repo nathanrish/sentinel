@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     heartbeat_file: Path = Path("var/worker-heartbeat")
     log_level: str = "INFO"
 
+    backup_store: Literal["none", "directory", "vercel-blob"] = "none"
+    backup_dir: Path = Path("var/backups")
+    # Backups are made once a day, so this leaves room for a missed one.
+    backup_stale_after: timedelta = Field(default=timedelta(hours=48), gt=timedelta(days=1))
+
     kev_url: str = KEV_FEED_URL
     kev_interval: timedelta = Field(default=timedelta(hours=6), gt=timedelta(minutes=1))
     kev_stale_after: timedelta = Field(default=timedelta(hours=24), gt=timedelta(minutes=1))
@@ -40,6 +45,11 @@ class Settings(BaseSettings):
     epss_enabled: bool = True
     # How far back the first collection reads. Older files have another format.
     epss_backfill_days: int = Field(default=90, ge=0, le=1000)
+
+    @property
+    def backup_alert_after(self) -> timedelta | None:
+        """The age at which a missing backup raises an alert, or None where there are no backups."""
+        return None if self.backup_store == "none" else self.backup_stale_after
 
     @field_validator("database_url")
     @classmethod

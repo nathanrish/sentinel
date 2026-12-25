@@ -32,13 +32,15 @@ def freshness(last_success: datetime | None, stale_after: timedelta, now: dateti
 
 
 class AlertCondition(StrEnum):
-    NEVER_COLLECTED = "never_collected"
+    NEVER_SUCCEEDED = "never_succeeded"
     STALE = "stale"
     FAILING = "failing"
 
 
 def alert_condition(state: Freshness, last_run_failed: bool) -> AlertCondition | None:
     """What an operator should look into. Old data matters more than one failed run."""
-    if state is not Freshness.FRESH:
-        return AlertCondition(state)
+    if state is Freshness.NEVER_COLLECTED:
+        return AlertCondition.NEVER_SUCCEEDED
+    if state is Freshness.STALE:
+        return AlertCondition.STALE
     return AlertCondition.FAILING if last_run_failed else None

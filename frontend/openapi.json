@@ -129,7 +129,7 @@
       },
       "AlertCondition": {
         "enum": [
-          "never_collected",
+          "never_succeeded",
           "stale",
           "failing"
         ],
@@ -1455,6 +1455,48 @@
         "title": "NvdDetail",
         "type": "object"
       },
+      "OperatorAlert": {
+        "properties": {
+          "condition": {
+            "$ref": "#/components/schemas/AlertCondition"
+          },
+          "error_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Summary"
+          },
+          "last_success_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Success At"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "condition",
+          "last_success_at",
+          "error_summary"
+        ],
+        "title": "OperatorAlert",
+        "type": "object"
+      },
       "Outcome": {
         "properties": {
           "absolute_error": {
@@ -1807,48 +1849,6 @@
           "count"
         ],
         "title": "SeverityCount",
-        "type": "object"
-      },
-      "SourceAlert": {
-        "properties": {
-          "condition": {
-            "$ref": "#/components/schemas/AlertCondition"
-          },
-          "error_summary": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Error Summary"
-          },
-          "last_success_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last Success At"
-          },
-          "source_id": {
-            "title": "Source Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "source_id",
-          "condition",
-          "last_success_at",
-          "error_summary"
-        ],
-        "title": "SourceAlert",
         "type": "object"
       },
       "SourceStatus": {
@@ -2295,7 +2295,7 @@
   "paths": {
     "/api/v1/alerts": {
       "get": {
-        "description": "List the sources that are out of date or failing. An empty list means that all is well.",
+        "description": "List the sources and backups that are out of date or failing. An empty list means that all is well.",
         "operationId": "get_alerts_api_v1_alerts_get",
         "responses": {
           "200": {
@@ -2303,7 +2303,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/SourceAlert"
+                    "$ref": "#/components/schemas/OperatorAlert"
                   },
                   "title": "Response Get Alerts Api V1 Alerts Get",
                   "type": "array"

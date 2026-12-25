@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * Get Alerts
-         * @description List the sources that are out of date or failing. An empty list means that all is well.
+         * @description List the sources and backups that are out of date or failing. An empty list means that all is well.
          */
         get: operations["get_alerts_api_v1_alerts_get"];
         put?: never;
@@ -364,7 +364,7 @@ export interface components {
          * AlertCondition
          * @enum {string}
          */
-        AlertCondition: "never_collected" | "stale" | "failing";
+        AlertCondition: "never_succeeded" | "stale" | "failing";
         /** AttackDetail */
         AttackDetail: {
             /** Aliases */
@@ -872,6 +872,16 @@ export interface components {
              */
             updated_at: string;
         };
+        /** OperatorAlert */
+        OperatorAlert: {
+            condition: components["schemas"]["AlertCondition"];
+            /** Error Summary */
+            error_summary: string | null;
+            /** Last Success At */
+            last_success_at: string | null;
+            /** Subject */
+            subject: string;
+        };
         /** Outcome */
         Outcome: {
             /** Absolute Error */
@@ -986,16 +996,6 @@ export interface components {
             /** Count */
             count: number;
             severity: components["schemas"]["Severity"] | null;
-        };
-        /** SourceAlert */
-        SourceAlert: {
-            condition: components["schemas"]["AlertCondition"];
-            /** Error Summary */
-            error_summary: string | null;
-            /** Last Success At */
-            last_success_at: string | null;
-            /** Source Id */
-            source_id: string;
         };
         /** SourceStatus */
         SourceStatus: {
@@ -1131,7 +1131,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SourceAlert"][];
+                    "application/json": components["schemas"]["OperatorAlert"][];
                 };
             };
         };

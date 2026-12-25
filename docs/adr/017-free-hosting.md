@@ -30,7 +30,8 @@ SENTINEL owns the `sentinel` schema and role in Supabase. Supabase's own HTTP AP
 - The session pooler allows 15 connections, and Vercel keeps idle copies of the API alive. So the hosted app opens a
   connection for each request and closes it afterwards, which makes requests a little slower.
 - The connection to the database is encrypted, but the server's certificate is not checked.
-- Nothing in the Python package depends on Vercel or Supabase, and Docker Compose works as before.
+- Only the optional backup store depends on Vercel ([ADR-023](023-backups.md)), nothing depends on Supabase, and
+  Docker Compose works as before.
 
 ## Alternatives
 - Vercel's older cron jobs run once a day on Hobby and need a public address.

@@ -64,6 +64,17 @@ class Snapshot(Base):
     content: Mapped[bytes]
 
 
+class Backup(Base):
+    """A copy of the database that was stored elsewhere and read back."""
+
+    __tablename__ = "backups"
+
+    name: Mapped[str] = mapped_column(primary_key=True)
+    taken_at: Mapped[datetime] = mapped_column(_Timestamp)
+    size_bytes: Mapped[int]
+    sha256: Mapped[str]
+
+
 class RawRecord(Base):
     __tablename__ = "raw_records"
     __table_args__ = (UniqueConstraint("source_id", "record_id", "content_sha256"),)

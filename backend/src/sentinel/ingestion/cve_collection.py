@@ -114,6 +114,9 @@ class CveCollector:
     def _last_position(self) -> datetime | None:
         """How far the last successful run got. None before the first archive is complete."""
         with self._sessions() as session:
+            # A restored backup knows the runs but has none of the records.
+            if session.scalar(select(CveRecordRow.cve_id).limit(1)) is None:
+                return None
             return session.scalar(
                 select(func.max(SourceRun.source_released_at)).where(
                     SourceRun.source_id == cve_list.SOURCE_ID, SourceRun.status == RunStatus.SUCCEEDED

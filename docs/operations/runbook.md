@@ -4,7 +4,7 @@
 
 | Where | Shows |
 | --- | --- |
-| `GET /api/v1/alerts` | Each source that is out of date, was never collected, or failed last time. Empty when all is well |
+| `GET /api/v1/alerts` | Each source that is out of date, was never collected, or failed last time, and a missing backup. Empty when all is well |
 | `sentinel alerts` | The same on the command line. Exits with 1 if there is an alert |
 | Sources page | The state, version and last failure of each source |
 
@@ -43,7 +43,21 @@ uv run sentinel verify          # reads every payload and compares its SHA-256
 `sentinel verify` exits with 1 if a payload is missing or damaged, and names the records that depend on it. Keep
 the worker stopped until it passes.
 
-The hosted database has no automatic backup, because Supabase's free plan has none.
+### Daily backups
+
+With `SENTINEL_BACKUP_STORE`, the first `update` of each day (UTC) stores a backup of what cannot be collected
+again ([ADR-023](../adr/023-backups.md)). `sentinel backup` makes one at once. The log line `backup stored` gives
+the name and size, the table `backups` lists them with their SHA-256, and an alert appears if none succeeded for 48
+hours.
+
+The hosted site's backups are in the private Vercel Blob store `sentinel-backups`. Download one from the store's
+page in the Vercel dashboard, and restore it as above. Then:
+
+- In a database where SENTINEL has its own schema, as on Supabase, first set the user's search path:
+  `ALTER ROLE sentinel_app SET search_path = sentinel;`
+- Run `uv run sentinel verify`, then start the worker. The CVE List, NVD, EPSS and ATT&CK are empty until it has
+  collected them again.
+- Until the first `update` or `overview`, the overview is empty.
 
 ### Drill of 24 December 2026
 
