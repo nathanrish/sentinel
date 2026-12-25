@@ -161,6 +161,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/graph/{node_type}/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Neighbours
+         * @description List what is one step away from a node, by type, with what each source says about the link.
+         */
+        get: operations["get_neighbours_api_v1_graph__node_type___key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -914,6 +934,65 @@ export interface components {
          * @enum {string}
          */
         Freshness: "fresh" | "stale" | "never_collected";
+        /** GraphLink */
+        GraphLink: {
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "outgoing" | "incoming";
+            node: components["schemas"]["GraphNode"];
+            relation: components["schemas"]["Relation"];
+            /** Statements */
+            statements: components["schemas"]["GraphStatement"][];
+        };
+        /** GraphNeighbours */
+        GraphNeighbours: {
+            node: components["schemas"]["GraphNode"];
+            /** Sections */
+            sections: components["schemas"]["GraphSection"][];
+        };
+        /** GraphNode */
+        GraphNode: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            type: components["schemas"]["NodeType"];
+        };
+        /** GraphReport */
+        GraphReport: {
+            /** Name */
+            name: string;
+            /** Url */
+            url: string;
+        };
+        /**
+         * GraphSection
+         * @description The links to nodes of one type.
+         */
+        GraphSection: {
+            /** Cut */
+            cut: boolean;
+            /** Links */
+            links: components["schemas"]["GraphLink"][];
+            /** Total */
+            total: number;
+            type: components["schemas"]["NodeType"];
+        };
+        /**
+         * GraphStatement
+         * @description One source's word for a link.
+         */
+        GraphStatement: {
+            classification: components["schemas"]["Classification"];
+            /** Evidence */
+            evidence: components["schemas"]["GraphReport"][];
+            /** Source Name */
+            source_name: string;
+            /** Text */
+            text: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1034,6 +1113,11 @@ export interface components {
             name: string;
         };
         /**
+         * NodeType
+         * @enum {string}
+         */
+        NodeType: "vulnerability" | "vendor" | "product" | "technique" | "group" | "software" | "campaign" | "mitigation";
+        /**
          * NvdDetail
          * @description What NVD itself adds to a CVE. Scores that it repeats from others are in the CVE record.
          */
@@ -1137,6 +1221,11 @@ export interface components {
             count: number;
             kind: components["schemas"]["AttackKind"];
         };
+        /**
+         * Relation
+         * @enum {string}
+         */
+        Relation: "affects" | "exploitation_technique" | "primary_impact" | "secondary_impact" | "uses" | "mitigates" | "attributed-to" | "made_by";
         /** Run */
         Run: {
             /** Error Code */
@@ -1664,6 +1753,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ForecastOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_neighbours_api_v1_graph__node_type___key__get: {
+        parameters: {
+            query?: {
+                /** @description Links to list for each type of node */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                node_type: components["schemas"]["NodeType"];
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphNeighbours"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
             /** @description Validation Error */
