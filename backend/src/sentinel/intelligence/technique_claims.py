@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import datetime
 
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
@@ -29,15 +30,23 @@ class Claim:
     replaced_by: AttackObjectRow | None
 
 
-def list_for_cve(session: Session, release: AttackReleaseRow | None, cve_id: str) -> list[Claim]:
-    query = _current().where(TechniqueClaimRow.cve_id == cve_id)
+def list_for_cve(
+    session: Session, release: AttackReleaseRow | None, cve_id: str, moment: datetime | None = None
+) -> list[Claim]:
+    query = _known(moment).where(TechniqueClaimRow.cve_id == cve_id)
     return _with_techniques(
         session, release, query.order_by(TechniqueClaimRow.type, TechniqueClaimRow.technique_id)
     )
 
 
 def list_for_technique(
-    session: Session, release: AttackReleaseRow, item: AttackObjectRow, *, limit: int, offset: int
+    session: Session,
+    release: AttackReleaseRow,
+    item: AttackObjectRow,
+    moment: datetime | None = None,
+    *,
+    limit: int,
+    offset: int,
 ) -> tuple[list[Claim], int]:
     """Claims about the technique, and about those that it took the place of. Newest CVE first."""
     replaced = select(AttackObjectRow.attack_id).where(
@@ -46,7 +55,7 @@ def list_for_technique(
         AttackObjectRow.replaced_by == item.attack_id,
     )
     names = {item.attack_id, *session.scalars(replaced)}
-    query = _current().where(TechniqueClaimRow.technique_id.in_(names))
+    query = _known(moment).where(TechniqueClaimRow.technique_id.in_(names))
     total = session.scalar(select(func.count()).select_from(query.subquery())) or 0
     ordered = query.order_by(TechniqueClaimRow.cve_id.desc(), TechniqueClaimRow.type, TechniqueClaimRow.id)
     return _with_techniques(session, release, ordered.limit(limit).offset(offset)), total
@@ -55,12 +64,12 @@ def list_for_technique(
 type _Claims = Select[TechniqueClaimRow, Source, str | None]
 
 
-def _current() -> _Claims:
+def _known(moment: datetime | None) -> _Claims:
     return (
         select(TechniqueClaimRow, Source, KevEntryRow.name)
         .join(Source, Source.id == TechniqueClaimRow.source_id)
         .outerjoin(KevEntryRow, KevEntryRow.cve_id == TechniqueClaimRow.cve_id)
-        .where(TechniqueClaimRow.withdrawn_at.is_(None))
+        .where(TechniqueClaimRow.known_at(moment))
     )
 
 

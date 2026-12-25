@@ -948,6 +948,8 @@ export interface components {
         };
         /** GraphNeighbours */
         GraphNeighbours: {
+            /** Known At */
+            known_at: string | null;
             node: components["schemas"]["GraphNode"];
             /** Sections */
             sections: components["schemas"]["GraphSection"][];
@@ -988,6 +990,11 @@ export interface components {
             classification: components["schemas"]["Classification"];
             /** Evidence */
             evidence: components["schemas"]["GraphReport"][];
+            /**
+             * Known Since
+             * Format: date-time
+             */
+            known_since: string;
             /** Source Name */
             source_name: string;
             /** Text */
@@ -1771,6 +1778,8 @@ export interface operations {
             query?: {
                 /** @description Links to list for each type of node */
                 limit?: number;
+                /** @description List what SENTINEL knew at the end of this day, UTC */
+                on?: string | null;
             };
             header?: never;
             path: {

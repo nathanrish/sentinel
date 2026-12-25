@@ -1317,6 +1317,18 @@
       },
       "GraphNeighbours": {
         "properties": {
+          "known_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known At"
+          },
           "node": {
             "$ref": "#/components/schemas/GraphNode"
           },
@@ -1330,6 +1342,7 @@
         },
         "required": [
           "node",
+          "known_at",
           "sections"
         ],
         "title": "GraphNeighbours",
@@ -1419,6 +1432,11 @@
             "title": "Evidence",
             "type": "array"
           },
+          "known_since": {
+            "format": "date-time",
+            "title": "Known Since",
+            "type": "string"
+          },
           "source_name": {
             "title": "Source Name",
             "type": "string"
@@ -1432,7 +1450,8 @@
           "source_name",
           "classification",
           "text",
-          "evidence"
+          "evidence",
+          "known_since"
         ],
         "title": "GraphStatement",
         "type": "object"
@@ -3501,6 +3520,25 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "description": "List what SENTINEL knew at the end of this day, UTC",
+            "in": "query",
+            "name": "on",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "List what SENTINEL knew at the end of this day, UTC",
+              "title": "On"
             }
           }
         ],
