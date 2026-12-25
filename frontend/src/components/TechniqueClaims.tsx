@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { api, type TechniqueClaim } from "../api/client";
 import { attackPath, CLAIM_TYPES, CLASSIFICATIONS } from "../attack";
 import { formatCount } from "../format";
-import { AttackNotice } from "./AttackRelease";
+import { NewestAttackNotice } from "./AttackRelease";
 import { PageButtons } from "./PageButtons";
 import { QueryState } from "./QueryState";
 
@@ -147,15 +147,6 @@ function Report({ url }: { url: string }) {
       {new URL(url).hostname.replace(/^www\./, "")}
     </a>
   );
-}
-
-function NewestAttackNotice() {
-  const { data } = useQuery({
-    queryKey: ["attack-releases"],
-    queryFn: ({ signal }) => api.attackReleases(signal),
-  });
-  const newest = data?.[0];
-  return newest ? <AttackNotice release={newest} /> : null;
 }
 
 interface ExploitedWithProps {

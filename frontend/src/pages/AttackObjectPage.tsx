@@ -20,6 +20,7 @@ import { QueryState } from "../components/QueryState";
 import { SourceNotice } from "../components/SourceNotice";
 import { ExploitedWith } from "../components/TechniqueClaims";
 import { formatCount, formatDate } from "../format";
+import { graphPath } from "../graph/model";
 import { NotFoundPage } from "./NotFoundPage";
 
 const PAGE_SIZE = 25;
@@ -89,6 +90,15 @@ function Detail({ detail, version }: SectionProps) {
         {KIND_LABELS[detail.kind].one} {detail.attack_id}
       </p>
       <h1 className="text-3xl font-semibold">{detail.name}</h1>
+      {/* The graph has the newest release only, and no tactics. */}
+      {detail.kind !== "tactic" && !version && (
+        <Link
+          to={graphPath({ type: detail.kind, key: detail.attack_id })}
+          className={`mt-2 inline-block ${LINK}`}
+        >
+          Explore its links in the graph
+        </Link>
+      )}
       {(detail.revoked || detail.deprecated) && (
         <p className="mt-4 rounded-xl border border-warning/60 bg-panel px-4 py-3">
           {detail.revoked ? "MITRE revoked this entry." : "MITRE no longer maintains this entry."}

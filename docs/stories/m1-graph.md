@@ -109,7 +109,7 @@ I can follow connections across sources.
 | G4-01.3 | integration | Given a link, when listed, then it has the statement of each source, with classification and evidence |
 
 ### G4-02 Graph explorer
-**Status:** Planned
+**Status:** Done
 
 As an analyst, I want to see and explore the graph, so that I can find connections that lists hide.
 

@@ -14,6 +14,7 @@ import type {
   ExploitedCve,
   Forecast,
   ForecastOverview,
+  GraphNeighbours,
   LandscapeWeek,
   Overview,
   SourceStatus,
@@ -251,6 +252,32 @@ export const claim: TechniqueClaim = {
   observed_at: "2026-12-25T09:40:00Z",
 };
 
+export const neighbours: GraphNeighbours = {
+  node: { type: "vulnerability", key: detail.cve_id, name: detail.name },
+  sections: [
+    {
+      type: "technique",
+      links: [
+        {
+          relation: "exploitation_technique",
+          direction: "outgoing",
+          node: { type: "technique", key: "T1190", name: "Exploit Public-Facing Application" },
+          statements: [
+            {
+              source_name: "CTID mappings",
+              classification: "source_claim",
+              text: "Attackers send a crafted request.",
+              evidence: [{ name: "reports.test", url: "https://reports.test/one" }],
+            },
+          ],
+        },
+      ],
+      total: 1,
+      cut: false,
+    },
+  ],
+};
+
 const exploited = (changes: Partial<ExploitedCve>): ExploitedCve => ({
   cve_id: detail.cve_id,
   name: detail.name,
@@ -357,6 +384,7 @@ export function stubApi(overrides: Record<string, Handler> = {}): URL[] {
     [TECHNIQUE_PATH]: technique,
     [`${TECHNIQUE_PATH}/relationships`]: [attackRelation],
     [`${TECHNIQUE_PATH}/vulnerabilities`]: { items: [claim], total: 1, limit: 25, offset: 0 },
+    [`/api/v1/graph/vulnerability/${detail.cve_id}`]: neighbours,
     "/api/v1/vulnerabilities": page,
     [`/api/v1/vulnerabilities/${detail.cve_id}`]: detail,
     [`/api/v1/vulnerabilities/${detail.cve_id}/epss`]: epssHistory,
