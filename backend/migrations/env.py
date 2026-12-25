@@ -2,6 +2,7 @@
 
 from alembic import context
 
+import sentinel.accounts.models
 import sentinel.forecasting.models
 import sentinel.intelligence.models
 import sentinel.intelligence.overview

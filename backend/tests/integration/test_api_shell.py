@@ -1,4 +1,5 @@
 import json
+import uuid
 from pathlib import Path
 
 import pytest
@@ -57,10 +58,14 @@ def test_security_headers_are_present(client: TestClient, path: str) -> None:
 
 
 @pytest.mark.case("S0-04.6")
-def test_every_operation_is_a_read(client: TestClient) -> None:
+def test_a_stranger_can_change_nothing(client: TestClient) -> None:
     paths = client.get("/api/v1/openapi.json").json()["paths"]
-    assert paths
-    assert {method for operations in paths.values() for method in operations} == {"get"}
+    changes = [(method, path) for path, methods in paths.items() for method in methods if method != "get"]
+    assert changes
+    for method, path in changes:
+        url = path.replace("{account_id}", str(uuid.uuid4()))
+        response = client.request(method, url, json={}, headers={"Sec-Fetch-Site": "same-origin"})
+        assert response.status_code == 401, (method, path)
 
 
 @pytest.mark.case("S0-04.4")
