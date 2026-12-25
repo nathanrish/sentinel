@@ -2,6 +2,7 @@
 
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from enum import StrEnum
 from typing import Literal
 
@@ -65,6 +66,8 @@ class Statement:
     # In the source's words.
     text: str
     evidence: tuple[Report, ...]
+    # When SENTINEL first found it. The source may have stated it earlier.
+    known_since: datetime
 
 
 @dataclass(frozen=True, slots=True)
@@ -97,34 +100,40 @@ _MAX_DIGITS = 18
 _ATTACK_TYPES = {NodeType(kind): kind for kind in AttackKind if kind is not AttackKind.TACTIC}
 
 
-def neighbours(session: Session, node_type: NodeType, key: str, limit: int) -> Neighbourhood | None:
-    """The node and at most `limit` links to each type of node. None if there is no such node."""
-    release = next(iter(attack_queries.list_releases(session)), None)
+def neighbours(
+    session: Session, node_type: NodeType, key: str, limit: int, moment: datetime | None = None
+) -> Neighbourhood | None:
+    """The node and at most `limit` links to each type of node, as known at the moment, or now.
+
+    None if there is no such node. Names are always today's.
+    """
+    releases = attack_queries.list_releases(session)
+    release = next((item for item in releases if moment is None or item.retrieved_at <= moment), None)
     if node_type is NodeType.VULNERABILITY:
-        return _of_vulnerability(session, release, key, limit)
+        return _of_vulnerability(session, release, key, limit, moment)
     if node_type in _ATTACK_TYPES:
         item = attack_queries.get_object(session, release, _ATTACK_TYPES[node_type], key) if release else None
-        return _of_attack_object(session, release, item, limit) if release and item else None
+        return _of_attack_object(session, release, item, limit, moment) if release and item else None
     number = int(key) if key.isdecimal() and len(key) <= _MAX_DIGITS else 0
     if node_type is NodeType.VENDOR:
-        return _of_vendor(session, number, limit)
-    return _of_product(session, number, limit)
+        return _of_vendor(session, number, limit, moment)
+    return _of_product(session, number, limit, moment)
 
 
 def _of_vulnerability(
-    session: Session, release: AttackReleaseRow | None, cve_id: str, limit: int
+    session: Session, release: AttackReleaseRow | None, cve_id: str, limit: int, moment: datetime | None
 ) -> Neighbourhood | None:
     found = get_vulnerability(session, cve_id)
     if found is None:
         return None
     named = found.kev or found.record
     node = Node(NodeType.VULNERABILITY, cve_id, named.name if named else cve_id)
-    affected = vendors.list_affected(session, [cve_id])
+    affected = vendors.list_affected(session, [cve_id], moment)
     products = _by_node((_product(item), _affects(item)) for item in affected if item.product)
     makers = _by_node((_vendor(item), _affects(item)) for item in affected)
     claims = [
         Link(Relation(claim.row.type), "outgoing", _technique(claim), (_claimed(claim),))
-        for claim in technique_claims.list_for_cve(session, release, cve_id)
+        for claim in technique_claims.list_for_cve(session, release, cve_id, moment)
     ]
     return Neighbourhood(
         node,
@@ -136,11 +145,11 @@ def _of_vulnerability(
     )
 
 
-def _of_vendor(session: Session, vendor_id: int, limit: int) -> Neighbourhood | None:
+def _of_vendor(session: Session, vendor_id: int, limit: int, moment: datetime | None) -> Neighbourhood | None:
     vendor = vendors.get_vendor(session, vendor_id)
     if vendor is None:
         return None
-    products = vendors.list_products(session, vendor.id)
+    products = vendors.list_products(session, vendor.id, moment)
     links = [
         Link(Relation.MADE_BY, "incoming", Node(NodeType.PRODUCT, str(item.id), item.name), ())
         for item in products[:limit]
@@ -148,13 +157,15 @@ def _of_vendor(session: Session, vendor_id: int, limit: int) -> Neighbourhood | 
     return Neighbourhood(
         Node(NodeType.VENDOR, str(vendor.id), vendor.name),
         [
-            _vulnerabilities(session, vendor.id, None, limit),
+            _vulnerabilities(session, vendor.id, None, limit, moment),
             Section(NodeType.PRODUCT, links, len(products)),
         ],
     )
 
 
-def _of_product(session: Session, product_id: int, limit: int) -> Neighbourhood | None:
+def _of_product(
+    session: Session, product_id: int, limit: int, moment: datetime | None
+) -> Neighbourhood | None:
     found = vendors.get_product(session, product_id)
     if found is None:
         return None
@@ -163,16 +174,18 @@ def _of_product(session: Session, product_id: int, limit: int) -> Neighbourhood 
     return Neighbourhood(
         Node(NodeType.PRODUCT, str(product.id), product.name),
         [
-            _vulnerabilities(session, vendor.id, product.id, limit),
+            _vulnerabilities(session, vendor.id, product.id, limit, moment),
             Section(NodeType.VENDOR, [maker], 1),
         ],
     )
 
 
-def _vulnerabilities(session: Session, vendor_id: int, product_id: int | None, limit: int) -> Section:
-    rows, total = vendors.list_vulnerabilities(session, vendor_id, product_id, limit=limit, offset=0)
+def _vulnerabilities(
+    session: Session, vendor_id: int, product_id: int | None, limit: int, moment: datetime | None
+) -> Section:
+    rows, total = vendors.list_vulnerabilities(session, vendor_id, product_id, moment, limit=limit, offset=0)
     stated: dict[str, list[Statement]] = {row.cve_id: [] for row in rows}
-    for item in vendors.list_affected(session, list(stated)):
+    for item in vendors.list_affected(session, list(stated), moment):
         same_product = product_id is None or (item.product is not None and item.product.id == product_id)
         if item.vendor.id == vendor_id and same_product:
             stated[item.cve_id].append(_affects(item))
@@ -187,8 +200,13 @@ def _vulnerabilities(session: Session, vendor_id: int, product_id: int | None, l
 
 
 def _of_attack_object(
-    session: Session, release: AttackReleaseRow, item: AttackObjectRow, limit: int
+    session: Session,
+    release: AttackReleaseRow,
+    item: AttackObjectRow,
+    limit: int,
+    moment: datetime | None,
 ) -> Neighbourhood:
+    loaded = {item.number: item.retrieved_at for item in attack_queries.list_releases(session)}
     counts = attack_queries.count_related(session, release, item)
     sections = []
     for node_type, kind in _ATTACK_TYPES.items():
@@ -211,6 +229,7 @@ def _of_attack_object(
                             Report(known[number].name, known[number].url)
                             for number in row.relationship.reference_ids
                         ),
+                        loaded[row.relationship.first_release],
                     ),
                 ),
             )
@@ -218,7 +237,9 @@ def _of_attack_object(
         ]
         sections.append(Section(node_type, links, counts[kind]))
     if item.kind == AttackKind.TECHNIQUE:
-        claims, total = technique_claims.list_for_technique(session, release, item, limit=limit, offset=0)
+        claims, total = technique_claims.list_for_technique(
+            session, release, item, moment, limit=limit, offset=0
+        )
         links = [
             Link(
                 Relation(claim.row.type),
@@ -278,7 +299,13 @@ def _affects(item: Affected) -> Statement:
     else:
         url = f"https://www.cve.org/CVERecord?id={item.cve_id}"
     text = " ".join(filter(None, (item.vendor_spelling, item.product_spelling)))
-    return Statement(item.source_name, Classification.SOURCE_CLAIM, text, (Report(item.source_name, url),))
+    return Statement(
+        item.source_name,
+        Classification.SOURCE_CLAIM,
+        text,
+        (Report(item.source_name, url),),
+        item.observed_at,
+    )
 
 
 def _claimed(claim: Claim) -> Statement:
@@ -288,4 +315,5 @@ def _claimed(claim: Claim) -> Statement:
         Classification(row.classification),
         row.comment,
         tuple(Report(url.split("/")[2], url) for url in row.report_urls),
+        row.observed_at,
     )

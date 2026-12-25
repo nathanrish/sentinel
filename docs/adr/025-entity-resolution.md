@@ -24,7 +24,8 @@ buyer, or a record that names a library and not the product.
   divisions that publish separately stay apart.
 - **The name CISA uses is shown,** and then the most used one. Once others are merged into a name, it stays the one
   that is shown, so addresses keep working.
-- Only **exploited CVEs** are linked. The links are computed again after each collection, in about a second.
+- Only **exploited CVEs** are linked. The links are read again after each collection, in about a second. One
+  that its source no longer states ends and stays in the history. A record that is missing ends nothing.
 
 ## Consequences
 - Versions that a source puts into the product's name, such as "Windows 10 Version 1607", stay separate products.

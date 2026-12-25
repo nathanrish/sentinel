@@ -1,5 +1,6 @@
 """The graph of vulnerabilities, vendors, products and ATT&CK objects."""
 
+from datetime import UTC, date, datetime, time
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Path, Query
@@ -39,6 +40,8 @@ class GraphStatement(BaseModel):
     classification: Classification
     text: str
     evidence: list[GraphReport]
+    # When SENTINEL first found it. The source may have stated it earlier.
+    known_since: datetime
 
 
 class GraphLink(BaseModel):
@@ -67,6 +70,8 @@ class GraphSection(BaseModel):
 class GraphNeighbours(BaseModel):
     # Differs from what was asked for when that is another name of a vendor or product.
     node: GraphNode
+    # The end of the day that was asked for. Null for the current state.
+    known_at: datetime | None
     sections: list[GraphSection]
 
 
@@ -76,13 +81,18 @@ def get_neighbours(
     node_type: NodeType,
     key: Annotated[str, Path(max_length=30)],
     limit: Annotated[int, Query(ge=1, le=100, description="Links to list for each type of node")] = 25,
+    on: Annotated[
+        date | None, Query(description="List what SENTINEL knew at the end of this day, UTC")
+    ] = None,
 ) -> GraphNeighbours:
     """List what is one step away from a node, by type, with what each source says about the link."""
-    found = graph.neighbours(session, node_type, key, limit)
+    known_at = datetime.combine(on, time.max, UTC) if on else None
+    found = graph.neighbours(session, node_type, key, limit, known_at)
     if found is None:
         raise HTTPException(404, f"SENTINEL has no {node_type} {key}.")
     return GraphNeighbours(
         node=GraphNode.model_validate(found.node),
+        known_at=known_at,
         sections=[
             GraphSection(
                 type=section.type,
