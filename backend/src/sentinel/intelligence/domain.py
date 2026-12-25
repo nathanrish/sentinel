@@ -12,6 +12,7 @@ CVE_LIST_SOURCE_ID = "cve-list"
 EPSS_SOURCE_ID = "epss"
 NVD_SOURCE_ID = "nvd"
 ATTACK_SOURCE_ID = "mitre-attack"
+MAPPINGS_SOURCE_ID = "ctid-mappings"
 
 
 class KevEventType(StrEnum):
@@ -207,3 +208,28 @@ class AttackRelationship:
     target: str
     description: str
     references: tuple[AttackReference, ...]
+
+
+class TechniqueClaimType(StrEnum):
+    """How the use of a vulnerability relates to a technique, in the words of the mapping's method."""
+
+    # How the vulnerability is exploited.
+    EXPLOITATION = "exploitation_technique"
+    # What exploiting it gives at once.
+    PRIMARY_IMPACT = "primary_impact"
+    # What it then makes possible.
+    SECONDARY_IMPACT = "secondary_impact"
+
+
+@dataclass(frozen=True, slots=True)
+class TechniqueClaim:
+    """A source's statement that a CVE is exploited with a technique, or leads to one."""
+
+    cve_id: str
+    technique_id: str
+    type: TechniqueClaimType
+    comment: str
+    # The reports that the source cites.
+    report_urls: tuple[str, ...]
+    # The ATT&CK release that the source had in mind.
+    attack_version: str

@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from sentinel.ingestion.adapters import kev
 from sentinel.ingestion.domain import ChangeCounts, ParsedPayload, SourceRecord, SuspiciousChangeError
+from sentinel.ingestion.raw_records import store_raw_records
 from sentinel.intelligence.domain import KevEntry, KevEventType
 from sentinel.intelligence.models import KevEntryRow
 from sentinel.provenance.domain import Classification
@@ -89,7 +90,7 @@ class _KevWriter:
     def _store(self, event_type: KevEventType, records: Sequence[_Record], current: _Current) -> None:
         if not records:
             return
-        raw_ids = self._store_raw_records(records)
+        raw_ids = store_raw_records(self._session, self._run, self._observed_at, records)
         entity_ids = self._store_entities([record.record_id for record in records])
         for record in records:
             cve_id, entry = record.record_id, record.value
@@ -109,30 +110,6 @@ class _KevWriter:
                 self._session.add(
                     KevEntryRow(entity_id=entity_ids[cve_id], first_observed_at=self._observed_at, **values)
                 )
-
-    def _store_raw_records(self, records: Sequence[_Record]) -> dict[str, int]:
-        """Insert what is new. An entry may return to earlier content, whose record already exists."""
-        hashes = {record.record_id: record.content_sha256 for record in records}
-        self._session.execute(
-            insert(RawRecord).on_conflict_do_nothing(),
-            [
-                {
-                    "source_id": kev.SOURCE_ID,
-                    "record_id": record.record_id,
-                    "content_sha256": hashes[record.record_id],
-                    "payload": dict(record.payload),
-                    "first_run_id": self._run.id,
-                    "retrieved_at": self._observed_at,
-                }
-                for record in records
-            ],
-        )
-        stored = self._session.execute(
-            select(RawRecord.record_id, RawRecord.content_sha256, RawRecord.id).where(
-                RawRecord.source_id == kev.SOURCE_ID, RawRecord.record_id.in_(hashes)
-            )
-        )
-        return {record_id: raw_id for record_id, digest, raw_id in stored if hashes[record_id] == digest}
 
     def _store_entities(self, cve_ids: Sequence[str]) -> dict[str, int]:
         self._session.execute(

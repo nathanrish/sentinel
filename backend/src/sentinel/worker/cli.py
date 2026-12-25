@@ -21,7 +21,7 @@ from sentinel.ingestion.epss_collection import EpssCollector, EpssOptions
 from sentinel.ingestion.fetching import Fetcher, Pace, build_http_client
 from sentinel.ingestion.nvd_collection import NvdCollector
 from sentinel.ingestion.runs import CollectionResult
-from sentinel.ingestion.service import CollectionService, kev_source
+from sentinel.ingestion.service import CollectionService, kev_source, mappings_source
 from sentinel.intelligence.overview import refresh_overview
 from sentinel.platform.config import Settings, get_settings
 from sentinel.platform.db import SessionFactory, build_engine, build_session_factory
@@ -42,7 +42,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     commands.add_parser("healthcheck", help="exit with 0 if the worker is alive")
     commands.add_parser("update", help="collect every source and update the forecast, once")
     collect = commands.add_parser("collect", help="collect one source now")
-    collect.add_argument("source", choices=["kev", "attack", "cve", "epss", "nvd"])
+    collect.add_argument("source", choices=["kev", "attack", "mappings", "cve", "epss", "nvd"])
     commands.add_parser("forecast", help="score finished weeks and issue the next forecast")
     commands.add_parser("overview", help="rebuild the stored overview")
     commands.add_parser("alerts", help="list what is out of date or failing; exit with 1 if anything is")
@@ -103,6 +103,7 @@ def _collect(
         collectors: dict[str, Callable[[], CollectionResult]] = {
             "kev": partial(service.collect, kev_source(settings.kev_url)),
             "attack": AttackCollector(engine, fetcher, settings.cve_database_limit_mb).collect,
+            "mappings": partial(service.collect, mappings_source(settings.mappings_url)),
             "cve": CveCollector(engine, fetcher, _cve_options(settings)).collect,
             "epss": EpssCollector(engine, fetcher, _epss_options(settings)).collect,
             "nvd": NvdCollector(engine, nvd_fetcher, settings.cve_database_limit_mb).collect,
@@ -120,6 +121,8 @@ def _collect(
             steps.append(BackupService(engine, backup_store).run_if_due)
         if settings.attack_enabled:
             steps.append(collectors["attack"])
+        if settings.mappings_enabled:
+            steps.append(collectors["mappings"])
         if settings.cve_enabled:
             steps.append(collectors["cve"])
         if settings.epss_enabled:

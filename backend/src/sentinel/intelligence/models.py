@@ -28,7 +28,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, BIGINT, JSONB, REAL, TEXT
 from sqlalchemy.orm import Mapped, mapped_column
 
-from sentinel.intelligence.domain import AttackRelationshipType, CvssScore, NvdAnalysis
+from sentinel.intelligence.domain import AttackRelationshipType, CvssScore, NvdAnalysis, TechniqueClaimType
 from sentinel.platform.db import REBUILT, Base
 from sentinel.provenance.domain import Classification
 
@@ -289,3 +289,39 @@ class AttackRelationshipRow(_InReleases, Base):
     to_entity_id: Mapped[int] = mapped_column(ForeignKey("entities.id"), index=True)
     description: Mapped[str]
     reference_ids: Mapped[list[int]] = mapped_column(ARRAY(BIGINT))
+
+
+class TechniqueClaimRow(Base):
+    """What a source says about a CVE and a technique, for as long as it says so (ADR-024)."""
+
+    __tablename__ = "technique_claims"
+    __table_args__ = (
+        CheckConstraint(_one_of("type", TechniqueClaimType), name="type"),
+        CheckConstraint(_one_of("classification", Classification), name="classification"),
+        CheckConstraint("cardinality(report_urls) > 0", name="evidence"),
+        Index(
+            "uq_technique_claims_current",
+            "cve_id",
+            "technique_id",
+            "type",
+            "source_id",
+            unique=True,
+            postgresql_where=text("withdrawn_at IS NULL"),
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    source_id: Mapped[str] = mapped_column(ForeignKey("sources.id"))
+    classification: Mapped[str]
+    cve_id: Mapped[str] = mapped_column(String(collation="C"))
+    # As the source names it. Later releases of ATT&CK may have revoked it.
+    technique_id: Mapped[str] = mapped_column(String(collation="C"), index=True)
+    type: Mapped[str]
+    comment: Mapped[str]
+    report_urls: Mapped[list[str]] = mapped_column(ARRAY(TEXT))
+    # The release for which the source first stated it in this form.
+    attack_version: Mapped[str]
+    raw_record_id: Mapped[int] = mapped_column(ForeignKey("raw_records.id"))
+    observed_at: Mapped[datetime] = mapped_column(_Timestamp)
+    # Null while the source says so.
+    withdrawn_at: Mapped[datetime | None] = mapped_column(_Timestamp)

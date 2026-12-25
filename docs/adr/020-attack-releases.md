@@ -20,7 +20,8 @@ to 20.1 and changed none. [ADR-017](017-free-hosting.md) allows 500 MB for every
   collected.
 - Objects are identified by their STIX ID. An ATT&CK ID is unique within one kind only: retired mitigations
   share the ID of a technique.
-- SENTINEL shows no link between a CVE and a technique, because no collected source states one.
+- SENTINEL shows a link between a CVE and a technique only where a source states one
+  ([ADR-024](024-technique-claims.md)).
 
 Two releases take 15 MB.
 

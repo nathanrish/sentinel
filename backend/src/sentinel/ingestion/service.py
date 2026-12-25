@@ -10,7 +10,7 @@ from uuid import UUID
 from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
-from sentinel.ingestion.adapters import kev
+from sentinel.ingestion.adapters import ctid_mappings, kev
 from sentinel.ingestion.domain import (
     ChangeCounts,
     OutdatedPayloadError,
@@ -18,6 +18,7 @@ from sentinel.ingestion.domain import (
 )
 from sentinel.ingestion.fetching import Fetcher
 from sentinel.ingestion.kev_changes import apply_kev_catalogue
+from sentinel.ingestion.mapping_changes import apply_mappings
 from sentinel.ingestion.runs import CollectionResult, RunRecorder, utc_now
 from sentinel.platform.db import SessionFactory, build_session_factory
 from sentinel.provenance.domain import RunStatus
@@ -49,6 +50,18 @@ def kev_source(url: str) -> SourceDefinition[Any]:
         url=url,
         parse=kev.parse_kev,
         apply=apply_kev_catalogue,
+    )
+
+
+def mappings_source(url: str) -> SourceDefinition[Any]:
+    return SourceDefinition(
+        id=ctid_mappings.SOURCE_ID,
+        name=ctid_mappings.SOURCE_NAME,
+        homepage_url=ctid_mappings.HOMEPAGE_URL,
+        licence=ctid_mappings.LICENCE,
+        url=url,
+        parse=ctid_mappings.parse_mappings,
+        apply=apply_mappings,
     )
 
 

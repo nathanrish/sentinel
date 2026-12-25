@@ -1,0 +1,175 @@
+{
+ "metadata": {
+  "mapping_version": "",
+  "technology_domain": "enterprise",
+  "attack_version": "16.1",
+  "mapping_framework": "kev",
+  "mapping_framework_version": "07/28/2025",
+  "author": null,
+  "contact": null,
+  "organization": null,
+  "creation_date": "07/28/2025",
+  "last_update": "08/28/2025",
+  "mapping_types": {
+   "primary_impact": {
+    "name": "primary_impact",
+    "description": ""
+   },
+   "secondary_impact": {
+    "name": "secondary_impact",
+    "description": ""
+   },
+   "exploitation_technique": {
+    "name": "exploitation_technique",
+    "description": ""
+   },
+   "uncategorized": {
+    "name": "uncategorized",
+    "description": ""
+   }
+  },
+  "capability_groups": {
+   "access_ctrl": "Improper Access Control",
+   "auth_bypass": "Authentication Bypass",
+   "auth_missing": "Missing Authentication",
+   "buffer_overflow": "Buffer Overflow",
+   "code_execution": "Code Execution",
+   "code_injection": "Code Injection",
+   "command_execution": "Command Execution",
+   "command_injection": "Command Injection",
+   "default_cfg": "Default Configuration",
+   "dir_traversal": "Directory Traversal (Relative and Absolute)",
+   "dos": "Denial of Service",
+   "feature_bypass": "Security Feature Bypass",
+   "hardcoded_creds": "Hard-coded Credentials",
+   "inject": "Other Injection",
+   "input_validation": "Input Validation",
+   "int_overflow": "Integer Overflow",
+   "memory_corruption": "Memory Corruption",
+   "memory_mgmt": "Memory Management",
+   "oob": "Out-of-Bounds (Read and Write)",
+   "other": "Other",
+   "pointer_deref": "Pointer Dereference",
+   "pointer_vuln": "Other Pointer Vulnerability",
+   "priv_escalation": "Privilege Escalation",
+   "priv_mgmt": "Improper Privilege Management",
+   "race_condition": "Race Condition",
+   "resource_mgmt": "Resource Management",
+   "sandbox_bypass": "Sandbox Bypass or Escape",
+   "spoofing_vuln": "Spoofing Vulnerability",
+   "sql_injection": "SQL Injection",
+   "ssrf": "Server-Side Request Forgery (SSRF)",
+   "type_confusion": "Type Confusion",
+   "unrestricted_upload": "Unrestricted File Upload",
+   "untrusted_data": "Deserialization of Untrusted Data",
+   "use_after_free": "Use After Free",
+   "xss": "Cross-site Scripting (XSS)",
+   "xxe": "XML External Entity (XXE)"
+  }
+ },
+ "mapping_objects": [
+  {
+   "capability_id": "CVE-2024-34102",
+   "capability_description": "Adobe Commerce and Magento Open Source Improper Restriction of XML External Entity Reference (XXE) Vulnerability",
+   "mapping_type": "exploitation_technique",
+   "attack_object_id": "T1190",
+   "attack_object_name": "Exploit Public-Facing Application",
+   "capability_group": "xxe",
+   "comments": "This vulnerability is exploited by sending a crafted XML document that references external entities with the likely goal of accessing local data.",
+   "references": [
+    "https://www.assetnote.io/resources/research/why-nested-deserialization-is-harmful-magento-xxe-cve-2024-34102",
+    "https://www.vicarius.io/vsociety/posts/cosmicsting-critical-unauthenticated-xxe-vulnerability-in-adobe-commerce-and-magento-cve-2024-34102"
+   ],
+   "status": "complete",
+   "mapping_framework_version": "7/28/2025"
+  },
+  {
+   "capability_id": "CVE-2024-34102",
+   "capability_description": "Adobe Commerce and Magento Open Source Improper Restriction of XML External Entity Reference (XXE) Vulnerability",
+   "mapping_type": "primary_impact",
+   "attack_object_id": "T1059",
+   "attack_object_name": "Command and Scripting Interpreter",
+   "capability_group": "xxe",
+   "comments": "This vulnerability is exploited by sending a crafted XML document that references external entities with the likely goal of accessing local data.",
+   "references": [
+    "https://www.assetnote.io/resources/research/why-nested-deserialization-is-harmful-magento-xxe-cve-2024-34102",
+    "https://www.vicarius.io/vsociety/posts/cosmicsting-critical-unauthenticated-xxe-vulnerability-in-adobe-commerce-and-magento-cve-2024-34102"
+   ],
+   "status": "complete",
+   "mapping_framework_version": "7/28/2025"
+  },
+  {
+   "capability_id": "CVE-2024-34102",
+   "capability_description": "Adobe Commerce and Magento Open Source Improper Restriction of XML External Entity Reference (XXE) Vulnerability",
+   "mapping_type": "secondary_impact",
+   "attack_object_id": "T1005",
+   "attack_object_name": "Data from Local System",
+   "capability_group": "xxe",
+   "comments": "This vulnerability is exploited by sending a crafted XML document that references external entities with the likely goal of accessing local data.",
+   "references": [
+    "https://www.assetnote.io/resources/research/why-nested-deserialization-is-harmful-magento-xxe-cve-2024-34102",
+    "https://www.vicarius.io/vsociety/posts/cosmicsting-critical-unauthenticated-xxe-vulnerability-in-adobe-commerce-and-magento-cve-2024-34102"
+   ],
+   "status": "complete",
+   "mapping_framework_version": "7/28/2025"
+  },
+  {
+   "capability_id": "CVE-2023-22952",
+   "capability_description": "Multiple SugarCRM Products Remote Code Execution Vulnerability",
+   "mapping_type": "secondary_impact",
+   "attack_object_id": "T1562.001",
+   "attack_object_name": "Disable or Modify Tools",
+   "capability_group": "code_execution",
+   "comments": "This Remote Code Execution (RCE) vulnerability is exploited by an unauthenticated attacker via a crafted request can inject custom PHP code through the EmailTemplates because of missing input validation. \n\nThis vulnerability has been exploited by threat actors to gain initial access to AWS accounts by injecting custom PHP code through the SugarCRM email templates module. Attackers leveraged misconfigurations to expand their access, obtaining long-term AWS access keys from compromised EC2 instances. They used tools like Pacu and Scout Suite to explore AWS services such as EC2, IAM, RDS, and S3, and gathered account information via AWS Organizations and Cost and Usage services. The attackers moved laterally by creating RDS snapshots and new EC2 instances, modifying security groups, and attempting to escalate privileges by logging in as the Root user. They also employed defense evasion techniques, including deploying resources in non-standard regions and intermittently stopping EC2 instances to avoid detection and minimize costs.\n\nThe exploit in question is actively being used to compromise hosts by installing a PHP-based web shell. It involves an authentication bypass against the \"/index.php\" endpoint of the targeted service. Once bypassed, the attacker obtains a cookie and sends a secondary POST request to \"/cache/images/sweet.phar\" to upload a small PNG-encoded file containing PHP code. This file acts as a web shell, allowing the execution of commands specified in the base64-encoded query argument \"c\". For example, a request like 'POST /cache/images/sweet.phar?c=\"L2Jpbi9pZA==\"' would execute the command \"/bin/id\" with the same permissions as the web service's user.",
+   "references": [
+    "https://censys.com/tracking-a-sugarcrm-zero-day/",
+    "https://attackerkb.com/topics/E486ui94II/cve-2023-22952",
+    "https://unit42.paloaltonetworks.com/sugarcrm-cloud-incident-black-hat/"
+   ],
+   "status": "complete",
+   "mapping_framework_version": "7/28/2025"
+  },
+  {
+   "capability_id": "CVE-2025-2783",
+   "capability_description": "Google Chromium Mojo Sandbox Escape Vulnerability",
+   "mapping_type": "secondary_impact",
+   "attack_object_id": "T1497",
+   "attack_object_name": "Virtualization/Sandbox Evasion",
+   "capability_group": "sandbox_bypass",
+   "comments": "This vulnerability allows attackers to escape Chrome’s sandbox through a Mojo IPC message crafted to trigger higher privilege. Exploitation has been reported as part of a cyber-espionage campaign.",
+   "references": [
+    "https://fidelissecurity.com/vulnerabilities/cve-2025-2783/ https://www.bleepingcomputer.com/news/security/google-fixes-chrome-zero-day-exploited-in-espionage-campaign/"
+   ],
+   "status": "complete",
+   "mapping_framework_version": "7/28/2025"
+  },
+  {
+   "capability_id": "CVE-2015-3043",
+   "capability_description": "Adobe Flash Player Memory Corruption Vulnerability",
+   "mapping_type": "exploitation_technique",
+   "attack_object_id": "T1189",
+   "attack_object_name": "Drive-by Compromise",
+   "capability_group": "memory_corruption",
+   "comments": "This vulnerability is exploited by a maliciously-crafted .swf file which can be run on a user system via drive-by compromise.",
+   "references": [
+    "[]"
+   ],
+   "status": "complete",
+   "mapping_framework_version": "7/28/2025"
+  },
+  {
+   "capability_id": "CVE-2025-21480",
+   "capability_description": "Qualcomm Multiple Chipsets Incorrect Authorization Vulnerability",
+   "mapping_type": "exploitation_technique",
+   "attack_object_id": "T1055",
+   "attack_object_name": "Process Injection",
+   "capability_group": "memory_corruption",
+   "references": [
+    "https://docs.qualcomm.com/product/publicresources/securitybulletin/june-2025-bulletin.html",
+    " https://thehackernews.com/2025/08/google-fixes-3-android-vulnerabilities.html"
+   ],
+   "status": "complete",
+   "mapping_framework_version": "7/28/2025"
+  }
+ ]
+}

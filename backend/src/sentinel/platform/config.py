@@ -9,6 +9,11 @@ from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 KEV_FEED_URL = "https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json"
+# A new edition has a new address, so it takes a change here.
+MAPPINGS_URL = (
+    "https://raw.githubusercontent.com/center-for-threat-informed-defense/mappings-explorer/main/mappings/kev/"
+    "attack-16.1/kev-07.28.2025/enterprise/kev-07.28.2025_attack-16.1-enterprise.json"
+)
 
 
 class Settings(BaseSettings):
@@ -34,6 +39,9 @@ class Settings(BaseSettings):
     kev_stale_after: timedelta = Field(default=timedelta(hours=24), gt=timedelta(minutes=1))
 
     attack_enabled: bool = True
+
+    mappings_enabled: bool = True
+    mappings_url: str = MAPPINGS_URL
 
     cve_enabled: bool = True
     # CVEs published longer ago keep only what is needed to find them and no EPSS history, unless in KEV.
