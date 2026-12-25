@@ -375,7 +375,7 @@ def get_vulnerability_techniques(session: SessionDep, cve_id: CveId) -> list[Tec
 @router.get("/{cve_id}/affected", responses={404: {"model": Problem}})
 def get_vulnerability_affected(session: SessionDep, cve_id: CveId) -> list[AffectedEntity]:
     """List the vendors and products of an exploited CVE. Empty for a CVE that CISA does not list."""
-    items = vendors.list_affected(session, cve_id)
+    items = vendors.list_affected(session, [cve_id])
     if not items and get_vulnerability(session, cve_id) is None:
         raise HTTPException(404, "SENTINEL has no record of this CVE.")
     return [AffectedEntity.model_validate(item) for item in items]

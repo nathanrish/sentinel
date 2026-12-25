@@ -20,3 +20,4 @@ accepted. Later decisions are recorded here.
 | [023](023-backups.md) | Daily backups of what cannot be collected again | Accepted |
 | [024](024-technique-claims.md) | Mappings from exploited CVEs to techniques, as claims | Accepted |
 | [025](025-entity-resolution.md) | One vendor and product from many names, by rules and reviewed decisions | Accepted |
+| [026](026-graph-in-postgresql.md) | The graph is read from PostgreSQL, one step at a time | Accepted |

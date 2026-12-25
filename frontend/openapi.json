@@ -1282,6 +1282,161 @@
         "title": "Freshness",
         "type": "string"
       },
+      "GraphLink": {
+        "properties": {
+          "direction": {
+            "enum": [
+              "outgoing",
+              "incoming"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "node": {
+            "$ref": "#/components/schemas/GraphNode"
+          },
+          "relation": {
+            "$ref": "#/components/schemas/Relation"
+          },
+          "statements": {
+            "items": {
+              "$ref": "#/components/schemas/GraphStatement"
+            },
+            "title": "Statements",
+            "type": "array"
+          }
+        },
+        "required": [
+          "relation",
+          "direction",
+          "node",
+          "statements"
+        ],
+        "title": "GraphLink",
+        "type": "object"
+      },
+      "GraphNeighbours": {
+        "properties": {
+          "node": {
+            "$ref": "#/components/schemas/GraphNode"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/GraphSection"
+            },
+            "title": "Sections",
+            "type": "array"
+          }
+        },
+        "required": [
+          "node",
+          "sections"
+        ],
+        "title": "GraphNeighbours",
+        "type": "object"
+      },
+      "GraphNode": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/NodeType"
+          }
+        },
+        "required": [
+          "type",
+          "key",
+          "name"
+        ],
+        "title": "GraphNode",
+        "type": "object"
+      },
+      "GraphReport": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "url"
+        ],
+        "title": "GraphReport",
+        "type": "object"
+      },
+      "GraphSection": {
+        "description": "The links to nodes of one type.",
+        "properties": {
+          "cut": {
+            "title": "Cut",
+            "type": "boolean"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/GraphLink"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "type": {
+            "$ref": "#/components/schemas/NodeType"
+          }
+        },
+        "required": [
+          "type",
+          "links",
+          "total",
+          "cut"
+        ],
+        "title": "GraphSection",
+        "type": "object"
+      },
+      "GraphStatement": {
+        "description": "One source's word for a link.",
+        "properties": {
+          "classification": {
+            "$ref": "#/components/schemas/Classification"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/GraphReport"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "source_name": {
+            "title": "Source Name",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_name",
+          "classification",
+          "text",
+          "evidence"
+        ],
+        "title": "GraphStatement",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1563,6 +1718,20 @@
         "title": "NamedEntity",
         "type": "object"
       },
+      "NodeType": {
+        "enum": [
+          "vulnerability",
+          "vendor",
+          "product",
+          "technique",
+          "group",
+          "software",
+          "campaign",
+          "mitigation"
+        ],
+        "title": "NodeType",
+        "type": "string"
+      },
       "NvdDetail": {
         "description": "What NVD itself adds to a CVE. Scores that it repeats from others are in the CVE record.",
         "properties": {
@@ -1843,6 +2012,20 @@
         ],
         "title": "RelatedCount",
         "type": "object"
+      },
+      "Relation": {
+        "enum": [
+          "affects",
+          "exploitation_technique",
+          "primary_impact",
+          "secondary_impact",
+          "uses",
+          "mitigates",
+          "attributed-to",
+          "made_by"
+        ],
+        "title": "Relation",
+        "type": "string"
       },
       "Run": {
         "properties": {
@@ -3280,6 +3463,82 @@
         "summary": "Get Kev Weekly",
         "tags": [
           "forecasts"
+        ]
+      }
+    },
+    "/api/v1/graph/{node_type}/{key}": {
+      "get": {
+        "description": "List what is one step away from a node, by type, with what each source says about the link.",
+        "operationId": "get_neighbours_api_v1_graph__node_type___key__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "node_type",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/NodeType"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "maxLength": 30,
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Links to list for each type of node",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "description": "Links to list for each type of node",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphNeighbours"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Neighbours",
+        "tags": [
+          "graph"
         ]
       }
     },

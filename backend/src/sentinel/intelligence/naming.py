@@ -150,4 +150,6 @@ def _by_spelling(name: Name, root: Name) -> Merge:
 def _most_used(names: Collection[Name], current: Mapping[int, int]) -> Name:
     """The name to show. One that is already shown for others stays, so that links keep working."""
     shown = set(current.values())
-    return min(names, key=lambda name: (name.id not in shown, not name.in_kev, -name.uses, name.text))
+    return min(
+        names, key=lambda name: (name.id not in shown, not name.in_kev, -name.uses, len(name.text), name.text)
+    )
