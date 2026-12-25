@@ -25,6 +25,9 @@ Third-party data
   https://ctid.mitre.org/mappings/
   Copyright 2024 MITRE. The tests hold an excerpt of the edition of 28 July 2025.
 
+- Threat actors of the MISP galaxy, MISP Project. CC0-1.0. https://www.misp-galaxy.org/
+  The tests hold an excerpt of version 365.
+
 - MITRE ATT&CK for Enterprise. Used under the ATT&CK Terms of Use, reproduced here.
   https://attack.mitre.org
   The tests hold an excerpt of release 20.2.

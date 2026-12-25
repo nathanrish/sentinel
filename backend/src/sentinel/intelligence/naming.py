@@ -62,15 +62,15 @@ class Merge:
 
 def names_nothing(name: str) -> bool:
     """Whether a source filled in the field without naming a vendor or product."""
-    return _fold(name) in _PLACEHOLDERS or re.match(r"multiple\b", name.strip(), re.IGNORECASE) is not None
+    return fold(name) in _PLACEHOLDERS or re.match(r"multiple\b", name.strip(), re.IGNORECASE) is not None
 
 
 def vendor_key(name: str) -> str:
     """Two vendors with the same key are the same vendor, spelt differently."""
     words = re.split(r"[\s,_]+", name.strip())
-    while len(words) > 1 and _fold(words[-1]) in _LEGAL_FORMS | {""}:
+    while len(words) > 1 and fold(words[-1]) in _LEGAL_FORMS | {""}:
         words.pop()
-    return _fold(" ".join(words)) or name
+    return fold(" ".join(words)) or name
 
 
 def product_key(name: str, vendor_keys: Collection[str]) -> str:
@@ -79,10 +79,11 @@ def product_key(name: str, vendor_keys: Collection[str]) -> str:
     for count in range(len(words) - 1, 0, -1):
         if vendor_key(" ".join(words[:count])) in vendor_keys:
             return product_key(" ".join(words[count:]), vendor_keys)
-    return _fold(name) or name
+    return fold(name) or name
 
 
-def _fold(name: str) -> str:
+def fold(name: str) -> str:
+    """The form in which names are compared, without case, spaces and most punctuation."""
     text = unicodedata.normalize("NFKC", re.sub("[™®©]", "", name)).casefold()
     return _NOT_COMPARED.sub("", _DIGITS_APART.sub(".", text))
 

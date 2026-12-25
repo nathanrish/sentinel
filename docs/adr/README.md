@@ -21,3 +21,4 @@ accepted. Later decisions are recorded here.
 | [024](024-technique-claims.md) | Mappings from exploited CVEs to techniques, as claims | Accepted |
 | [025](025-entity-resolution.md) | One vendor and product from many names, by rules and reviewed decisions | Accepted |
 | [026](026-graph-in-postgresql.md) | The graph is read from PostgreSQL, one step at a time | Accepted |
+| [027](027-actor-names.md) | Names of threat actors stay claims, and groups are never merged | Accepted |

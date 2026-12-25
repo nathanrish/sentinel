@@ -64,6 +64,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/attack/objects/group/{attack_id}/names": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Group Names
+         * @description List a group's names, who uses each of them for whom, and other sources' entries that share one.
+         */
+        get: operations["get_group_names_api_v1_attack_objects_group__attack_id__names_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/attack/objects/technique/{attack_id}/vulnerabilities": {
         parameters: {
             query?: never;
@@ -454,6 +474,32 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * ActorRecord
+         * @description An entry of another source that shares a name with the group. That does not make them one.
+         */
+        ActorRecord: {
+            /** Aliases */
+            aliases: string[];
+            classification: components["schemas"]["Classification"];
+            /** Groups */
+            groups: components["schemas"]["AttackLink"][];
+            /** Name */
+            name: string;
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+            /** Report Urls */
+            report_urls: string[];
+            /** Shared Names */
+            shared_names: string[];
+            /** Source Name */
+            source_name: string;
+            /** Source Url */
+            source_url: string;
+        };
+        /**
          * AffectedEntity
          * @description What a source says that a CVE affects.
          */
@@ -663,6 +709,13 @@ export interface components {
             revoked: boolean;
             /** Tactics */
             tactics: string[];
+        };
+        /** ClaimedName */
+        ClaimedName: {
+            /** Claims */
+            claims: components["schemas"]["NameClaim"][];
+            /** Name */
+            name: string;
         };
         /**
          * Classification
@@ -1000,6 +1053,13 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** GroupNames */
+        GroupNames: {
+            /** Names */
+            names: components["schemas"]["ClaimedName"][];
+            /** Records */
+            records: components["schemas"]["ActorRecord"][];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1112,6 +1172,18 @@ export interface components {
          * @enum {string}
          */
         MergeMethod: "spelling" | "review";
+        /**
+         * NameClaim
+         * @description A source's statement that a name belongs to one of its entries.
+         */
+        NameClaim: {
+            /** Attack Id */
+            attack_id: string | null;
+            /** Holder */
+            holder: string;
+            /** Source Name */
+            source_name: string;
+        };
         /** NamedEntity */
         NamedEntity: {
             /** Id */
@@ -1566,6 +1638,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttackPage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_group_names_api_v1_attack_objects_group__attack_id__names_get: {
+        parameters: {
+            query?: {
+                version?: string | null;
+            };
+            header?: never;
+            path: {
+                attack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupNames"];
                 };
             };
             /** @description Not Found */

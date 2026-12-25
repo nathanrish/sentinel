@@ -13,6 +13,7 @@ EPSS_SOURCE_ID = "epss"
 NVD_SOURCE_ID = "nvd"
 ATTACK_SOURCE_ID = "mitre-attack"
 MAPPINGS_SOURCE_ID = "ctid-mappings"
+ACTORS_SOURCE_ID = "misp-threat-actors"
 
 
 class KevEventType(StrEnum):
@@ -233,3 +234,13 @@ class TechniqueClaim:
     report_urls: tuple[str, ...]
     # The ATT&CK release that the source had in mind.
     attack_version: str
+
+
+@dataclass(frozen=True, slots=True)
+class ActorRecord:
+    """A threat actor as one source describes it."""
+
+    name: str
+    aliases: tuple[str, ...]
+    # The reports that the source cites.
+    report_urls: tuple[str, ...]

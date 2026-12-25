@@ -21,7 +21,7 @@ from sentinel.ingestion.epss_collection import EpssCollector, EpssOptions
 from sentinel.ingestion.fetching import Fetcher, Pace, build_http_client
 from sentinel.ingestion.nvd_collection import NvdCollector
 from sentinel.ingestion.runs import CollectionResult
-from sentinel.ingestion.service import CollectionService, kev_source, mappings_source
+from sentinel.ingestion.service import CollectionService, actors_source, kev_source, mappings_source
 from sentinel.intelligence.entity_resolution import refresh_affected
 from sentinel.intelligence.overview import refresh_overview
 from sentinel.platform.config import Settings, get_settings
@@ -43,7 +43,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     commands.add_parser("healthcheck", help="exit with 0 if the worker is alive")
     commands.add_parser("update", help="collect every source and update the forecast, once")
     collect = commands.add_parser("collect", help="collect one source now")
-    collect.add_argument("source", choices=["kev", "attack", "mappings", "cve", "epss", "nvd"])
+    collect.add_argument("source", choices=["kev", "attack", "mappings", "actors", "cve", "epss", "nvd"])
     commands.add_parser("forecast", help="score finished weeks and issue the next forecast")
     commands.add_parser("overview", help="rebuild the stored overview")
     commands.add_parser("vendors", help="match the names of vendors and products again")
@@ -108,6 +108,7 @@ def _collect(
             "kev": partial(service.collect, kev_source(settings.kev_url)),
             "attack": AttackCollector(engine, fetcher, settings.cve_database_limit_mb).collect,
             "mappings": partial(service.collect, mappings_source(settings.mappings_url)),
+            "actors": partial(service.collect, actors_source(settings.actors_url)),
             "cve": CveCollector(engine, fetcher, _cve_options(settings)).collect,
             "epss": EpssCollector(engine, fetcher, _epss_options(settings)).collect,
             "nvd": NvdCollector(engine, nvd_fetcher, settings.cve_database_limit_mb).collect,
@@ -127,6 +128,8 @@ def _collect(
             steps.append(collectors["attack"])
         if settings.mappings_enabled:
             steps.append(collectors["mappings"])
+        if settings.actors_enabled:
+            steps.append(collectors["actors"])
         if settings.cve_enabled:
             steps.append(collectors["cve"])
         # Uses the products that KEV and the CVE List name.

@@ -395,3 +395,32 @@ class AffectedEntityRow(_Stated, Base):
     cve_id: Mapped[str] = mapped_column(ForeignKey("kev_entries.cve_id"))
     source_id: Mapped[str] = mapped_column(ForeignKey("sources.id"))
     entity_id: Mapped[int] = mapped_column(ForeignKey("entities.id"), index=True)
+
+
+class ActorRecordRow(_Stated, Base):
+    """A threat actor as one source describes it. Never merged with another source's (ADR-027)."""
+
+    __tablename__ = "actor_records"
+    __table_args__ = (
+        CheckConstraint(_one_of("classification", Classification), name="classification"),
+        CheckConstraint("cardinality(report_urls) > 0", name="evidence"),
+        Index(
+            "uq_actor_records_current",
+            "source_id",
+            "key",
+            unique=True,
+            postgresql_where=text("withdrawn_at IS NULL"),
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    source_id: Mapped[str] = mapped_column(ForeignKey("sources.id"))
+    classification: Mapped[str]
+    # The source's own ID.
+    key: Mapped[str]
+    name: Mapped[str]
+    aliases: Mapped[list[str]] = mapped_column(ARRAY(TEXT))
+    # Every name in the form in which names are compared.
+    name_keys: Mapped[list[str]] = mapped_column(ARRAY(TEXT))
+    report_urls: Mapped[list[str]] = mapped_column(ARRAY(TEXT))
+    raw_record_id: Mapped[int] = mapped_column(ForeignKey("raw_records.id"))

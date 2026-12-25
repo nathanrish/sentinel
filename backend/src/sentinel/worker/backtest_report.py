@@ -18,6 +18,8 @@ def backtest_report(catalogue: Path) -> str:
     if content.startswith(_GZIP_MARK):
         content = gzip.decompress(content)
     payload = parse_kev(content)
+    if payload.released_at is None:
+        raise ValueError("the catalogue has no release date")
     dataset = count_weeks(
         (record.value.date_added for record in payload.records), known_on=payload.released_at.date()
     )

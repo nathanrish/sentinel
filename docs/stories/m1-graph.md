@@ -14,7 +14,7 @@ What M0 taught, and what it changes:
 - **Accounts can wait.** Nothing in M1 writes before G5-01, so G1-01 moves next to it.
 - **Aliases need a second source.** With ATT&CK alone, no alias can be disputed. G2-02 starts with choosing one.
 
-Order: G2-03, G2-04, G2-01, G4-01, G4-02, G3-01, G2-02, G1-01, G5-01, G6-01.
+Order: G2-03, G2-04, G2-01, G4-01, G4-02, G3-01, G2-02, G2-05, G1-01, G5-01, G6-01.
 
 ### G1-01 Accounts and roles
 **Status:** Planned
@@ -51,7 +51,7 @@ each group once.
 product. All 200 were correct.
 
 ### G2-02 Actor aliases
-**Status:** Planned
+**Status:** Done
 
 As an analyst, I want aliases kept as claims, so that disputed identities are not presented as settled.
 
@@ -59,6 +59,18 @@ As an analyst, I want aliases kept as claims, so that disputed identities are no
 | --- | --- | --- |
 | G2-02.1 | integration | Given an alias stated by one source, when shown, then that source is named and the entities stay separate |
 | G2-02.2 | integration | Given sources that disagree, when shown, then both claims appear |
+| G2-02.3 | contract | Given a recorded file, when parsed, then each actor has its names and reports, and one without a report is rejected alone |
+| G2-02.4 | integration | Given a new edition, when an actor changes or is gone, then its old names end and stay in the history |
+
+### G2-05 Show who uses which name
+**Status:** Planned
+
+As an analyst, I want to see on a group's page who uses each name for whom, so that I do not mix up two groups.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| G2-05.1 | ui | Given a name that sources give to different groups, when shown, then it is marked and each source's use is listed |
+| G2-05.2 | ui | Given an entry of another source that shares a name, when shown, then the page does not call it the same group |
 
 ### G2-03 Techniques of exploited vulnerabilities
 **Status:** Done

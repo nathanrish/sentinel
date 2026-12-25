@@ -31,5 +31,5 @@ for (const [address, title, content] of PAGES) {
 
 test("[S6-01.1] the sources page names each source that is down", async ({ page }) => {
   await page.goto("/sources");
-  await expect(page.getByText("The source answered HTTP 503.")).toHaveCount(6);
+  await expect(page.getByText("The source answered HTTP 503.")).toHaveCount(7);
 });
