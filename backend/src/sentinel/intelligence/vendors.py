@@ -1,6 +1,6 @@
 """Read access to vendors, their products and the exploited CVEs that affect them (ADR-025)."""
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 
 from sqlalchemy import ColumnElement, Select, case, func, select
@@ -29,6 +29,7 @@ class CountedEntity:
 
 @dataclass(frozen=True, slots=True)
 class Affected:
+    cve_id: str
     vendor: NamedEntity
     # None if the source names the vendor alone.
     product: NamedEntity | None
@@ -104,6 +105,16 @@ def get_vendor(session: Session, vendor_id: int) -> NamedEntity | None:
     return NamedEntity(*row) if row else None
 
 
+def get_product(session: Session, product_id: int) -> tuple[NamedEntity, NamedEntity] | None:
+    """The product as it is shown, and its vendor."""
+    merge = select(EntityMergeRow.into_id).where(
+        EntityMergeRow.entity_id == product_id, EntityMergeRow.ended_at.is_(None)
+    )
+    row = session.get(ProductRow, session.scalar(merge) or product_id)
+    vendor = get_vendor(session, row.vendor_id) if row else None
+    return (NamedEntity(row.entity_id, row.name), vendor) if row and vendor else None
+
+
 def list_spellings(session: Session, vendor_id: int) -> Sequence[tuple[str, EntityMergeRow]]:
     """The other names of a vendor, each with the reason why it is shown as this one."""
     rows = session.execute(
@@ -142,12 +153,13 @@ def list_vulnerabilities(
     return session.scalars(ordered.limit(limit).offset(offset)).all(), total
 
 
-def list_affected(session: Session, cve_id: str) -> list[Affected]:
-    """What each source says that an exploited CVE affects."""
-    links = _links().where(AffectedEntityRow.cve_id == cve_id).subquery()
+def list_affected(session: Session, cve_ids: Collection[str]) -> list[Affected]:
+    """What each source says that exploited CVEs affect."""
+    links = _links().where(AffectedEntityRow.cve_id.in_(cve_ids)).subquery()
     vendor, spelling, product = aliased(Entity), aliased(Entity), aliased(ProductRow)
     rows = session.execute(
         select(
+            links.c.cve_id,
             vendor.id,
             vendor.key,
             product.entity_id,
@@ -165,6 +177,7 @@ def list_affected(session: Session, cve_id: str) -> list[Affected]:
     )
     return [
         Affected(
+            cve_id=cve_id,
             vendor=NamedEntity(vendor_id, vendor_name),
             product=None if product_id is None else NamedEntity(product_id, product_name),
             vendor_spelling=vendor_spelling,
@@ -173,6 +186,7 @@ def list_affected(session: Session, cve_id: str) -> list[Affected]:
             source_name=source.name,
         )
         for (
+            cve_id,
             vendor_id,
             vendor_name,
             product_id,

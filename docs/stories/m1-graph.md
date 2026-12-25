@@ -14,7 +14,7 @@ What M0 taught, and what it changes:
 - **Accounts can wait.** Nothing in M1 writes before G5-01, so G1-01 moves next to it.
 - **Aliases need a second source.** With ATT&CK alone, no alias can be disputed. G2-02 starts with choosing one.
 
-Order: G2-03, G2-04, G2-01, G4-01, G3-01, G2-02, G1-01, G5-01, G6-01.
+Order: G2-03, G2-04, G2-01, G4-01, G4-02, G3-01, G2-02, G1-01, G5-01, G6-01.
 
 ### G1-01 Accounts and roles
 **Status:** Planned
@@ -96,17 +96,29 @@ As an analyst, I want links over time, so that I can see what was known on a dat
 | G3-01.1 | integration | Given a past date, when the graph is requested, then only links known by then are returned |
 | G3-01.2 | integration | Given a source that withdraws a link, when it is collected, then the link closes and its history stays |
 
-### G4-01 Graph explorer
-**Status:** Planned
+### G4-01 Neighbours in the graph
+**Status:** Done
 
-As an analyst, I want to explore neighbours, so that I can follow connections.
+As an analyst, I want to go from one vulnerability, vendor, product or ATT&CK object to what is linked to it, so that
+I can follow connections across sources.
 
 | Case | Level | Given, when, then |
 | --- | --- | --- |
 | G4-01.1 | integration | Given a node, when its neighbours are requested, then the result is limited and says when it was cut |
-| G4-01.2 | ui | Given observed, inferred and analyst links, when drawn, then each differs by more than colour |
-| G4-01.3 | ui | Given a link, when selected, then its evidence opens |
-| G4-01.4 | ui | Given a keyboard or screen reader, when the graph is used, then the same data is available as a table |
+| G4-01.2 | integration | Given a link, when it is followed to its other end, then the same link leads back |
+| G4-01.3 | integration | Given a link, when listed, then it has the statement of each source, with classification and evidence |
+
+### G4-02 Graph explorer
+**Status:** Planned
+
+As an analyst, I want to see and explore the graph, so that I can find connections that lists hide.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| G4-02.1 | ui | Given observed, inferred and analyst links, when drawn, then each differs by more than colour |
+| G4-02.2 | ui | Given a link, when selected, then its evidence opens |
+| G4-02.3 | ui | Given a keyboard or screen reader, when the graph is used, then the same data is available as a table |
+| G4-02.4 | ui | Given a list that was cut, when drawn, then the number of missing links is shown |
 
 ### G5-01 Analyst notes and disputes
 **Status:** Planned
