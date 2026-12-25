@@ -1937,6 +1937,142 @@
         "title": "StatusChange",
         "type": "object"
       },
+      "TechniqueClaim": {
+        "description": "What a source says about a vulnerability and a technique.",
+        "properties": {
+          "attack_version": {
+            "title": "Attack Version",
+            "type": "string"
+          },
+          "classification": {
+            "$ref": "#/components/schemas/Classification"
+          },
+          "comment": {
+            "title": "Comment",
+            "type": "string"
+          },
+          "cve_id": {
+            "title": "Cve Id",
+            "type": "string"
+          },
+          "cve_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cve Name"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "replaced_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttackLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "report_urls": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Report Urls",
+            "type": "array"
+          },
+          "source_name": {
+            "title": "Source Name",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "technique": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttackLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "technique_id": {
+            "title": "Technique Id",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/TechniqueClaimType"
+          }
+        },
+        "required": [
+          "cve_id",
+          "cve_name",
+          "type",
+          "technique_id",
+          "technique",
+          "replaced_by",
+          "attack_version",
+          "comment",
+          "report_urls",
+          "source_name",
+          "source_url",
+          "classification",
+          "observed_at"
+        ],
+        "title": "TechniqueClaim",
+        "type": "object"
+      },
+      "TechniqueClaimPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TechniqueClaim"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "TechniqueClaimPage",
+        "type": "object"
+      },
+      "TechniqueClaimType": {
+        "description": "How the use of a vulnerability relates to a technique, in the words of the mapping's method.",
+        "enum": [
+          "exploitation_technique",
+          "primary_impact",
+          "secondary_impact"
+        ],
+        "title": "TechniqueClaimType",
+        "type": "string"
+      },
       "TrackRecord": {
         "properties": {
           "coverage": {
@@ -2513,6 +2649,101 @@
           }
         },
         "summary": "Get Objects",
+        "tags": [
+          "attack"
+        ]
+      }
+    },
+    "/api/v1/attack/objects/technique/{attack_id}/vulnerabilities": {
+      "get": {
+        "description": "List the CVEs that a source links to a technique, or to one that it took the place of.",
+        "operationId": "get_technique_vulnerabilities_api_v1_attack_objects_technique__attack_id__vulnerabilities_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attack_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Z]{1,2}\\d{4}(\\.\\d{3})?$",
+              "title": "Attack Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{1,3}\\.\\d{1,3}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TechniqueClaimPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Technique Vulnerabilities",
         "tags": [
           "attack"
         ]
@@ -3331,6 +3562,65 @@
           }
         },
         "summary": "Get Vulnerability Evidence",
+        "tags": [
+          "vulnerabilities"
+        ]
+      }
+    },
+    "/api/v1/vulnerabilities/{cve_id}/techniques": {
+      "get": {
+        "description": "List the ATT&CK techniques that a source links to a CVE. Most CVEs have none.",
+        "operationId": "get_vulnerability_techniques_api_v1_vulnerabilities__cve_id__techniques_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cve_id",
+            "required": true,
+            "schema": {
+              "maxLength": 30,
+              "pattern": "^CVE-\\d{4}-\\d{4,}$",
+              "title": "Cve Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TechniqueClaim"
+                  },
+                  "title": "Response Get Vulnerability Techniques Api V1 Vulnerabilities  Cve Id  Techniques Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Vulnerability Techniques",
         "tags": [
           "vulnerabilities"
         ]

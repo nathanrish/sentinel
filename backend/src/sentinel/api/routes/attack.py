@@ -10,10 +10,11 @@ from sqlalchemy.orm import Session
 
 from sentinel.api.dependencies import SessionDep
 from sentinel.api.errors import Problem
-from sentinel.intelligence import attack_queries
+from sentinel.intelligence import attack_queries, technique_claims
 from sentinel.intelligence.attack_queries import AttackFilter, RelatedObject
-from sentinel.intelligence.domain import AttackKind, AttackRelationshipType
+from sentinel.intelligence.domain import AttackKind, AttackRelationshipType, TechniqueClaimType
 from sentinel.intelligence.models import AttackObjectRow, AttackReferenceRow, AttackReleaseRow
+from sentinel.intelligence.technique_claims import Claim
 from sentinel.provenance.domain import Classification
 
 router = APIRouter(prefix="/attack", tags=["attack"])
@@ -124,6 +125,54 @@ class AttackRelation(BaseModel):
     source_name: str
     classification: Classification
     evidence: list[AttackEvidence]
+
+
+class TechniqueClaim(BaseModel):
+    """What a source says about a vulnerability and a technique."""
+
+    cve_id: str
+    cve_name: str | None
+    type: TechniqueClaimType
+    # As the source names it.
+    technique_id: str
+    # Null when the ATT&CK release does not have it, or none has been loaded.
+    technique: AttackLink | None
+    # The technique that took its place, if MITRE revoked it.
+    replaced_by: AttackLink | None
+    # The ATT&CK version that the source used.
+    attack_version: str
+    comment: str
+    report_urls: list[str]
+    source_name: str
+    source_url: str
+    classification: Classification
+    observed_at: datetime
+
+
+class TechniqueClaimPage(BaseModel):
+    items: list[TechniqueClaim]
+    total: int
+    limit: int
+    offset: int
+
+
+def technique_claim(claim: Claim) -> TechniqueClaim:
+    row = claim.row
+    return TechniqueClaim(
+        cve_id=row.cve_id,
+        cve_name=claim.cve_name,
+        type=TechniqueClaimType(row.type),
+        technique_id=row.technique_id,
+        technique=AttackLink.model_validate(claim.technique) if claim.technique else None,
+        replaced_by=AttackLink.model_validate(claim.replaced_by) if claim.replaced_by else None,
+        attack_version=row.attack_version,
+        comment=row.comment,
+        report_urls=row.report_urls,
+        source_name=claim.source.name,
+        source_url=claim.source.homepage_url,
+        classification=Classification(row.classification),
+        observed_at=row.observed_at,
+    )
 
 
 def _release(session: Session, version: str | None) -> AttackReleaseRow | None:
@@ -261,6 +310,23 @@ def get_relationships(
         session, {reference for row in rows for reference in row.relationship.reference_ids}
     )
     return [_relation(row, known) for row in rows]
+
+
+@router.get("/objects/technique/{attack_id}/vulnerabilities", responses={404: {"model": Problem}})
+def get_technique_vulnerabilities(
+    session: SessionDep,
+    attack_id: AttackId,
+    *,
+    version: Version = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 25,
+    offset: Annotated[int, Query(ge=0, le=100_000)] = 0,
+) -> TechniqueClaimPage:
+    """List the CVEs that a source links to a technique, or to one that it took the place of."""
+    release, item = _find(session, version, AttackKind.TECHNIQUE, attack_id)
+    claims, total = technique_claims.list_for_technique(session, release, item, limit=limit, offset=offset)
+    return TechniqueClaimPage(
+        items=[technique_claim(claim) for claim in claims], total=total, limit=limit, offset=offset
+    )
 
 
 def _relation(row: RelatedObject, known: Mapping[int, AttackReferenceRow]) -> AttackRelation:

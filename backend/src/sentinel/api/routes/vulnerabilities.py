@@ -8,6 +8,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from sentinel.api.dependencies import SessionDep
 from sentinel.api.errors import Problem
+from sentinel.api.routes.attack import TechniqueClaim, technique_claim
+from sentinel.intelligence import attack_queries, technique_claims
 from sentinel.intelligence.domain import CvssScore, EpssScore, NvdAnalysis, Severity, Weakness
 from sentinel.intelligence.models import CveRecordRow, KevEntryRow
 from sentinel.intelligence.queries import (
@@ -357,6 +359,16 @@ def get_vulnerability_epss_history(session: SessionDep, cve_id: CveId) -> list[E
     if not points and get_vulnerability(session, cve_id) is None:
         raise HTTPException(404, "SENTINEL has no record of this CVE.")
     return [EpssHistoryPoint.model_validate(point) for point in points]
+
+
+@router.get("/{cve_id}/techniques", responses={404: {"model": Problem}})
+def get_vulnerability_techniques(session: SessionDep, cve_id: CveId) -> list[TechniqueClaim]:
+    """List the ATT&CK techniques that a source links to a CVE. Most CVEs have none."""
+    release = next(iter(attack_queries.list_releases(session)), None)
+    claims = technique_claims.list_for_cve(session, release, cve_id)
+    if not claims and get_vulnerability(session, cve_id) is None:
+        raise HTTPException(404, "SENTINEL has no record of this CVE.")
+    return [technique_claim(claim) for claim in claims]
 
 
 @router.get("/{cve_id}/evidence", responses={404: {"model": Problem}})

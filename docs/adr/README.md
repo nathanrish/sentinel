@@ -18,3 +18,4 @@ accepted. Later decisions are recorded here.
 | [021](021-overview-projection.md) | The overview as one precomputed row | Accepted |
 | [022](022-nvd-supplement.md) | NVD's own analysis as a supplement to the CVE List | Accepted |
 | [023](023-backups.md) | Daily backups of what cannot be collected again | Accepted |
+| [024](024-technique-claims.md) | Mappings from exploited CVEs to techniques, as claims | Accepted |

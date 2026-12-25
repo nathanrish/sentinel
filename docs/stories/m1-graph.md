@@ -2,6 +2,20 @@
 
 Gate: a hand-checked sample shows at least 95% correct entity merges, and every link opens its evidence.
 
+## Review of 25 December 2026
+
+What M0 taught, and what it changes:
+
+- **The largest gap is between vulnerabilities and attackers.** The CVE List, NVD and KEV name no ATT&CK technique, so
+  the graph would be two graphs without a link. MITRE's Center for Threat-Informed Defense publishes sourced
+  mappings for 419 KEV entries. They come first, as G2-03 and G2-04.
+- **Relationships already have a source, a classification and evidence** (S5-02), and ATT&CK keeps its history by
+  release. G3-01 therefore only covers links that change between releases or come from other sources.
+- **Accounts can wait.** Nothing in M1 writes before G5-01, so G1-01 moves next to it.
+- **Aliases need a second source.** With ATT&CK alone, no alias can be disputed. G2-02 starts with choosing one.
+
+Order: G2-03, G2-04, G2-01, G4-01, G3-01, G2-02, G1-01, G5-01, G6-01.
+
 ### G1-01 Accounts and roles
 **Status:** Planned
 
@@ -35,6 +49,32 @@ As an analyst, I want aliases kept as claims, so that disputed identities are no
 | --- | --- | --- |
 | G2-02.1 | integration | Given an alias stated by one source, when shown, then that source is named and the entities stay separate |
 | G2-02.2 | integration | Given sources that disagree, when shown, then both claims appear |
+
+### G2-03 Techniques of exploited vulnerabilities
+**Status:** Done
+
+As an analyst, I want the techniques that a source links to an exploited CVE, so that I can get from a vulnerability
+to the groups that use such techniques.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| G2-03.1 | contract | Given a recorded file, when parsed, then each mapping has its CVE, technique, type and reports, and one without a report is rejected alone |
+| G2-03.2 | integration | Given a mapping, when the CVE or the technique is read, then both show it as a claim, with its source, comment, reports and ATT&CK version |
+| G2-03.3 | integration | Given a mapping to a technique that MITRE has since revoked, when read, then it leads to the technique that replaced it and says so |
+| G2-03.4 | integration | Given a new edition, when it drops or changes a mapping, then the old statement ends and stays in the history, and a file that lost most of them is refused |
+| G2-03.5 | integration | Given a mapping without evidence or a known type, when saved, then the database refuses it |
+
+### G2-04 Show the techniques of a vulnerability
+**Status:** Planned
+
+As an analyst, I want these links on the pages I already use, so that I can follow them.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| G2-04.1 | ui | Given a CVE with mappings, when its page is shown, then each technique links to its page and names its source, type and reports |
+| G2-04.2 | ui | Given a CVE without mappings, when its page is shown, then it says that no source links it to a technique, and not that none applies |
+| G2-04.3 | ui | Given a technique with mappings, when its page is shown, then the CVEs are listed |
+| G2-04.4 | ui | Given a revoked technique, when shown, then its replacement is offered |
 
 ### G3-01 Relationship history
 **Status:** Planned

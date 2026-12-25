@@ -16,8 +16,8 @@ ATT&CK, the CVE List, EPSS and NVD.
 The first load of the CVE List downloads 700 MB and takes several minutes. The database then grows to about
 700 MB. NVD limits how fast it may be read, so its first load takes 25 minutes.
 
-Set `SENTINEL_ATTACK_ENABLED`, `SENTINEL_CVE_ENABLED`, `SENTINEL_EPSS_ENABLED` and `SENTINEL_NVD_ENABLED` to
-`false` to work with KEV alone, or `SENTINEL_CVE_DETAIL_DAYS=90` for a database half that size.
+Set `SENTINEL_ATTACK_ENABLED`, `SENTINEL_MAPPINGS_ENABLED`, `SENTINEL_CVE_ENABLED`, `SENTINEL_EPSS_ENABLED`
+and `SENTINEL_NVD_ENABLED` to `false` to work with KEV alone, or `SENTINEL_CVE_DETAIL_DAYS=90` for a database half that size.
 
 ## Develop
 
@@ -56,7 +56,7 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | --- | --- |
 | `run` | Starts the worker |
 | `update` | Collects every source and updates the forecast, once. For hosts that schedule commands |
-| `collect kev`, `collect attack`, `collect cve`, `collect epss`, `collect nvd` | Collects one source once |
+| `collect kev`, `collect attack`, `collect mappings`, `collect cve`, `collect epss`, `collect nvd` | Collects one source once |
 | `forecast` | Scores finished weeks and issues the next forecast, if it is due |
 | `correct-forecast <id> "<explanation>"` | Attaches a correction to a forecast, which itself stays unchanged |
 | `alerts` | Lists sources and backups that are out of date or failing, and exits with 1 if there are any |
@@ -79,6 +79,8 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | `SENTINEL_KEV_INTERVAL` | `PT6H` | Time between collections |
 | `SENTINEL_KEV_STALE_AFTER` | `PT24H` | Age at which the data is shown as out of date |
 | `SENTINEL_ATTACK_ENABLED` | `true` | Whether `run` and `update` collect ATT&CK |
+| `SENTINEL_MAPPINGS_ENABLED` | `true` | Whether `run` and `update` collect the mappings of KEV to ATT&CK |
+| `SENTINEL_MAPPINGS_URL` | The edition of 28 July 2025 | The file of mappings. A new edition has a new address |
 | `SENTINEL_CVE_ENABLED` | `true` | Whether `run` and `update` collect the CVE List |
 | `SENTINEL_CVE_DETAIL_DAYS` | none | CVEs published longer ago keep no description, products detail, references or EPSS history, unless they are in KEV |
 | `SENTINEL_CVE_DATABASE_LIMIT_MB` | none | Database size at which CVE, EPSS and NVD collection stop, and no new ATT&CK release is loaded |

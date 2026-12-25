@@ -21,6 +21,10 @@ Third-party data
   This product uses data from the NVD API but is not endorsed or certified by the NVD.
   The tests hold an excerpt of four records.
 
+- Mappings of KEV to ATT&CK, Mappings Explorer, MITRE Center for Threat-Informed Defense. Apache-2.0.
+  https://ctid.mitre.org/mappings/
+  Copyright 2024 MITRE. The tests hold an excerpt of the edition of 28 July 2025.
+
 - MITRE ATT&CK for Enterprise. Used under the ATT&CK Terms of Use, reproduced here.
   https://attack.mitre.org
   The tests hold an excerpt of release 20.2.

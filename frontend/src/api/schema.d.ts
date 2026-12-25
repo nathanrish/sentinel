@@ -64,6 +64,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/attack/objects/technique/{attack_id}/vulnerabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Technique Vulnerabilities
+         * @description List the CVEs that a source links to a technique, or to one that it took the place of.
+         */
+        get: operations["get_technique_vulnerabilities_api_v1_attack_objects_technique__attack_id__vulnerabilities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/attack/objects/{kind}/{attack_id}": {
         parameters: {
             query?: never;
@@ -304,6 +324,26 @@ export interface paths {
          * @description List every stored event about a CVE with its source, newest first.
          */
         get: operations["get_vulnerability_evidence_api_v1_vulnerabilities__cve_id__evidence_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vulnerabilities/{cve_id}/techniques": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Vulnerability Techniques
+         * @description List the ATT&CK techniques that a source links to a CVE. Most CVEs have none.
+         */
+        get: operations["get_vulnerability_techniques_api_v1_vulnerabilities__cve_id__techniques_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1021,6 +1061,54 @@ export interface components {
             /** Status */
             status: string;
         };
+        /**
+         * TechniqueClaim
+         * @description What a source says about a vulnerability and a technique.
+         */
+        TechniqueClaim: {
+            /** Attack Version */
+            attack_version: string;
+            classification: components["schemas"]["Classification"];
+            /** Comment */
+            comment: string;
+            /** Cve Id */
+            cve_id: string;
+            /** Cve Name */
+            cve_name: string | null;
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+            replaced_by: components["schemas"]["AttackLink"] | null;
+            /** Report Urls */
+            report_urls: string[];
+            /** Source Name */
+            source_name: string;
+            /** Source Url */
+            source_url: string;
+            technique: components["schemas"]["AttackLink"] | null;
+            /** Technique Id */
+            technique_id: string;
+            type: components["schemas"]["TechniqueClaimType"];
+        };
+        /** TechniqueClaimPage */
+        TechniqueClaimPage: {
+            /** Items */
+            items: components["schemas"]["TechniqueClaim"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /**
+         * TechniqueClaimType
+         * @description How the use of a vulnerability relates to a technique, in the words of the mapping's method.
+         * @enum {string}
+         */
+        TechniqueClaimType: "exploitation_technique" | "primary_impact" | "secondary_impact";
         /** TrackRecord */
         TrackRecord: {
             /** Coverage */
@@ -1200,6 +1288,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttackPage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_technique_vulnerabilities_api_v1_attack_objects_technique__attack_id__vulnerabilities_get: {
+        parameters: {
+            query?: {
+                version?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                attack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TechniqueClaimPage"];
                 };
             };
             /** @description Not Found */
@@ -1634,6 +1766,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EvidenceEntry"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_vulnerability_techniques_api_v1_vulnerabilities__cve_id__techniques_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cve_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TechniqueClaim"][];
                 };
             };
             /** @description Not Found */
