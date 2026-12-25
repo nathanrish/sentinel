@@ -20,6 +20,13 @@ export type AttackLink = components["schemas"]["AttackLink"];
 export type AttackDetail = components["schemas"]["AttackDetail"];
 export type AttackRelation = components["schemas"]["AttackRelation"];
 export type AttackEvidence = components["schemas"]["AttackEvidence"];
+export type TechniqueClaim = components["schemas"]["TechniqueClaim"];
+export type TechniqueClaimPage = components["schemas"]["TechniqueClaimPage"];
+export type NodeType = components["schemas"]["NodeType"];
+export type GraphNode = components["schemas"]["GraphNode"];
+export type GraphLink = components["schemas"]["GraphLink"];
+export type GraphStatement = components["schemas"]["GraphStatement"];
+export type GraphNeighbours = components["schemas"]["GraphNeighbours"];
 export type AttackMatrix = components["schemas"]["AttackMatrix"];
 export type Overview = components["schemas"]["Overview"];
 export type ExploitedCve = components["schemas"]["ExploitedCve"];
@@ -116,6 +123,35 @@ export const api = {
         params: { path: { cve_id: cveId } },
         signal,
       }),
+    ),
+  techniqueClaims: (cveId: string, signal: AbortSignal) =>
+    unwrap(
+      client.GET("/api/v1/vulnerabilities/{cve_id}/techniques", {
+        params: { path: { cve_id: cveId } },
+        signal,
+      }),
+    ),
+  techniqueVulnerabilities: (
+    attackId: string,
+    query: { version?: string; limit: number; offset: number },
+    signal: AbortSignal,
+  ) =>
+    unwrap(
+      client.GET("/api/v1/attack/objects/technique/{attack_id}/vulnerabilities", {
+        params: { path: { attack_id: attackId }, query },
+        signal,
+      }),
+    ),
+  graph: (type: NodeType, key: string, limit: number, signal: AbortSignal) =>
+    unwrap(
+      client.GET("/api/v1/graph/{node_type}/{key}", {
+        params: { path: { node_type: type, key }, query: { limit } },
+        signal,
+      }),
+    ),
+  vendors: (search: string, limit: number, signal: AbortSignal) =>
+    unwrap(
+      client.GET("/api/v1/vendors", { params: { query: { search, limit, offset: 0 } }, signal }),
     ),
   attackReleases: (signal: AbortSignal) =>
     unwrap(client.GET("/api/v1/attack/releases", { signal })),

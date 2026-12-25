@@ -14,3 +14,13 @@ test("a user follows a group to a technique and its evidence", async ({ page }) 
   await expect(page.getByText("Stated by MITRE ATT&CK for Enterprise")).toBeVisible();
   await expect(page.getByText("The MITRE Corporation").first()).toBeVisible();
 });
+
+test("[G2-04.1] a user goes from an exploited CVE to its technique and back", async ({ page }) => {
+  await page.goto("/vulnerabilities/CVE-2024-34102");
+  const techniques = page.getByRole("region", { name: "ATT&CK techniques" });
+  await techniques.getByRole("link", { name: "Command and Scripting Interpreter" }).click();
+  await expect(page.getByText("Technique T1059")).toBeVisible();
+  const exploited = page.getByRole("region", { name: "Exploited CVEs" });
+  await exploited.getByRole("link", { name: "CVE-2024-34102" }).click();
+  await expect(page.getByRole("heading", { name: "CVE-2024-34102" })).toBeVisible();
+});

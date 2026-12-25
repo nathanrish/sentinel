@@ -5,6 +5,8 @@ import {
   attackPage,
   attackRelation,
   attackRelease,
+  claim,
+  detail,
   failure,
   renderApp,
   stubApi,
@@ -158,5 +160,38 @@ describe("ATT&CK entry", () => {
     stubApi();
     renderApp("/attack/person/T1059");
     expect(screen.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  });
+
+  it("[G2-04.3] lists the exploited CVEs that a source links to the technique", async () => {
+    const requests = stubApi({
+      [`${OBJECT}/vulnerabilities`]: {
+        items: [claim, { ...claim, cve_id: "CVE-2026-1002", technique_id: "T1086" }],
+        total: 30,
+        limit: 25,
+        offset: 0,
+      },
+    });
+    renderApp(PAGE);
+    const region = within(await screen.findByRole("region", { name: "Exploited CVEs" }));
+    expect(await region.findByRole("link", { name: detail.cve_id })).toHaveAttribute(
+      "href",
+      `/vulnerabilities/${detail.cve_id}`,
+    );
+    expect(region.getByText("30 links to exploited CVEs, newest CVE first.")).toBeVisible();
+    expect(region.getByText(/The source names T1086, which this technique replaced/)).toBeVisible();
+    await userEvent.click(region.getByRole("button", { name: "Next" }));
+    await expect
+      .poll(
+        () => requests.filter((url) => url.pathname.endsWith("/vulnerabilities")).at(-1)?.search,
+      )
+      .toBe("?limit=25&offset=25");
+  });
+
+  it("says that no source links an exploited CVE to the technique", async () => {
+    stubApi({ [`${OBJECT}/vulnerabilities`]: { items: [], total: 0, limit: 25, offset: 0 } });
+    renderApp(PAGE);
+    expect(
+      await screen.findByText(/No source that SENTINEL collects links an exploited CVE/),
+    ).toBeVisible();
   });
 });

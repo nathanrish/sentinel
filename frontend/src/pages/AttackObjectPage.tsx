@@ -10,7 +10,7 @@ import {
   type AttackRelation,
   api,
 } from "../api/client";
-import { attackPath, KIND_LABELS, parseKind } from "../attack";
+import { attackPath, CLASSIFICATIONS, KIND_LABELS, parseKind } from "../attack";
 import { AttackNotice, ReleasePicker } from "../components/AttackRelease";
 import { AttackText } from "../components/AttackText";
 import { RelationshipMap } from "../components/charts/RelationshipMap";
@@ -18,7 +18,9 @@ import { Fact } from "../components/Fact";
 import { PageButtons } from "../components/PageButtons";
 import { QueryState } from "../components/QueryState";
 import { SourceNotice } from "../components/SourceNotice";
+import { ExploitedWith } from "../components/TechniqueClaims";
 import { formatCount, formatDate } from "../format";
+import { graphPath } from "../graph/model";
 import { NotFoundPage } from "./NotFoundPage";
 
 const PAGE_SIZE = 25;
@@ -63,6 +65,9 @@ function ObjectPage({ kind, attackId }: { kind: AttackKind; attackId: string }) 
               <Detail detail={detail} version={version} />
               {/* A tactic has techniques, which are listed above, and nothing else. */}
               {detail.kind !== "tactic" && <Relationships detail={detail} version={version} />}
+              {detail.kind === "technique" && (
+                <ExploitedWith attackId={detail.attack_id} version={version} />
+              )}
               <References references={detail.references} />
               <AttackNotice release={detail.release} />
             </>
@@ -85,6 +90,15 @@ function Detail({ detail, version }: SectionProps) {
         {KIND_LABELS[detail.kind].one} {detail.attack_id}
       </p>
       <h1 className="text-3xl font-semibold">{detail.name}</h1>
+      {/* The graph has the newest release only, and no tactics. */}
+      {detail.kind !== "tactic" && !version && (
+        <Link
+          to={graphPath({ type: detail.kind, key: detail.attack_id })}
+          className={`mt-2 inline-block ${LINK}`}
+        >
+          Explore its links in the graph
+        </Link>
+      )}
       {(detail.revoked || detail.deprecated) && (
         <p className="mt-4 rounded-xl border border-warning/60 bg-panel px-4 py-3">
           {detail.revoked ? "MITRE revoked this entry." : "MITRE no longer maintains this entry."}
@@ -224,12 +238,6 @@ function Relationships({ detail, version }: SectionProps) {
 }
 
 const VERBS = { uses: "uses", mitigates: "mitigates", "attributed-to": "is attributed to" };
-const CLASSIFICATIONS: Record<AttackRelation["classification"], string> = {
-  observed: "Observed",
-  source_claim: "Stated by",
-  analyst: "Analyst judgement from",
-  inferred: "Inferred from",
-};
 
 function Relation(props: { item: AttackRelation; subject: string; version: string | undefined }) {
   const { item, subject, version } = props;
