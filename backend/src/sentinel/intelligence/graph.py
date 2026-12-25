@@ -1,15 +1,16 @@
 """The graph around one vulnerability, vendor, product or ATT&CK object, one step at a time (ADR-026)."""
 
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from enum import StrEnum
 from typing import Literal
 
 from sqlalchemy.orm import Session
 
-from sentinel.intelligence import attack_queries, technique_claims, vendors
+from sentinel.intelligence import attack_queries, link_reviews, technique_claims, vendors
 from sentinel.intelligence.domain import KEV_SOURCE_ID, AttackKind
+from sentinel.intelligence.link_reviews import LinkId, Review
 from sentinel.intelligence.models import AttackObjectRow, AttackReleaseRow, KevEntryRow
 from sentinel.intelligence.queries import get_vulnerability
 from sentinel.intelligence.technique_claims import Claim
@@ -77,6 +78,7 @@ class Link:
     direction: Literal["outgoing", "incoming"]
     node: Node
     statements: tuple[Statement, ...]
+    reviews: tuple[Review, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -97,6 +99,8 @@ class Neighbourhood:
 
 # Longer numbers do not fit the database's type.
 _MAX_DIGITS = 18
+# More than any node has.
+_ALL_LINKS = 100_000
 _ATTACK_TYPES = {NodeType(kind): kind for kind in AttackKind if kind is not AttackKind.TACTIC}
 
 
@@ -107,6 +111,55 @@ def neighbours(
 
     None if there is no such node. Names are always today's.
     """
+    found = _neighbours(session, node_type, key, limit, moment)
+    if found is None:
+        return None
+    reviews = link_reviews.list_for_node(session, found.node.type, found.node.key, moment)
+    if not reviews:
+        return found
+    sections = [
+        replace(
+            section,
+            links=[
+                replace(link, reviews=tuple(reviews.get(link_id(found.node, link), ())))
+                for link in section.links
+            ],
+        )
+        for section in found.sections
+    ]
+    return replace(found, sections=sections)
+
+
+def link_id(node: Node, link: Link) -> LinkId:
+    start, end = (node, link.node) if link.direction == "outgoing" else (link.node, node)
+    return LinkId(link.relation, start.type, start.key, end.type, end.key)
+
+
+def find_link(
+    session: Session, start: tuple[NodeType, str], relation: Relation, end: tuple[NodeType, str]
+) -> LinkId | None:
+    """The link as it stands now, with its ends under their present keys. None if no source states it."""
+    # The end may be another name of a vendor or product, so it is looked up as well.
+    target = _neighbours(session, *end, 1, None)
+    found = _neighbours(session, *start, _ALL_LINKS, None)
+    if target is None or found is None:
+        return None
+    links = (link for section in found.sections for link in section.links)
+    return next(
+        (
+            link_id(found.node, link)
+            for link in links
+            if link.direction == "outgoing"
+            and link.relation == relation
+            and (link.node.type, link.node.key) == (target.node.type, target.node.key)
+        ),
+        None,
+    )
+
+
+def _neighbours(
+    session: Session, node_type: NodeType, key: str, limit: int, moment: datetime | None
+) -> Neighbourhood | None:
     releases = attack_queries.list_releases(session)
     release = next((item for item in releases if moment is None or item.retrieved_at <= moment), None)
     if node_type is NodeType.VULNERABILITY:

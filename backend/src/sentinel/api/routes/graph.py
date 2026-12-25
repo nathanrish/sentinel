@@ -3,13 +3,17 @@
 from datetime import UTC, date, datetime, time
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Path, Query
-from pydantic import BaseModel, ConfigDict
+from fastapi import APIRouter, HTTPException, Path, Query, Request
+from pydantic import BaseModel, ConfigDict, StringConstraints
 
+from sentinel.accounts import service as accounts
+from sentinel.accounts.domain import Outcome
+from sentinel.api.access import AnalystDep, WriterDep, action_name
 from sentinel.api.dependencies import SessionDep
 from sentinel.api.errors import Problem
-from sentinel.intelligence import graph
+from sentinel.intelligence import graph, link_reviews
 from sentinel.intelligence.graph import NodeType, Relation
+from sentinel.intelligence.link_reviews import Verdict
 from sentinel.provenance.domain import Classification
 
 router = APIRouter(prefix="/graph", tags=["graph"])
@@ -44,6 +48,17 @@ class GraphStatement(BaseModel):
     known_since: datetime
 
 
+class GraphReview(BaseModel):
+    """An analyst's verdict on a link."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    verdict: Verdict
+    reason: str
+    author: str
+    at: datetime
+
+
 class GraphLink(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -53,6 +68,8 @@ class GraphLink(BaseModel):
     node: GraphNode
     # Empty only between a product and its vendor. That link comes from how the sources name the product.
     statements: list[GraphStatement]
+    # The latest verdict of each analyst, newest first.
+    reviews: list[GraphReview]
 
 
 class GraphSection(BaseModel):
@@ -104,3 +121,45 @@ def get_neighbours(
             if section.total
         ],
     )
+
+
+class LinkEnd(BaseModel):
+    type: NodeType
+    key: Annotated[str, StringConstraints(max_length=30)]
+
+
+class NewReview(BaseModel):
+    # Where the link starts and ends, not the node from which it was reached.
+    start: LinkEnd
+    relation: Relation
+    end: LinkEnd
+    verdict: Verdict
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+
+
+@router.post(
+    "/reviews",
+    status_code=201,
+    responses={401: {"model": Problem}, 403: {"model": Problem}, 404: {"model": Problem}},
+)
+def review_link(review: NewReview, request: Request, member: AnalystDep, writer: WriterDep) -> GraphReview:
+    """Say whether a link holds. This replaces your last verdict on the link, which stays on record."""
+    link = graph.find_link(
+        writer, (review.start.type, review.start.key), review.relation, (review.end.type, review.end.key)
+    )
+    if link is None:
+        raise HTTPException(404, "No source states this link now.")
+    now = datetime.now(UTC)
+    link_reviews.add(
+        writer, link, verdict=review.verdict, reason=review.reason, account_id=member.id, now=now
+    )
+    accounts.record(
+        writer,
+        member,
+        action_name(request),
+        Outcome.DONE,
+        target=f"{link.start_key} {link.relation} {link.end_key}: {review.verdict}",
+        request_id=request.state.request_id,
+        now=now,
+    )
+    return GraphReview(verdict=review.verdict, reason=review.reason, author=member.name, at=now)

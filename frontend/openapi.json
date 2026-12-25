@@ -1385,6 +1385,13 @@
           "relation": {
             "$ref": "#/components/schemas/Relation"
           },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/GraphReview"
+            },
+            "title": "Reviews",
+            "type": "array"
+          },
           "statements": {
             "items": {
               "$ref": "#/components/schemas/GraphStatement"
@@ -1397,7 +1404,8 @@
           "relation",
           "direction",
           "node",
-          "statements"
+          "statements",
+          "reviews"
         ],
         "title": "GraphLink",
         "type": "object"
@@ -1473,6 +1481,35 @@
           "url"
         ],
         "title": "GraphReport",
+        "type": "object"
+      },
+      "GraphReview": {
+        "description": "An analyst's verdict on a link.",
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict"
+          }
+        },
+        "required": [
+          "verdict",
+          "reason",
+          "author",
+          "at"
+        ],
+        "title": "GraphReview",
         "type": "object"
       },
       "GraphSection": {
@@ -1763,6 +1800,24 @@
         "title": "LandscapeWeek",
         "type": "object"
       },
+      "LinkEnd": {
+        "properties": {
+          "key": {
+            "maxLength": 30,
+            "title": "Key",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/NodeType"
+          }
+        },
+        "required": [
+          "type",
+          "key"
+        ],
+        "title": "LinkEnd",
+        "type": "object"
+      },
       "MainScore": {
         "description": "The issuer's score if it gave one, otherwise another provider's.",
         "properties": {
@@ -1900,6 +1955,37 @@
           "name"
         ],
         "title": "NamedEntity",
+        "type": "object"
+      },
+      "NewReview": {
+        "properties": {
+          "end": {
+            "$ref": "#/components/schemas/LinkEnd"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "relation": {
+            "$ref": "#/components/schemas/Relation"
+          },
+          "start": {
+            "$ref": "#/components/schemas/LinkEnd"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict"
+          }
+        },
+        "required": [
+          "start",
+          "relation",
+          "end",
+          "verdict",
+          "reason"
+        ],
+        "title": "NewReview",
         "type": "object"
       },
       "NodeType": {
@@ -2822,6 +2908,15 @@
         ],
         "title": "VendorPage",
         "type": "object"
+      },
+      "Verdict": {
+        "enum": [
+          "supported",
+          "disputed",
+          "withdrawn"
+        ],
+        "title": "Verdict",
+        "type": "string"
       },
       "VulnerabilityDetail": {
         "properties": {
@@ -3878,6 +3973,78 @@
         "summary": "Get Kev Weekly",
         "tags": [
           "forecasts"
+        ]
+      }
+    },
+    "/api/v1/graph/reviews": {
+      "post": {
+        "description": "Say whether a link holds. This replaces your last verdict on the link, which stays on record.",
+        "operationId": "review_link_api_v1_graph_reviews_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewReview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphReview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review Link",
+        "tags": [
+          "graph"
         ]
       }
     },
