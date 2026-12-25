@@ -136,7 +136,7 @@ As an analyst, I want to see and explore the graph, so that I can find connectio
 | G4-02.4 | ui | Given a list that was cut, when drawn, then the number of missing links is shown |
 
 ### G5-01 Analyst notes and disputes
-**Status:** Planned
+**Status:** In progress
 
 As an analyst, I want to mark links supported or disputed, so that judgement is recorded.
 
@@ -144,6 +144,8 @@ As an analyst, I want to mark links supported or disputed, so that judgement is 
 | --- | --- | --- |
 | G5-01.1 | integration | Given a dispute, when saved, then author, time and reason are stored and the source record is unchanged |
 | G5-01.2 | ui | Given a disputed link, when drawn, then the dispute is visible |
+| G5-01.3 | integration | Given two analysts who disagree, when one changes or withdraws a verdict, then the other's stands and the old one stays on record |
+| G5-01.4 | integration | Given a link that no source states, or a verdict without a reason, when it is sent, then it is refused |
 
 ### G6-01 Second-tier sources
 **Status:** Planned

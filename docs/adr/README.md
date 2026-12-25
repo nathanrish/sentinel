@@ -23,3 +23,4 @@ accepted. Later decisions are recorded here.
 | [026](026-graph-in-postgresql.md) | The graph is read from PostgreSQL, one step at a time | Accepted |
 | [027](027-actor-names.md) | Names of threat actors stay claims, and groups are never merged | Accepted |
 | [028](028-accounts-and-writes.md) | Roles, sessions and guarded writes | Proposed |
+| [029](029-link-reviews.md) | Analysts judge links beside the sources | Accepted |

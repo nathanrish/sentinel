@@ -68,4 +68,5 @@ def allow(role: Role) -> Callable[[Request], Member]:
 
 
 ViewerDep = Annotated[Member, Depends(allow(Role.VIEWER))]
+AnalystDep = Annotated[Member, Depends(allow(Role.ANALYST))]
 AdministratorDep = Annotated[Member, Depends(allow(Role.ADMINISTRATOR))]

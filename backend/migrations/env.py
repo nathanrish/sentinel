@@ -4,6 +4,7 @@ from alembic import context
 
 import sentinel.accounts.models
 import sentinel.forecasting.models
+import sentinel.intelligence.link_reviews
 import sentinel.intelligence.models
 import sentinel.intelligence.overview
 import sentinel.provenance.models  # noqa: F401

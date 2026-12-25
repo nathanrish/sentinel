@@ -215,6 +215,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/graph/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Link
+         * @description Say whether a link holds. This replaces your last verdict on the link, which stays on record.
+         */
+        post: operations["review_link_api_v1_graph_reviews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/graph/{node_type}/{key}": {
         parameters: {
             query?: never;
@@ -1051,6 +1071,8 @@ export interface components {
             direction: "outgoing" | "incoming";
             node: components["schemas"]["GraphNode"];
             relation: components["schemas"]["Relation"];
+            /** Reviews */
+            reviews: components["schemas"]["GraphReview"][];
             /** Statements */
             statements: components["schemas"]["GraphStatement"][];
         };
@@ -1076,6 +1098,22 @@ export interface components {
             name: string;
             /** Url */
             url: string;
+        };
+        /**
+         * GraphReview
+         * @description An analyst's verdict on a link.
+         */
+        GraphReview: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Author */
+            author: string;
+            /** Reason */
+            reason: string;
+            verdict: components["schemas"]["Verdict"];
         };
         /**
          * GraphSection
@@ -1198,6 +1236,12 @@ export interface components {
              */
             week_start: string;
         };
+        /** LinkEnd */
+        LinkEnd: {
+            /** Key */
+            key: string;
+            type: components["schemas"]["NodeType"];
+        };
         /**
          * MainScore
          * @description The issuer's score if it gave one, otherwise another provider's.
@@ -1256,6 +1300,15 @@ export interface components {
             id: number;
             /** Name */
             name: string;
+        };
+        /** NewReview */
+        NewReview: {
+            end: components["schemas"]["LinkEnd"];
+            /** Reason */
+            reason: string;
+            relation: components["schemas"]["Relation"];
+            start: components["schemas"]["LinkEnd"];
+            verdict: components["schemas"]["Verdict"];
         };
         /**
          * NodeType
@@ -1561,6 +1614,11 @@ export interface components {
             /** Total */
             total: number;
         };
+        /**
+         * Verdict
+         * @enum {string}
+         */
+        Verdict: "supported" | "disputed" | "withdrawn";
         /** VulnerabilityDetail */
         VulnerabilityDetail: {
             /** Cve Id */
@@ -2059,6 +2117,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ForecastOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_link_api_v1_graph_reviews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewReview"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphReview"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
             /** @description Validation Error */
