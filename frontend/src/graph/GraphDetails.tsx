@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import type { GraphNode, GraphStatement } from "../api/client";
 import { CLASSIFICATIONS } from "../attack";
 import { AttackText } from "../components/AttackText";
+import { formatDate } from "../format";
 import {
   BASES,
   BASIS_LABELS,
@@ -88,7 +89,7 @@ function Evidence({ edge }: { edge: Edge }) {
 }
 
 function Statement({ statement }: { statement: GraphStatement }) {
-  const { source_name, classification, text, evidence } = statement;
+  const { source_name, classification, text, evidence, known_since } = statement;
   return (
     <>
       {text && <AttackText text={text} version={undefined} />}
@@ -102,6 +103,7 @@ function Statement({ statement }: { statement: GraphStatement }) {
             </a>
           </span>
         ))}
+        . Known to SENTINEL since {formatDate(known_since)}.
       </p>
     </>
   );

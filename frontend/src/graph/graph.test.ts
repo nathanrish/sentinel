@@ -20,6 +20,7 @@ const link = (node: GraphNode, changes: Partial<GraphLink> = {}): GraphLink => (
 });
 
 const around = (node: GraphNode, links: GraphLink[], total = links.length): GraphNeighbours => ({
+  known_at: null,
   node,
   sections: links[0] ? [{ type: links[0].node.type, links, total, cut: total > links.length }] : [],
 });
@@ -67,7 +68,12 @@ describe("graph", () => {
   });
 
   it("names the strongest basis, and none when no source states the link", () => {
-    const statement = { source_name: "A", text: "", evidence: [] };
+    const statement = {
+      source_name: "A",
+      text: "",
+      evidence: [],
+      known_since: "2026-12-24T09:00:00Z",
+    };
     const inferred = { ...statement, classification: "inferred" as const };
     const observed = { ...statement, classification: "observed" as const };
     expect(basisOf([link(cve, { statements: [inferred, observed] })])).toBe("observed");

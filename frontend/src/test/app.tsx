@@ -253,6 +253,7 @@ export const claim: TechniqueClaim = {
 };
 
 export const neighbours: GraphNeighbours = {
+  known_at: null,
   node: { type: "vulnerability", key: detail.cve_id, name: detail.name },
   sections: [
     {
@@ -267,6 +268,7 @@ export const neighbours: GraphNeighbours = {
               source_name: "CTID mappings",
               classification: "source_claim",
               text: "Attackers send a crafted request.",
+              known_since: "2026-12-25T09:40:00Z",
               evidence: [{ name: "reports.test", url: "https://reports.test/one" }],
             },
           ],

@@ -9,6 +9,7 @@ const first = neighbours.sections[0]?.links[0] as GraphLink;
 const technique = first.node;
 
 const usedBy: GraphNeighbours = {
+  known_at: null,
   node: technique,
   sections: [
     {
@@ -65,7 +66,9 @@ describe("graph explorer", () => {
       selected.getByText("CVE-2026-1001 is exploited with Exploit Public-Facing Application."),
     ).toBeVisible();
     expect(selected.getByText("Attackers send a crafted request.")).toBeVisible();
-    expect(selected.getByText(/^Stated by CTID mappings/)).toBeVisible();
+    expect(selected.getByText(/^Stated by CTID mappings/)).toHaveTextContent(
+      "Known to SENTINEL since 25 Dec 2026.",
+    );
     expect(selected.getByRole("link", { name: "reports.test" })).toHaveAttribute(
       "href",
       "https://reports.test/one",
