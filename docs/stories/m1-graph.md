@@ -87,7 +87,7 @@ As an analyst, I want these links on the pages I already use, so that I can foll
 | G2-04.4 | ui | Given a revoked technique, when shown, then its replacement is offered |
 
 ### G3-01 Relationship history
-**Status:** Planned
+**Status:** Done
 
 As an analyst, I want links over time, so that I can see what was known on a date.
 
@@ -95,6 +95,7 @@ As an analyst, I want links over time, so that I can see what was known on a dat
 | --- | --- | --- |
 | G3-01.1 | integration | Given a past date, when the graph is requested, then only links known by then are returned |
 | G3-01.2 | integration | Given a source that withdraws a link, when it is collected, then the link closes and its history stays |
+| G3-01.3 | integration | Given a record that is missing, when links are read again, then none is withdrawn, because nobody knows |
 
 ### G4-01 Neighbours in the graph
 **Status:** Done

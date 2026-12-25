@@ -16,7 +16,12 @@ links are already stored, each in the table that suits its source. A graph datab
   path. That a CVE is used with a technique, and a group uses the technique, does not mean that the group uses the
   CVE.
 
+- **A link holds for a period:** from when SENTINEL first found it until its source no longer states it. With
+  `?on=2027-01-31` the endpoint lists what SENTINEL knew at the end of that day. This is not what was true then: a
+  source may have stated a link long before, or later. Names are always today's.
+
 ## Consequences
+- Nothing is known before the first collection. ATT&CK links count from when their release was loaded.
 - With all real data, each of the nodes tried answered in under 0.1 seconds. The largest was Microsoft, with 397
   vulnerabilities and 345 products.
 - Questions about paths of any length, or about the shape of the whole graph, need more than this. Such an analysis

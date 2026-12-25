@@ -5,11 +5,11 @@ separate row. When it ends, everything is as it was before.
 """
 
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 
-from sqlalchemy import delete, insert, select, update
+from sqlalchemy import insert, select, update
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.orm import Session
 
@@ -38,6 +38,9 @@ from sentinel.provenance.models import Entity
 VENDOR = "vendor"
 PRODUCT = "product"
 
+# A CVE, a source and the entity of the vendor or product that it names.
+type _Link = tuple[str, str, int]
+
 
 @dataclass(frozen=True, slots=True)
 class _Statement:
@@ -53,8 +56,10 @@ def refresh_affected(
     sessions: SessionFactory,
     same: Sequence[SameVendor] = SAME_VENDORS,
     separate: Sequence[Separate] = SEPARATE,
+    clock: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> None:
     """Read again what each exploited CVE affects, and which names mean the same."""
+    now = clock()
     with sessions.begin() as session:
         statements = set(_statements(session))
         vendor_ids = _store_vendors(session, {item.vendor for item in statements})
@@ -67,15 +72,7 @@ def refresh_affected(
             )
             for item in statements
         }
-        session.execute(delete(AffectedEntityRow))
-        if links:
-            session.execute(
-                insert(AffectedEntityRow),
-                [
-                    {"cve_id": cve_id, "source_id": source_id, "entity_id": entity_id}
-                    for cve_id, source_id, entity_id in links
-                ],
-            )
+        _store_links(session, links, now)
 
         current = {
             row.entity_id: row
@@ -92,7 +89,7 @@ def refresh_affected(
             vendor_id = vendor_ids[vendor]
             products[shown.get(vendor_id, vendor_id)].append(product)
         product_merges = merge_products(products, vendor_names, separate, into)
-        _store_merges(session, current, [*vendor_merges, *product_merges])
+        _store_merges(session, current, [*vendor_merges, *product_merges], now)
 
 
 def _statements(session: Session) -> Iterator[_Statement]:
@@ -176,9 +173,37 @@ def _product_names(
         yield key[0], Name(entity_id, key[1], key in in_kev, uses[key])
 
 
-def _store_merges(session: Session, current: dict[int, EntityMergeRow], merges: Sequence[Merge]) -> None:
+def _store_links(session: Session, links: set[_Link], now: datetime) -> None:
+    """Withdraw each link that its source no longer states, and add the new ones."""
+    rows = session.execute(
+        select(AffectedEntityRow, CveRecordRow.details.is_(None))
+        .outerjoin(CveRecordRow, AffectedEntityRow.cve_id == CveRecordRow.cve_id.collate("C"))
+        .where(AffectedEntityRow.known_at(None))
+    )
+    known, withdrawn = set(), []
+    for row, unread in rows:
+        link = (row.cve_id, row.source_id, row.entity_id)
+        # Without the record, as after a restored backup, nobody knows whether it still says so.
+        if link in links or (unread and row.source_id == CVE_LIST_SOURCE_ID):
+            known.add(link)
+        else:
+            withdrawn.append(row.id)
+    if withdrawn:
+        session.execute(
+            update(AffectedEntityRow).where(AffectedEntityRow.id.in_(withdrawn)).values(withdrawn_at=now)
+        )
+    new = [
+        {"cve_id": cve_id, "source_id": source_id, "entity_id": entity_id, "observed_at": now}
+        for cve_id, source_id, entity_id in links - known
+    ]
+    if new:
+        session.execute(insert(AffectedEntityRow), new)
+
+
+def _store_merges(
+    session: Session, current: dict[int, EntityMergeRow], merges: Sequence[Merge], now: datetime
+) -> None:
     """End each merge that no longer holds, and add the new ones."""
-    now = datetime.now(UTC)
     wanted = {merge.entity_id: merge for merge in merges}
     unchanged = {
         entity_id

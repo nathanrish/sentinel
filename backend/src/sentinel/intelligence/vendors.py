@@ -2,6 +2,7 @@
 
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 
 from sqlalchemy import ColumnElement, Select, case, func, select
 from sqlalchemy.orm import Session, aliased
@@ -38,6 +39,7 @@ class Affected:
     product_spelling: str | None
     source_id: str
     source_name: str
+    observed_at: datetime
 
 
 def _counts(cve_id: ColumnElement[str], source_id: ColumnElement[str]) -> tuple[ColumnElement[int], ...]:
@@ -47,8 +49,8 @@ def _counts(cve_id: ColumnElement[str], source_id: ColumnElement[str]) -> tuple[
     )
 
 
-def _links() -> Select[str, str, int, int, int | None, str | None]:
-    """Each statement of a source, with the vendor and product that are shown for the names it used."""
+def _links(moment: datetime | None = None) -> Select[str, str, int, int, int | None, str | None, datetime]:
+    """Each statement of a source, as known at the moment or now, with the names that are shown."""
     product, vendor_merge, product_merge = ProductRow, aliased(EntityMergeRow), aliased(EntityMergeRow)
     vendor_id = func.coalesce(product.vendor_id, AffectedEntityRow.entity_id)
     return (
@@ -59,7 +61,9 @@ def _links() -> Select[str, str, int, int, int | None, str | None]:
             func.coalesce(vendor_merge.into_id, vendor_id).label("vendor_id"),
             func.coalesce(product_merge.into_id, product.entity_id).label("product_id"),
             product.name.label("product_spelling"),
+            AffectedEntityRow.observed_at,
         )
+        .where(AffectedEntityRow.known_at(moment))
         .outerjoin(product, product.entity_id == AffectedEntityRow.entity_id)
         .outerjoin(vendor_merge, (vendor_merge.entity_id == vendor_id) & vendor_merge.ended_at.is_(None))
         .outerjoin(
@@ -126,8 +130,8 @@ def list_spellings(session: Session, vendor_id: int) -> Sequence[tuple[str, Enti
     return [(name, merge) for name, merge in rows]
 
 
-def list_products(session: Session, vendor_id: int) -> list[CountedEntity]:
-    links = _links().subquery()
+def list_products(session: Session, vendor_id: int, moment: datetime | None = None) -> list[CountedEntity]:
+    links = _links(moment).subquery()
     cves, kev = _counts(links.c.cve_id, links.c.source_id)
     rows = session.execute(
         select(ProductRow.entity_id, ProductRow.name, cves, kev)
@@ -140,10 +144,16 @@ def list_products(session: Session, vendor_id: int) -> list[CountedEntity]:
 
 
 def list_vulnerabilities(
-    session: Session, vendor_id: int, product_id: int | None, *, limit: int, offset: int
+    session: Session,
+    vendor_id: int,
+    product_id: int | None,
+    moment: datetime | None = None,
+    *,
+    limit: int,
+    offset: int,
 ) -> tuple[Sequence[KevEntryRow], int]:
     """The exploited CVEs that a source links to the vendor, newest listing first."""
-    links = _links().subquery()
+    links = _links(moment).subquery()
     named = select(links.c.cve_id).where(links.c.vendor_id == vendor_id)
     if product_id is not None:
         named = named.where(links.c.product_id == product_id)
@@ -153,9 +163,11 @@ def list_vulnerabilities(
     return session.scalars(ordered.limit(limit).offset(offset)).all(), total
 
 
-def list_affected(session: Session, cve_ids: Collection[str]) -> list[Affected]:
+def list_affected(
+    session: Session, cve_ids: Collection[str], moment: datetime | None = None
+) -> list[Affected]:
     """What each source says that exploited CVEs affect."""
-    links = _links().where(AffectedEntityRow.cve_id.in_(cve_ids)).subquery()
+    links = _links(moment).where(AffectedEntityRow.cve_id.in_(cve_ids)).subquery()
     vendor, spelling, product = aliased(Entity), aliased(Entity), aliased(ProductRow)
     rows = session.execute(
         select(
@@ -167,6 +179,7 @@ def list_affected(session: Session, cve_ids: Collection[str]) -> list[Affected]:
             spelling.key,
             links.c.product_spelling,
             Source,
+            links.c.observed_at,
         )
         .select_from(links)
         .join(vendor, vendor.id == links.c.vendor_id)
@@ -184,6 +197,7 @@ def list_affected(session: Session, cve_ids: Collection[str]) -> list[Affected]:
             product_spelling=product_spelling,
             source_id=source.id,
             source_name=source.name,
+            observed_at=observed_at,
         )
         for (
             cve_id,
@@ -194,5 +208,6 @@ def list_affected(session: Session, cve_ids: Collection[str]) -> list[Affected]:
             vendor_spelling,
             product_spelling,
             source,
+            observed_at,
         ) in rows
     ]

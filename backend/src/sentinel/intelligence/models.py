@@ -292,7 +292,22 @@ class AttackRelationshipRow(_InReleases, Base):
     reference_ids: Mapped[list[int]] = mapped_column(ARRAY(BIGINT))
 
 
-class TechniqueClaimRow(Base):
+class _Stated:
+    """What a source says, for as long as it says so."""
+
+    observed_at: Mapped[datetime] = mapped_column(_Timestamp)
+    # Null while the source says so.
+    withdrawn_at: Mapped[datetime | None] = mapped_column(_Timestamp)
+
+    @classmethod
+    def known_at(cls, moment: datetime | None) -> ColumnElement[bool]:
+        """Whether SENTINEL knew of it, and it was not withdrawn. None means now."""
+        if moment is None:
+            return cls.withdrawn_at.is_(None)
+        return and_(cls.observed_at <= moment, or_(cls.withdrawn_at.is_(None), cls.withdrawn_at > moment))
+
+
+class TechniqueClaimRow(_Stated, Base):
     """What a source says about a CVE and a technique, for as long as it says so (ADR-024)."""
 
     __tablename__ = "technique_claims"
@@ -323,9 +338,6 @@ class TechniqueClaimRow(Base):
     # The release for which the source first stated it in this form.
     attack_version: Mapped[str]
     raw_record_id: Mapped[int] = mapped_column(ForeignKey("raw_records.id"))
-    observed_at: Mapped[datetime] = mapped_column(_Timestamp)
-    # Null while the source says so.
-    withdrawn_at: Mapped[datetime | None] = mapped_column(_Timestamp)
 
 
 class ProductRow(Base):
@@ -364,12 +376,22 @@ class EntityMergeRow(Base):
     ended_at: Mapped[datetime | None] = mapped_column(_Timestamp)
 
 
-class AffectedEntityRow(Base):
+class AffectedEntityRow(_Stated, Base):
     """A source names a product, or a vendor alone, as affected by an exploited CVE."""
 
     __tablename__ = "affected_entities"
-    __table_args__ = (REBUILT,)
+    __table_args__ = (
+        Index(
+            "uq_affected_entities_current",
+            "cve_id",
+            "source_id",
+            "entity_id",
+            unique=True,
+            postgresql_where=text("withdrawn_at IS NULL"),
+        ),
+    )
 
-    cve_id: Mapped[str] = mapped_column(ForeignKey("kev_entries.cve_id"), primary_key=True)
-    source_id: Mapped[str] = mapped_column(ForeignKey("sources.id"), primary_key=True)
-    entity_id: Mapped[int] = mapped_column(ForeignKey("entities.id"), primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    cve_id: Mapped[str] = mapped_column(ForeignKey("kev_entries.cve_id"))
+    source_id: Mapped[str] = mapped_column(ForeignKey("sources.id"))
+    entity_id: Mapped[int] = mapped_column(ForeignKey("entities.id"), index=True)
