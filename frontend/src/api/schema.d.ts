@@ -255,6 +255,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vendors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Vendors
+         * @description List the vendors with exploited CVEs, those that CISA lists most often first.
+         */
+        get: operations["get_vendors_api_v1_vendors_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/{vendor_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Vendor */
+        get: operations["get_vendor_api_v1_vendors__vendor_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/{vendor_id}/vulnerabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Vendor Vulnerabilities
+         * @description List the exploited CVEs that a source links to a vendor or one of its products, newest first.
+         */
+        get: operations["get_vendor_vulnerabilities_api_v1_vendors__vendor_id__vulnerabilities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/vulnerabilities": {
         parameters: {
             query?: never;
@@ -284,6 +341,26 @@ export interface paths {
         };
         /** Get One Vulnerability */
         get: operations["get_one_vulnerability_api_v1_vulnerabilities__cve_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vulnerabilities/{cve_id}/affected": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Vulnerability Affected
+         * @description List the vendors and products of an exploited CVE. Empty for a CVE that CISA does not list.
+         */
+        get: operations["get_vulnerability_affected_api_v1_vulnerabilities__cve_id__affected_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -356,6 +433,22 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AffectedEntity
+         * @description What a source says that a CVE affects.
+         */
+        AffectedEntity: {
+            product: components["schemas"]["NamedEntity"] | null;
+            /** Product Spelling */
+            product_spelling: string | null;
+            /** Source Id */
+            source_id: string;
+            /** Source Name */
+            source_name: string;
+            vendor: components["schemas"]["NamedEntity"];
+            /** Vendor Spelling */
+            vendor_spelling: string;
+        };
         /** AffectedProduct */
         AffectedProduct: {
             /** Default Status */
@@ -567,6 +660,20 @@ export interface components {
             recorded_at: string;
         };
         /**
+         * CountedEntity
+         * @description A vendor or product.
+         */
+        CountedEntity: {
+            /** Cve Count */
+            cve_count: number;
+            /** Id */
+            id: number;
+            /** Kev Count */
+            kev_count: number;
+            /** Name */
+            name: string;
+        };
+        /**
          * CveDetail
          * @description The CVE List's record of a CVE.
          */
@@ -722,6 +829,29 @@ export interface components {
             ransomware_use: "known" | "unknown";
             /** Vendor */
             vendor: string;
+        };
+        /** ExploitedVulnerability */
+        ExploitedVulnerability: {
+            /** Cve Id */
+            cve_id: string;
+            /**
+             * Date Added
+             * Format: date
+             */
+            date_added: string;
+            /** Name */
+            name: string;
+        };
+        /** ExploitedVulnerabilityPage */
+        ExploitedVulnerabilityPage: {
+            /** Items */
+            items: components["schemas"]["ExploitedVulnerability"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
         };
         /** Forecast */
         Forecast: {
@@ -892,6 +1022,18 @@ export interface components {
             tactics: string[];
         };
         /**
+         * MergeMethod
+         * @enum {string}
+         */
+        MergeMethod: "spelling" | "review";
+        /** NamedEntity */
+        NamedEntity: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
+        /**
          * NvdDetail
          * @description What NVD itself adds to a CVE. Scores that it repeats from others are in the CVE record.
          */
@@ -921,6 +1063,24 @@ export interface components {
             last_success_at: string | null;
             /** Subject */
             subject: string;
+        };
+        /**
+         * OtherName
+         * @description A name that some source uses for the vendor, and why it is taken to mean the same.
+         */
+        OtherName: {
+            /**
+             * Merged At
+             * Format: date-time
+             */
+            merged_at: string;
+            method: components["schemas"]["MergeMethod"];
+            /** Name */
+            name: string;
+            /** Reason */
+            reason: string;
+            /** Source Url */
+            source_url: string | null;
         };
         /** Outcome */
         Outcome: {
@@ -1134,6 +1294,28 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VendorDetail */
+        VendorDetail: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Other Names */
+            other_names: components["schemas"]["OtherName"][];
+            /** Products */
+            products: components["schemas"]["CountedEntity"][];
+        };
+        /** VendorPage */
+        VendorPage: {
+            /** Items */
+            items: components["schemas"]["CountedEntity"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
         };
         /** VulnerabilityDetail */
         VulnerabilityDetail: {
@@ -1626,6 +1808,123 @@ export interface operations {
             };
         };
     };
+    get_vendors_api_v1_vendors_get: {
+        parameters: {
+            query?: {
+                search?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_vendor_api_v1_vendors__vendor_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vendor_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_vendor_vulnerabilities_api_v1_vendors__vendor_id__vulnerabilities_get: {
+        parameters: {
+            query?: {
+                product_id?: number | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                vendor_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExploitedVulnerabilityPage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_vulnerabilities_api_v1_vulnerabilities_get: {
         parameters: {
             query?: {
@@ -1686,6 +1985,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VulnerabilityDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_vulnerability_affected_api_v1_vulnerabilities__cve_id__affected_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cve_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AffectedEntity"][];
                 };
             };
             /** @description Not Found */

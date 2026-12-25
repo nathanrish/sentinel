@@ -7,7 +7,7 @@ from fastapi import FastAPI
 
 from sentinel.api.errors import register_error_handlers
 from sentinel.api.middleware import register_middleware
-from sentinel.api.routes import attack, forecasts, health, overview, sources, vulnerabilities
+from sentinel.api.routes import attack, forecasts, health, overview, sources, vendors, vulnerabilities
 from sentinel.platform.config import Settings, get_settings
 from sentinel.platform.db import build_engine, build_session_factory, restrict_to_reader_role
 from sentinel.platform.logging import configure_logging
@@ -40,6 +40,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.session_factory = build_session_factory(engine)
     register_error_handlers(app)
     register_middleware(app)
-    for module in (health, overview, sources, vulnerabilities, attack, forecasts):
+    for module in (health, overview, sources, vulnerabilities, vendors, attack, forecasts):
         app.include_router(module.router, prefix=API_PREFIX)
     return app

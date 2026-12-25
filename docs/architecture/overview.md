@@ -57,3 +57,6 @@ stored as a projection with the hash of each record and a link to the official o
 EPSS is stored as current scores and a list of changes, as [ADR-019](../adr/019-epss-storage.md) explains.
 ATT&CK is stored by release, with evidence for each relationship, as [ADR-020](../adr/020-attack-releases.md) explains.
 Of NVD only its own current analysis is stored, as [ADR-022](../adr/022-nvd-supplement.md) explains.
+
+Vendors and products of exploited CVEs are drawn from these records after each collection. Different names for the
+same one are merged by rules and reviewed decisions, as [ADR-025](../adr/025-entity-resolution.md) explains.
