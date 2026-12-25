@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from sentinel.api.dependencies import SessionDep
 from sentinel.api.errors import Problem
-from sentinel.intelligence import attack_queries, technique_claims
+from sentinel.intelligence import actor_names, attack_queries, technique_claims
 from sentinel.intelligence.attack_queries import AttackFilter, RelatedObject
 from sentinel.intelligence.domain import AttackKind, AttackRelationshipType, TechniqueClaimType
 from sentinel.intelligence.models import AttackObjectRow, AttackReferenceRow, AttackReleaseRow
@@ -154,6 +154,45 @@ class TechniqueClaimPage(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+class NameClaim(BaseModel):
+    """A source's statement that a name belongs to one of its entries."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    source_name: str
+    # The main name of that entry. It may be another group than the one asked about.
+    holder: str
+    # Null if the entry is not ATT&CK's.
+    attack_id: str | None
+
+
+class ClaimedName(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    name: str
+    claims: list[NameClaim]
+
+
+class ActorRecord(BaseModel):
+    """An entry of another source that shares a name with the group. That does not make them one."""
+
+    source_name: str
+    source_url: str
+    classification: Classification
+    name: str
+    aliases: list[str]
+    shared_names: list[str]
+    # Every ATT&CK group that shares a name with the entry.
+    groups: list[AttackLink]
+    report_urls: list[str]
+    observed_at: datetime
+
+
+class GroupNames(BaseModel):
+    names: list[ClaimedName]
+    records: list[ActorRecord]
 
 
 def technique_claim(claim: Claim) -> TechniqueClaim:
@@ -326,6 +365,30 @@ def get_technique_vulnerabilities(
     claims, total = technique_claims.list_for_technique(session, release, item, limit=limit, offset=offset)
     return TechniqueClaimPage(
         items=[technique_claim(claim) for claim in claims], total=total, limit=limit, offset=offset
+    )
+
+
+@router.get("/objects/group/{attack_id}/names", responses={404: {"model": Problem}})
+def get_group_names(session: SessionDep, attack_id: AttackId, version: Version = None) -> GroupNames:
+    """List a group's names, who uses each of them for whom, and other sources' entries that share one."""
+    release, group = _find(session, version, AttackKind.GROUP, attack_id)
+    found = actor_names.names_of_group(session, release, group)
+    return GroupNames(
+        names=[ClaimedName.model_validate(item) for item in found.names],
+        records=[
+            ActorRecord(
+                source_name=item.source.name,
+                source_url=item.source.homepage_url,
+                classification=Classification(item.row.classification),
+                name=item.row.name,
+                aliases=item.row.aliases,
+                shared_names=list(item.shared_names),
+                groups=_links(item.groups),
+                report_urls=item.row.report_urls,
+                observed_at=item.row.observed_at,
+            )
+            for item in found.records
+        ],
     )
 
 

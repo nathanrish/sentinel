@@ -1,0 +1,387 @@
+{
+  "authors": [
+    "Alexandre Dulaunoy",
+    "Florian Roth",
+    "Thomas Schreck",
+    "Timo Steffens",
+    "Various"
+  ],
+  "category": "actor",
+  "description": "Known or estimated adversary groups targeting organizations and employees. Adversary groups are regularly confused with their initial operation or campaign. threat-actor-classification meta can be used to clarify the understanding of the threat-actor if also considered as operation, campaign or activity group.",
+  "name": "Threat Actor",
+  "source": "MISP Project",
+  "type": "threat-actor",
+  "uuid": "7cdff317-a673-4474-84ec-4f1754947823",
+  "values": [
+    {
+      "description": "The Sofacy Group (also known as APT28, Pawn Storm, Fancy Bear and Sednit) is a cyber espionage group believed to have ties to the Russian government. Likely operating since 2007, the group is known to target government, military, and security organizations. It has been characterized as an advanced persistent threat.",
+      "meta": {
+        "GRU": "Military unit 26165",
+        "attribution-confidence": "50",
+        "cfr-suspected-state-sponsor": "Russian Federation",
+        "cfr-suspected-victims": [
+          "Georgia",
+          "France",
+          "Jordan",
+          "United States",
+          "Hungary",
+          "World Anti-Doping Agency",
+          "Armenia",
+          "Tajikistan",
+          "Japan",
+          "NATO",
+          "Ukraine",
+          "Belgium",
+          "Pakistan",
+          "Asia Pacific Economic Cooperation",
+          "International Association of Athletics Federations",
+          "Turkey",
+          "Mongolia",
+          "OSCE",
+          "United Kingdom",
+          "Germany",
+          "Poland",
+          "European Commission",
+          "Afghanistan",
+          "Kazakhstan",
+          "China"
+        ],
+        "cfr-target-category": [
+          "Government",
+          "Military"
+        ],
+        "cfr-type-of-incident": "Espionage",
+        "country": "RU",
+        "name-attribution": [
+          "APT28:da5cdcd1-7b15-4371-b7eb-ca32916d2052",
+          "Pawn Storm:3ac8f6fc-9c04-4ebd-bda2-788cc02fe4ed",
+          "Sednit:3a43aca5-6366-4168-b182-a8afec4550b5",
+          "STRONTIUM:d0c33595-b684-45ef-91c3-e2f5ce1a8191",
+          "Fighting Ursa:e9491d3b-2174-47d6-8a15-ecec552d16ae",
+          "TA422:cae79680-67a6-4411-903c-f824dbcc813f",
+          "Forest Blizzard:d0c33595-b684-45ef-91c3-e2f5ce1a8191",
+          "TG-4127:a7119872-bc6b-494b-9f7a-8c50faaf53a9",
+          "G0007:a1ad5090-2487-46d2-8237-6151a2dd5063",
+          "LAKE RELIC:598308b3-5475-48c6-9a2c-676fe1d2c6fb"
+        ],
+        "origin:APT-C-20": "QiAnXin",
+        "refs": [
+          "https://attack.mitre.org/groups/G0007/",
+          "https://en.wikipedia.org/wiki/Fancy_Bear",
+          "https://en.wikipedia.org/wiki/Sofacy_Group",
+          "https://www.bbc.com/news/technology-37590375",
+          "https://www.bbc.co.uk/news/technology-45257081",
+          "https://www.cfr.org/cyber-operations/apt-28",
+          "https://www.apnews.com/4d174e45ef5843a0ba82e804f080988f",
+          "https://www.voanews.com/a/iaaf-hack-fancy-bears/3793874.html",
+          "https://securelist.com/a-slice-of-2017-sofacy-activity/83930/",
+          "https://www.dw.com/en/hackers-lurking-parliamentarians-told/a-19564630",
+          "https://unit42.paloaltonetworks.com/unit42-sofacys-komplex-os-x-trojan/",
+          "https://unit42.paloaltonetworks.com/dear-joohn-sofacy-groups-global-campaign/",
+          "https://www.fireeye.com/blog/threat-research/2015/04/probable_apt28_useo.html",
+          "https://www2.fireeye.com/rs/848-DID-242/images/wp-mandiant-matryoshka-mining.pdf",
+          "https://www.eff.org/deeplinks/2015/08/new-spear-phishing-campaign-pretends-be-eff",
+          "https://aptnotes.malwareconfig.com/web/viewer.html?file=../APTnotes/2014/apt28.pdf",
+          "https://www.accenture.com/us-en/blogs/blogs-snakemackerel-delivers-zekapab-malware",
+          "https://www.wired.com/story/russian-fancy-bears-hackers-release-apparent-ioc-emails/",
+          "https://symantec-blogs.broadcom.com/blogs/election-security/apt28-espionage-military-government",
+          "https://www.crowdstrike.com/blog/bears-midst-intrusion-democratic-national-committee/",
+          "https://unit42.paloaltonetworks.com/unit42-sofacy-attacks-multiple-government-entities/",
+          "https://securelist.com/sofacy-apt-hits-high-profile-targets-with-updated-toolset/72924/",
+          "https://www.msn.com/en-nz/news/world/russian-hackers-accused-of-targeting-un-chemical-weapons-watchdog-mh17-files/ar-BBNV2ny",
+          "https://unit42.paloaltonetworks.com/unit42-new-sofacy-attacks-against-us-government-agency/",
+          "https://unit42.paloaltonetworks.com/unit42-let-ride-sofacy-groups-dealerschoice-attacks-continue/",
+          "https://www.welivesecurity.com/2018/09/27/lojax-first-uefi-rootkit-found-wild-courtesy-sednit-group/",
+          "https://unit42.paloaltonetworks.com/unit42-sofacy-continues-global-attacks-wheels-new-cannon-trojan/",
+          "https://www.bleepingcomputer.com/news/security/apt28-uses-lojax-first-uefi-rootkit-seen-in-the-wild/",
+          "https://blog.trendmicro.com/trendlabs-security-intelligence/pawn-storm-targets-mh17-investigation-team/",
+          "https://researchcenter.paloaltonetworks.com/2016/06/unit42-new-sofacy-attacks-against-us-government-agency/",
+          "https://www.trendmicro.com/cloud-content/us/pdfs/security-intelligence/white-papers/wp-operation-pawn-storm.pdf",
+          "https://blog.trendmicro.com/trendlabs-security-intelligence/new-adobe-flash-zero-day-used-in-pawn-storm-campaign/",
+          "https://blogs.microsoft.com/on-the-issues/2018/08/20/we-are-taking-new-steps-against-broadening-threats-to-democracy/",
+          "https://www.lse.co.uk/AllNews.asp?code=kwdwehme&headline=Russian_Hackers_Suspected_In_Cyberattack_On_German_Parliament",
+          "https://www.volkskrant.nl/cultuur-media/russen-faalden-bij-hackpogingen-ambtenaren-op-nederlandse-ministeries~b77ff391/",
+          "https://www.ibtimes.co.uk/russian-hackers-fancy-bear-likely-breached-olympic-drug-testing-agency-dnc-experts-say-1577508",
+          "https://www.bleepingcomputer.com/news/security/microsoft-disrupts-apt28-hacking-campaign-aimed-at-us-midterm-elections/",
+          "https://www.justice.gov/opa/pr/justice-department-announces-actions-disrupt-advanced-persistent-threat-28-botnet-infected",
+          "https://www.accenture.com/t20181129T203820Z__w__/us-en/_acnmedia/PDF-90/Accenture-snakemackerel-delivers-zekapab-malware.pdf",
+          "https://www.reuters.com/article/us-sweden-doping/swedish-sports-body-says-anti-doping-unit-hit-by-hacking-attack-idUSKCN1IG2GN",
+          "https://researchcenter.paloaltonetworks.com/2016/10/unit42-dealerschoice-sofacys-flash-player-exploit-platform/",
+          "https://netzpolitik.org/2015/digital-attack-on-german-parliament-investigative-report-on-the-hack-of-the-left-party-infrastructure-in-bundestag/",
+          "https://www.washingtonpost.com/technology/2019/02/20/microsoft-says-it-has-found-another-russian-operation-targeting-prominent-think-tanks/?utm_term=.870ff11468ae",
+          "https://www.handelsblatt.com/today/politics/election-risks-russia-linked-hackers-target-german-political-foundations/23569188.html?ticket=ST-2696734-GRHgtQukDIEXeSOwksXO-ap1",
+          "https://www.accenture.com/t20190213T141124Z__w__/us-en/_acnmedia/PDF-94/Accenture-SNAKEMACKEREL-Threat-Campaign-Likely-Targeting-NATO-Members-Defense-and-Military-Outlets.pdf",
+          "https://marcoramilli.com/2019/12/05/apt28-attacks-evolution/",
+          "https://www.microsoft.com/security/blog/2020/09/10/strontium-detecting-new-patters-credential-harvesting/",
+          "https://www.bleepingcomputer.com/news/security/russian-hackers-use-fake-nato-training-docs-to-breach-govt-networks/",
+          "https://quointelligence.eu/2020/09/apt28-zebrocy-malware-campaign-nato-theme/",
+          "https://unit42.paloaltonetworks.com/atoms/fighting-ursa/",
+          "https://blog.google/threat-analysis-group/continued-cyber-activity-in-eastern-europe-observed-by-tag",
+          "https://blog.google/threat-analysis-group/fog-of-war-how-the-ukraine-conflict-transformed-the-cyber-threat-landscape/",
+          "https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Cyber-Sicherheitslage/Analysen-und-Prognosen/Threat-Intelligence/Aktive_APT-Gruppen/aktive-apt-gruppen_node.html",
+          "https://bluepurple.binaryfirefly.com/p/bluepurple-pulse-week-ending-june-64e",
+          "https://www.volexity.com/blog/2024/11/22/the-nearest-neighbor-attack-how-a-russian-apt-weaponized-nearby-wi-fi-networks-for-covert-access/",
+          "https://cloud.google.com/blog/topics/threat-intelligence/updated-cyber-threat-actor-naming-system/"
+        ],
+        "synonyms": [
+          "Pawn Storm",
+          "FANCY BEAR",
+          "Sednit",
+          "SNAKEMACKEREL",
+          "Tsar Team",
+          "TG-4127",
+          "STRONTIUM",
+          "Swallowtail",
+          "IRON TWILIGHT",
+          "Group 74",
+          "SIG40",
+          "Grizzly Steppe",
+          "G0007",
+          "ATK5",
+          "Fighting Ursa",
+          "ITG05",
+          "Blue Athena",
+          "TA422",
+          "T-APT-12",
+          "APT-C-20",
+          "UAC-0028",
+          "UAC-0001",
+          "FROZENLAKE",
+          "Sofacy",
+          "Forest Blizzard",
+          "BlueDelta",
+          "Fancy Bear",
+          "GruesomeLarch",
+          "LAKE RELIC"
+        ],
+        "targeted-sector": [
+          "Military",
+          "Government, Administration",
+          "Security Service"
+        ]
+      },
+      "related": [
+        {
+          "dest-uuid": "bef4c620-0787-42a8-a96d-b7eb6e85917c",
+          "tags": [
+            "estimative-language:likelihood-probability=\"likely\""
+          ],
+          "type": "similar"
+        },
+        {
+          "dest-uuid": "213cdde9-c11a-4ea9-8ce0-c868e9826fec",
+          "tags": [
+            "estimative-language:likelihood-probability=\"likely\""
+          ],
+          "type": "similar"
+        },
+        {
+          "dest-uuid": "8d84d7b0-7716-5ab3-a3a4-f373dd148347",
+          "tags": [
+            "estimative-language:likelihood-probability=\"likely\""
+          ],
+          "type": "similar"
+        },
+        {
+          "dest-uuid": "3d9f700c-5eb5-5d36-a6e7-47b55f2844cd",
+          "tags": [
+            "estimative-language:likelihood-probability=\"likely\""
+          ],
+          "type": "similar"
+        }
+      ],
+      "uuid": "5b4ee3ea-eee3-4c8e-8323-85ae32658754",
+      "value": "APT28"
+    },
+    {
+      "description": "Resecurity’s research indicates that the attack on Parliament is a part of a multi-year cyberespionage campaign orchestrated by a nation-state actor whom we are calling IRIDIUM. This actor targets sensitive government, diplomatic, and military resources in the countries comprising the Five Eyes intelligence alliance (which includes Australia, Canada, New Zealand, the United Kingdom and the United States)",
+      "meta": {
+        "attribution-confidence": "10",
+        "country": "IR",
+        "refs": [
+          "https://www.nbcnews.com/politics/national-security/iranian-backed-hackers-stole-data-major-u-s-government-contractor-n980986",
+          "https://threatpost.com/ranian-apt-6tb-data-citrix/142688/",
+          "https://hub.packtpub.com/resecurity-reports-iriduim-behind-citrix-data-breach-200-government-agencies-oil-and-gas-companies-and-technology-companies-also-targeted/"
+        ]
+      },
+      "related": [
+        {
+          "dest-uuid": "473eb51c-36cb-5e3a-8347-2f57df809be9",
+          "tags": [
+            "estimative-language:likelihood-probability=\"likely\""
+          ],
+          "type": "similar"
+        }
+      ],
+      "uuid": "29cfe970-5446-4cfc-a2da-00e9f49e02ba",
+      "value": "IRIDIUM"
+    },
+    {
+      "description": "This threat actor targets industrial control systems, using a tool called Black Energy, associated with electricity and power generation for espionage, denial of service, and data destruction purposes. Some believe that the threat actor is linked to the 2015 compromise of the Ukrainian electrical grid and a distributed denial of service prior to the Russian invasion of Georgia. Believed to be responsible for the 2008 DDoS attacks in Georgia and the 2015 Ukraine power grid outage",
+      "meta": {
+        "GRU": "Military unit 74455",
+        "attribution-confidence": "50",
+        "cfr-suspected-state-sponsor": "Russian Federation",
+        "cfr-suspected-victims": [
+          "Russia",
+          "Lithuania",
+          "Kyrgyzstan",
+          "Israel",
+          "Ukraine",
+          "Belarus",
+          "Kazakhstan",
+          "Georgia",
+          "Poland",
+          "Azerbaijan",
+          "Iran"
+        ],
+        "cfr-target-category": [
+          "Private sector",
+          "Government"
+        ],
+        "cfr-type-of-incident": "Espionage",
+        "country": "RU",
+        "name-attribution": [
+          "Sandworm:da5cdcd1-7b15-4371-b7eb-ca32916d2052",
+          "TeleBots:3a43aca5-6366-4168-b182-a8afec4550b5",
+          "UAC-0113:ad7032df-0e9a-4ea9-b35c-c68ff854be80",
+          "Seashell Blizzard:d0c33595-b684-45ef-91c3-e2f5ce1a8191",
+          "APT44:da5cdcd1-7b15-4371-b7eb-ca32916d2052",
+          "G0034:a1ad5090-2487-46d2-8237-6151a2dd5063",
+          "SANDWORM RELIC:598308b3-5475-48c6-9a2c-676fe1d2c6fb"
+        ],
+        "origin:TEMP.Noble": "FireEye",
+        "refs": [
+          "https://dragos.com/blog/crashoverride/CrashOverride-01.pdf",
+          "https://www.us-cert.gov/ncas/alerts/TA17-163A",
+          "https://ics.sans.org/blog/2016/01/09/confirmation-of-a-coordinated-attack-on-the-ukrainian-power-grid",
+          "https://web.archive.org/web/20141016132823/https://www.symantec.com/connect/blogs/sandworm-windows-zero-day-vulnerability-being-actively-exploited-targeted-attacks",
+          "https://ics.sans.org/blog/2015/12/30/current-reporting-on-the-cyber-attack-in-ukraine-resulting-in-power-outage",
+          "https://web.archive.org/web/20141224060545/http://blog.trendmicro.com/trendlabs-security-intelligence/timeline-of-sandworm-attacks/",
+          "https://attack.mitre.org/groups/G0034",
+          "https://blog.google/threat-analysis-group/continued-cyber-activity-in-eastern-europe-observed-by-tag",
+          "https://www.welivesecurity.com/wp-content/uploads/2017/06/Win32_Industroyer.pdf",
+          "https://dragos.com/media/2017-Review-Industrial-Control-System-Threats.pdf",
+          "https://dragos.com/adversaries.html",
+          "http://www.welivesecurity.com/2016/12/13/rise-telebots-analyzing-disruptive-killdisk-attacks",
+          "https://www.welivesecurity.com/2017/01/05/killdisk-now-targeting-linux-demands-250k-ransom-cant-decrypt",
+          "https://www.welivesecurity.com/2017/06/30/telebots-back-supply-chain-attacks-against-ukraine",
+          "https://www.welivesecurity.com/2017/05/23/xdata-ransomware-making-rounds-amid-global-wannacryptor-scare",
+          "https://www.welivesecurity.com/2017/06/27/new-ransomware-attack-hits-ukraine",
+          "https://www.welivesecurity.com/2017/10/24/bad-rabbit-not-petya-back",
+          "https://blog.google/threat-analysis-group/fog-of-war-how-the-ukraine-conflict-transformed-the-cyber-threat-landscape/",
+          "https://www.recordedfuture.com/russia-nexus-uac-0113-emulating-telecommunication-providers-in-ukraine",
+          "https://cert.gov.ua/article/405538",
+          "https://cip.gov.ua/services/cm/api/attachment/download?id=60068",
+          "https://packetstormsecurity.com/news/view/35790/Recent-OT-And-Espionage-Attacks-Linked-To-Russias-Sandworm-Now-Named-APT44.html",
+          "https://cloud.google.com/blog/topics/threat-intelligence/apt44-unearthing-sandworm?linkId=9627235",
+          "https://services.google.com/fh/files/misc/apt44-unearthing-sandworm.pdf",
+          "https://cloud.google.com/blog/topics/threat-intelligence/updated-cyber-threat-actor-naming-system/",
+          "https://cert.gov.ua/article/4279195",
+          "https://attack.mitre.org/software/S0368/"
+        ],
+        "synonyms": [
+          "Quedagh",
+          "VOODOO BEAR",
+          "TEMP.Noble",
+          "IRON VIKING",
+          "G0034",
+          "ELECTRUM",
+          "TeleBots",
+          "IRIDIUM",
+          "Blue Echidna",
+          "FROZENBARENTS",
+          "UAC-0113",
+          "Seashell Blizzard",
+          "UAC-0082",
+          "APT44",
+          "SANDWORM RELIC",
+          "UAC-0145"
+        ],
+        "targeted-sector": [
+          "Electric",
+          "Energy",
+          "Industrial"
+        ]
+      },
+      "related": [
+        {
+          "dest-uuid": "381fcf73-60f6-4ab2-9991-6af3cbc35192",
+          "tags": [
+            "estimative-language:likelihood-probability=\"likely\""
+          ],
+          "type": "similar"
+        },
+        {
+          "dest-uuid": "d52ca4c4-d214-11e8-8d29-c3e7cb78acce",
+          "tags": [
+            "estimative-language:likelihood-probability=\"likely\""
+          ],
+          "type": "similar"
+        },
+        {
+          "dest-uuid": "473eb51c-36cb-5e3a-8347-2f57df809be9",
+          "tags": [
+            "estimative-language:likelihood-probability=\"likely\""
+          ],
+          "type": "similar"
+        },
+        {
+          "dest-uuid": "b4fbf3b0-1a5e-4bdc-8977-74fff1db19ff",
+          "tags": [
+            "estimative-language:likelihood-probability=\"almost-certain\""
+          ],
+          "type": "similar"
+        },
+        {
+          "dest-uuid": "0fdab65b-3e2b-5fd8-be36-cc18c7bcc1d7",
+          "tags": [
+            "estimative-language:likelihood-probability=\"likely\""
+          ],
+          "type": "similar"
+        },
+        {
+          "dest-uuid": "00c31914-bc0e-11e8-8241-3ff3b5e4671d",
+          "tags": [
+            "estimative-language:likelihood-probability=\"likely\""
+          ],
+          "type": "uses"
+        }
+      ],
+      "uuid": "f512de42-f76b-40d2-9923-59e7dbdfec35",
+      "value": "Sandworm"
+    },
+    {
+      "description": "Adversary group targeting telecommunication and technology organizations.",
+      "meta": {
+        "attribution-confidence": "50",
+        "country": "CN",
+        "name-attribution": [
+          "FOXY PANDA:f9eb432f-2293-48b7-bca4-cc78beb50df0"
+        ],
+        "refs": [
+          "https://www.sans.org/cyber-security-summit/archives/file/summit-archive-1492182276.pdf"
+        ],
+        "targeted-sector": [
+          "Technology",
+          "Telecoms"
+        ]
+      },
+      "uuid": "41c15f08-a646-49f7-a644-1bebbf7a4dcd",
+      "value": "FOXY PANDA"
+    },
+    {
+      "meta": {
+        "name-attribution": [
+          "DIZZY PANDA:f9eb432f-2293-48b7-bca4-cc78beb50df0"
+        ],
+        "synonyms": [
+          "LadyBoyle"
+        ]
+      },
+      "uuid": "8a8f39df-74b3-4946-ab64-f84968bababe",
+      "value": "DIZZY PANDA"
+    }
+  ],
+  "version": 365
+}

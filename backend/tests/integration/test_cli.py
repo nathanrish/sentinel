@@ -86,6 +86,7 @@ def test_update_runs_the_whole_job_once(
     # These come from the real network.
     monkeypatch.setenv("SENTINEL_ATTACK_ENABLED", "false")
     monkeypatch.setenv("SENTINEL_MAPPINGS_ENABLED", "false")
+    monkeypatch.setenv("SENTINEL_ACTORS_ENABLED", "false")
     monkeypatch.setenv("SENTINEL_CVE_ENABLED", "false")
     monkeypatch.setenv("SENTINEL_EPSS_ENABLED", "false")
     monkeypatch.setenv("SENTINEL_NVD_ENABLED", "false")

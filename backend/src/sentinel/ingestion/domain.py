@@ -69,7 +69,8 @@ class RejectedRecord:
 @dataclass(frozen=True, slots=True)
 class ParsedPayload[T]:
     version: str
-    released_at: datetime
+    # None if the payload does not say.
+    released_at: datetime | None
     records: tuple[SourceRecord[T], ...]
     rejected: tuple[RejectedRecord, ...]
 

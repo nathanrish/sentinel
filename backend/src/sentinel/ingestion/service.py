@@ -10,7 +10,8 @@ from uuid import UUID
 from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
-from sentinel.ingestion.adapters import ctid_mappings, kev
+from sentinel.ingestion.actor_changes import apply_actors
+from sentinel.ingestion.adapters import ctid_mappings, kev, misp_actors
 from sentinel.ingestion.domain import (
     ChangeCounts,
     OutdatedPayloadError,
@@ -62,6 +63,18 @@ def mappings_source(url: str) -> SourceDefinition[Any]:
         url=url,
         parse=ctid_mappings.parse_mappings,
         apply=apply_mappings,
+    )
+
+
+def actors_source(url: str) -> SourceDefinition[Any]:
+    return SourceDefinition(
+        id=misp_actors.SOURCE_ID,
+        name=misp_actors.SOURCE_NAME,
+        homepage_url=misp_actors.HOMEPAGE_URL,
+        licence=misp_actors.LICENCE,
+        url=url,
+        parse=misp_actors.parse_actors,
+        apply=apply_actors,
     )
 
 
@@ -127,7 +140,7 @@ class CollectionService:
                 SourceRun.source_id == source_id, SourceRun.status == RunStatus.SUCCEEDED
             )
         )
-        if latest and payload.released_at < latest:
+        if latest and payload.released_at and payload.released_at < latest:
             raise OutdatedPayloadError(
                 f"The payload was released on {payload.released_at:%Y-%m-%d %H:%M} UTC, "
                 "before the one already collected."

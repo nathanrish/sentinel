@@ -1,6 +1,72 @@
 {
   "components": {
     "schemas": {
+      "ActorRecord": {
+        "description": "An entry of another source that shares a name with the group. That does not make them one.",
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "classification": {
+            "$ref": "#/components/schemas/Classification"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/AttackLink"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "report_urls": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Report Urls",
+            "type": "array"
+          },
+          "shared_names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Shared Names",
+            "type": "array"
+          },
+          "source_name": {
+            "title": "Source Name",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_name",
+          "source_url",
+          "classification",
+          "name",
+          "aliases",
+          "shared_names",
+          "groups",
+          "report_urls",
+          "observed_at"
+        ],
+        "title": "ActorRecord",
+        "type": "object"
+      },
       "AffectedEntity": {
         "description": "What a source says that a CVE affects.",
         "properties": {
@@ -591,6 +657,27 @@
           "deprecated"
         ],
         "title": "AttackSummary",
+        "type": "object"
+      },
+      "ClaimedName": {
+        "properties": {
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/NameClaim"
+            },
+            "title": "Claims",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "claims"
+        ],
+        "title": "ClaimedName",
         "type": "object"
       },
       "Classification": {
@@ -1456,6 +1543,30 @@
         "title": "GraphStatement",
         "type": "object"
       },
+      "GroupNames": {
+        "properties": {
+          "names": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimedName"
+            },
+            "title": "Names",
+            "type": "array"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/ActorRecord"
+            },
+            "title": "Records",
+            "type": "array"
+          }
+        },
+        "required": [
+          "names",
+          "records"
+        ],
+        "title": "GroupNames",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1718,6 +1829,37 @@
         ],
         "title": "MergeMethod",
         "type": "string"
+      },
+      "NameClaim": {
+        "description": "A source's statement that a name belongs to one of its entries.",
+        "properties": {
+          "attack_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attack Id"
+          },
+          "holder": {
+            "title": "Holder",
+            "type": "string"
+          },
+          "source_name": {
+            "title": "Source Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_name",
+          "holder",
+          "attack_id"
+        ],
+        "title": "NameClaim",
+        "type": "object"
       },
       "NamedEntity": {
         "properties": {
@@ -3118,6 +3260,77 @@
           }
         },
         "summary": "Get Objects",
+        "tags": [
+          "attack"
+        ]
+      }
+    },
+    "/api/v1/attack/objects/group/{attack_id}/names": {
+      "get": {
+        "description": "List a group's names, who uses each of them for whom, and other sources' entries that share one.",
+        "operationId": "get_group_names_api_v1_attack_objects_group__attack_id__names_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attack_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Z]{1,2}\\d{4}(\\.\\d{3})?$",
+              "title": "Attack Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{1,3}\\.\\d{1,3}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupNames"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Group Names",
         "tags": [
           "attack"
         ]
