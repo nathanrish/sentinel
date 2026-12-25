@@ -436,7 +436,7 @@ As an operator, I want a proven restore, so that data loss is recoverable.
 Evidence for S6-02.1: the [drill of 24 December 2026](../operations/runbook.md#drill-of-24-december-2026).
 
 ### S6-03 Security review
-**Status:** In progress. One high risk is open: the hosted database has no automatic backup
+**Status:** In progress. One high risk is open until the hosted database has its first automatic backup
 
 As a maintainer, I want security checked before release, so that a public project is safe to run.
 
@@ -467,6 +467,21 @@ As a user, I want to work by keyboard and screen reader, so that the app is usab
 | --- | --- | --- |
 | S6-05.1 | e2e | Given each page, when an automated WCAG 2.1 AA check runs, then there are no violations |
 | S6-05.2 | e2e | Given only a keyboard, when a user searches and opens evidence, then every step is possible with visible focus |
+
+### S6-06 Daily backup
+**Status:** Done
+
+As an operator, I want a daily copy kept outside the database, so that losing the database does not lose the record
+of forecasts and first sightings.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| S6-06.1 | integration | Given several runs in a day, when they end, then there is one backup for that day, and only the newest 90 are kept |
+| S6-06.2 | integration | Given a backup, when restored to an empty database, then everything that cannot be collected again matches, history stays append-only, and the next collection loads the rest |
+| S6-06.3 | integration | Given a stored copy that differs from the original, when it is read back, then the backup fails and does not count |
+| S6-06.4 | integration | Given no recent backup, when the threshold passes, then an alert is exposed |
+| S6-06.5 | contract | Given Vercel's storage, when a backup is stored, then it is private, and can be read, listed and deleted |
+| S6-06.6 | ci | Given the released image, when it makes a backup, then PostgreSQL's own tool restores it |
 
 ## Slice 7: command center
 

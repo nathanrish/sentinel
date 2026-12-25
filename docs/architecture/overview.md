@@ -22,7 +22,7 @@ flowchart LR
 | Module | Owns | Milestone |
 | --- | --- | --- |
 | `platform` | Settings, database sessions, logging | M0 |
-| `provenance` | Sources, runs, raw records, events, entities, evidence, snapshots | M0 |
+| `provenance` | Sources, runs, raw records, events, entities, evidence, snapshots, backups | M0 |
 | `ingestion` | HTTP fetching, source adapters, collection use cases | M0 |
 | `intelligence` | Vulnerabilities and their queries | M0 |
 | `forecasting` | Datasets, models, the prediction ledger, scoring | M0 |

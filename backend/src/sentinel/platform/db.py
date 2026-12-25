@@ -1,5 +1,7 @@
 """Database engine, sessions and the declarative base."""
 
+from typing import Any
+
 from sqlalchemy import Connection, Engine, MetaData, create_engine, event, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.pool import NullPool
@@ -9,6 +11,8 @@ from sentinel.platform.config import Settings
 SessionFactory = sessionmaker[Session]
 
 READER_ROLE = "sentinel_reader"
+# In a model's `__table_args__`: every row can be collected or computed again, so backups leave them out.
+REBUILT: dict[str, Any] = {"info": {"rebuilt": True}}
 # Two migrations at once may both try to create the role, which belongs to the whole server.
 _CREATE_READER_ROLE = f"""
 DO $$ BEGIN

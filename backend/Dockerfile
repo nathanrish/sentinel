@@ -8,6 +8,10 @@ COPY src ./src
 RUN uv sync --locked --no-dev --no-editable
 
 FROM python:3.13-slim-trixie
+# Backups need pg_dump of the server's version or a later one.
+RUN apt-get update \
+  && apt-get install --yes --no-install-recommends postgresql-client-17 \
+  && rm -rf /var/lib/apt/lists/*
 RUN useradd --system --uid 10001 sentinel \
   && install --directory --owner sentinel /var/lib/sentinel
 WORKDIR /app

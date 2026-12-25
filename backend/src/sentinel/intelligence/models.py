@@ -29,7 +29,7 @@ from sqlalchemy.dialects.postgresql import ARRAY, BIGINT, JSONB, REAL, TEXT
 from sqlalchemy.orm import Mapped, mapped_column
 
 from sentinel.intelligence.domain import AttackRelationshipType, CvssScore, NvdAnalysis
-from sentinel.platform.db import Base
+from sentinel.platform.db import REBUILT, Base
 from sentinel.provenance.domain import Classification
 
 _Timestamp = DateTime(timezone=True)
@@ -117,6 +117,7 @@ class CveRecordRow(Base):
         Index("ix_cve_records_published_at", published_at.desc().nulls_last()),
         Index("ix_cve_records_search", text(_search_document()), postgresql_using="gin"),
         Index("ix_cve_records_cwe_ids", cwe_ids, postgresql_using="gin"),
+        REBUILT,
     )
 
 
@@ -127,6 +128,7 @@ class NvdBlockRow(Base):
     """NVD's analysis of up to 1,000 CVEs whose IDs differ only in the last three digits (ADR-022)."""
 
     __tablename__ = "nvd_blocks"
+    __table_args__ = REBUILT
 
     prefix: Mapped[str] = mapped_column(String(collation="C"), primary_key=True)
     # An entry of `nvd_entry` for each of the three digits.
@@ -154,7 +156,7 @@ class NvdSyncRow(Base):
     """How far the collection of NVD got. There is one row."""
 
     __tablename__ = "nvd_sync"
-    __table_args__ = (CheckConstraint("id = 1", name="single"),)
+    __table_args__ = (CheckConstraint("id = 1", name="single"), REBUILT)
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
     # The position in the first load, or null once that is complete.
@@ -166,6 +168,7 @@ class EpssDayRow(Base):
     """A daily EPSS file that was read (ADR-019)."""
 
     __tablename__ = "epss_days"
+    __table_args__ = REBUILT
 
     day: Mapped[date] = mapped_column(primary_key=True)
     model_version: Mapped[str]
@@ -177,6 +180,7 @@ class EpssBlockRow(Base):
     """The current scores of up to 1,000 CVEs whose IDs differ only in the last three digits."""
 
     __tablename__ = "epss_blocks"
+    __table_args__ = REBUILT
 
     # The CVE ID without those digits, which are the position in the arrays.
     prefix: Mapped[str] = mapped_column(String(collation="C"), primary_key=True)
@@ -188,6 +192,7 @@ class EpssChangeRow(Base):
     """A day on which the score of a CVE changed. The score is null if the source stopped giving one."""
 
     __tablename__ = "epss_changes"
+    __table_args__ = REBUILT
 
     cve_id: Mapped[str] = mapped_column(String(collation="C"), primary_key=True)
     day: Mapped[date] = mapped_column(primary_key=True)
@@ -198,6 +203,7 @@ class AttackReleaseRow(Base):
     """A release of ATT&CK that was loaded (ADR-020)."""
 
     __tablename__ = "attack_releases"
+    __table_args__ = REBUILT
 
     # Counts the loaded releases, oldest first.
     number: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
@@ -225,7 +231,7 @@ class _InReleases:
 
 class AttackObjectRow(_InReleases, Base):
     __tablename__ = "attack_objects"
-    __table_args__ = (UniqueConstraint("entity_id", "first_release"), Index(None, "attack_id"))
+    __table_args__ = (UniqueConstraint("entity_id", "first_release"), Index(None, "attack_id"), REBUILT)
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
     entity_id: Mapped[int] = mapped_column(ForeignKey("entities.id"))
@@ -249,6 +255,7 @@ class AttackReferenceRow(Base):
     """A report that ATT&CK cites. Most are cited many times."""
 
     __tablename__ = "attack_references"
+    __table_args__ = REBUILT
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
     content_sha256: Mapped[bytes] = mapped_column(unique=True)
@@ -270,6 +277,7 @@ class AttackRelationshipRow(_InReleases, Base):
         CheckConstraint(_one_of("type", AttackRelationshipType), name="type"),
         CheckConstraint(_one_of("classification", Classification), name="classification"),
         CheckConstraint("cardinality(reference_ids) > 0", name="evidence"),
+        REBUILT,
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)

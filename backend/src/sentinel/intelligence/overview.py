@@ -11,7 +11,7 @@ from sqlalchemy.orm import Mapped, Session, aliased, mapped_column
 from sentinel.intelligence.domain import Severity
 from sentinel.intelligence.models import CveRecordRow, EpssChangeRow, EpssDayRow, KevEntryRow
 from sentinel.intelligence.queries import current_epss
-from sentinel.platform.db import Base, SessionFactory
+from sentinel.platform.db import REBUILT, Base, SessionFactory
 
 # Change this whenever the shape of the overview changes. An older row is then no longer used.
 FORMAT = 1
@@ -25,7 +25,7 @@ RISES = 10
 
 class OverviewRow(Base):
     __tablename__ = "overviews"
-    __table_args__ = (CheckConstraint("id = 1", name="single_row"),)
+    __table_args__ = (CheckConstraint("id = 1", name="single_row"), REBUILT)
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
     format: Mapped[int]

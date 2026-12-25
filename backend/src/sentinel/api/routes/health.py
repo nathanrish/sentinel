@@ -18,10 +18,11 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["health"])
 
 
-class SourceAlert(BaseModel):
+class OperatorAlert(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    source_id: str
+    # The ID of a source, or "backup".
+    subject: str
     condition: AlertCondition
     last_success_at: datetime | None
     error_summary: str | None
@@ -49,7 +50,7 @@ def get_ready(session: SessionDep) -> Health:
 
 
 @router.get("/alerts")
-def get_alerts(session: SessionDep, settings: SettingsDep) -> list[SourceAlert]:
-    """List the sources that are out of date or failing. An empty list means that all is well."""
-    alerts = list_alerts(session, settings.kev_stale_after, datetime.now(UTC))
-    return [SourceAlert.model_validate(alert) for alert in alerts]
+def get_alerts(session: SessionDep, settings: SettingsDep) -> list[OperatorAlert]:
+    """List the sources and backups that are out of date or failing. An empty list means that all is well."""
+    alerts = list_alerts(session, settings.kev_stale_after, datetime.now(UTC), settings.backup_alert_after)
+    return [OperatorAlert.model_validate(alert) for alert in alerts]

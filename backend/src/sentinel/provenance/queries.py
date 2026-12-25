@@ -3,11 +3,13 @@
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from sqlalchemy import Select, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
 from sentinel.provenance.domain import AlertCondition, RunStatus, alert_condition, freshness
-from sentinel.provenance.models import Entity, Event, Evidence, RawRecord, Source, SourceRun
+from sentinel.provenance.models import Backup, Entity, Event, Evidence, RawRecord, Source, SourceRun
+
+BACKUP = "backup"
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,7 +33,8 @@ class EvidenceItem:
 
 @dataclass(frozen=True, slots=True)
 class Alert:
-    source_id: str
+    # The ID of a source, or `BACKUP`.
+    subject: str
     condition: AlertCondition
     last_success_at: datetime | None
     # What went wrong in the last run, if it failed.
@@ -49,8 +52,13 @@ def list_source_states(session: Session) -> list[SourceState]:
     ]
 
 
-def list_alerts(session: Session, stale_after: timedelta, now: datetime) -> list[Alert]:
-    """Every source that is out of date or failing. A worker that has stopped shows here too."""
+def list_alerts(
+    session: Session, stale_after: timedelta, now: datetime, backup_stale_after: timedelta | None = None
+) -> list[Alert]:
+    """Every source that is out of date or failing. A worker that has stopped shows here too.
+
+    With `backup_stale_after`, also a backup that is missing or older than that.
+    """
     alerts = []
     for state in list_source_states(session):
         since = state.last_success.finished_at if state.last_success else None
@@ -62,6 +70,11 @@ def list_alerts(session: Session, stale_after: timedelta, now: datetime) -> list
             alerts.append(
                 Alert(state.source.id, condition, since, failure.error_summary if failure else None)
             )
+    if backup_stale_after is not None:
+        taken_at = session.scalar(select(func.max(Backup.taken_at)))
+        condition = alert_condition(freshness(taken_at, backup_stale_after, now), last_run_failed=False)
+        if condition:
+            alerts.append(Alert(BACKUP, condition, taken_at, None))
     return alerts
 
 

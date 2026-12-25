@@ -59,7 +59,8 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | `collect kev`, `collect attack`, `collect cve`, `collect epss`, `collect nvd` | Collects one source once |
 | `forecast` | Scores finished weeks and issues the next forecast, if it is due |
 | `correct-forecast <id> "<explanation>"` | Attaches a correction to a forecast, which itself stays unchanged |
-| `alerts` | Lists sources that are out of date or failing, and exits with 1 if there are any |
+| `alerts` | Lists sources and backups that are out of date or failing, and exits with 1 if there are any |
+| `backup` | Stores a backup now, in the place that `SENTINEL_BACKUP_STORE` names |
 | `verify` | Checks that every stored payload is there and intact |
 | `backtest <file>` | Tests the model on a KEV catalogue file |
 
@@ -71,6 +72,9 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | `SENTINEL_API_USES_READER_ROLE` | `false` | Whether the API uses a database role that may only read. See the [runbook](../operations/runbook.md#limit-the-api-to-reading) |
 | `SENTINEL_SNAPSHOT_STORE` | `directory` | `directory` or `database`: where raw payloads are kept |
 | `SENTINEL_SNAPSHOT_DIR` | `var/snapshots` | The directory for them |
+| `SENTINEL_BACKUP_STORE` | `none` | `none`, `directory` or `vercel-blob`: where [daily backups](../operations/runbook.md#daily-backups) go |
+| `SENTINEL_BACKUP_DIR` | `var/backups` | The directory for them |
+| `SENTINEL_BACKUP_STALE_AFTER` | `PT48H` | Age at which a missing backup raises an alert |
 | `SENTINEL_KEV_URL` | CISA's GitHub mirror | The KEV catalogue in JSON |
 | `SENTINEL_KEV_INTERVAL` | `PT6H` | Time between collections |
 | `SENTINEL_KEV_STALE_AFTER` | `PT24H` | Age at which the data is shown as out of date |

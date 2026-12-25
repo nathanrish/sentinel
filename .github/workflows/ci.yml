@@ -40,6 +40,12 @@ jobs:
         run: uv run mypy
       - name: Module boundaries [S0-02.1, S0-02.2]
         run: uv run lint-imports
+      - name: Install the PostgreSQL tools of the server's version
+        run: |
+          sudo apt-get install --yes postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install --yes postgresql-client-17
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
       - name: Tests
         run: uv run pytest --cov=sentinel --cov-report=term
       - name: Stories and tests agree
@@ -109,5 +115,15 @@ jobs:
           for service in db api worker web; do
             test "$(docker compose exec -T "$service" id -u)" != 0
           done
+      - name: A backup made in the image can be restored [S6-06.6]
+        run: |
+          docker compose exec -T -e SENTINEL_BACKUP_STORE=directory -e SENTINEL_BACKUP_DIR=/tmp/backups \
+            worker sentinel backup
+          docker compose exec -T worker sh -c 'cat /tmp/backups/*.dump' > "$RUNNER_TEMP/sentinel.dump"
+          docker compose exec -T db createdb --username=sentinel restored
+          docker compose exec -T db pg_restore --username=sentinel --dbname=restored --no-owner --exit-on-error \
+            < "$RUNNER_TEMP/sentinel.dump"
+          docker compose exec -T db psql --username=sentinel --dbname=restored --tuples-only \
+            --command="SELECT version_num FROM alembic_version" | grep --quiet '[0-9]'
       - if: failure()
         run: docker compose logs

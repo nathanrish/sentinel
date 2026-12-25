@@ -6,7 +6,7 @@ Reviewed on 24 December 2026 for M0, by the development agent. No independent pe
 
 1. **The truth of what is shown.** A wrong or altered fact could steer a defender's decision.
 2. **The record of forecasts and evidence**, which must not change after the fact.
-3. **The database password**, the only secret.
+3. **The database password** and the token of the backup store, the only secrets.
 4. **Availability**, within what free hosting allows.
 
 All data is public. There are no accounts and no personal data.
@@ -31,7 +31,8 @@ All data is public. There are no accounts and no personal data.
 | A stolen password of the database | High | Kept in Vercel only, never logged, and scanned for in every commit | Controlled |
 | A vulnerable or malicious package | High | Lockfiles with hashes, a check of known vulnerabilities on every push and each week, few packages | Controlled for known ones |
 | A bad change reaches production | High | CI on every push. But a push to `main` deploys without waiting for it, and `main` is not protected | Accepted for M0: changes go through pull requests with passing CI |
-| Loss of the hosted database | High | A tested restore. But there is no automatic backup of the hosted database | Open: needs a place for backups |
+| Loss of the hosted database | High | A daily backup outside Supabase, read back after each upload, with an alert if it is missing, and a tested restore | Controlled once the first hosted backup has succeeded |
+| Loss or takeover of the Vercel account, which holds the site and the backups | Medium | Supabase still has the live data. The API and the worker hold a token that can delete backups | Accepted: chosen by the product owner over a second place with the database password |
 | Someone reads the hosted site without permission | Medium | Vercel Authentication. The data is public | Controlled |
 | Too many or expensive requests | Medium | Limits on pages and query lengths, a statement timeout of 30 seconds, and no public access. There is no rate limit | Accepted while access is private |
 | Script injected into the web app | Medium | A content security policy that allows only the app's own files, and links to sources open only as `https` or `http` | Controlled |
