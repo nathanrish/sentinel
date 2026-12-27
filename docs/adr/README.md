@@ -29,3 +29,5 @@ accepted. Later decisions are recorded here.
 | [032](032-research-outside-the-application.md) | Models are trained outside the application | Accepted |
 | [033](033-forecasts-for-new-cves.md) | Forecasts for new CVEs, stored by day and not shown yet | Accepted |
 | [034](034-scenarios.md) | Scenarios state their assumptions and are kept in versions | Accepted |
+| [035](035-effect-estimation.md) | Effects are estimated only where a causal graph identifies them | Accepted |
+| [036](036-tabletop-exercises.md) | Tabletop exercises stay abstract | Accepted |

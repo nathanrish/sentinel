@@ -15,7 +15,7 @@ As an analyst, I want assumptions recorded, so that a scenario can be challenged
 | C1-01.4 | integration | Given a stranger, when scenarios are read, or a viewer, when one is saved, then this is refused |
 
 ### C2-01 Effect estimation
-**Status:** Planned
+**Status:** Done
 
 As a researcher, I want identified effects only, so that correlation is not sold as cause.
 
@@ -38,7 +38,7 @@ As a defender, I want to compare patching, segmentation and monitoring, so that 
 | C3-01.4 | unit | Given a result, when an assumption goes to either end of its range, then the result says which plan is best then and what keeping the first one costs |
 
 ### C4-01 Abstract tabletop simulator
-**Status:** Planned
+**Status:** In progress
 
 As a defender, I want abstract simulations, so that I can plan without attack instructions.
 

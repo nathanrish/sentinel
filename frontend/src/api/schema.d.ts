@@ -215,6 +215,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/exercises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Exercises
+         * @description List the tabletop exercises.
+         */
+        get: operations["list_exercises_api_v1_exercises_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exercises/{exercise_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Run Exercise
+         * @description Simulate an exercise many times, and give one run to play through.
+         */
+        get: operations["run_exercise_api_v1_exercises__exercise_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/forecasts/kev-weekly": {
         parameters: {
             query?: never;
@@ -1110,6 +1150,18 @@ export interface components {
             /** Weaknesses */
             weaknesses: components["schemas"]["WeaknessClaim"][];
         };
+        /**
+         * DayRange
+         * @description An average number of days.
+         */
+        DayRange: {
+            /** High */
+            high: number;
+            /** Likely */
+            likely: number;
+            /** Low */
+            low: number;
+        };
         /** DefencePlan */
         DefencePlan: {
             /** Cost */
@@ -1138,6 +1190,7 @@ export interface components {
         };
         /**
          * End
+         * @description A point of a range.
          * @enum {string}
          */
         End: "low" | "likely" | "high";
@@ -1203,6 +1256,11 @@ export interface components {
              */
             rises_since: string;
         };
+        /**
+         * EventKind
+         * @enum {string}
+         */
+        EventKind: "entered" | "noticed" | "stopped" | "goal_reached";
         /** EvidenceEntry */
         EvidenceEntry: {
             classification: components["schemas"]["Classification"];
@@ -1226,6 +1284,83 @@ export interface components {
             source_name: string;
             /** Source Url */
             source_url: string;
+        };
+        /** Exercise */
+        Exercise: {
+            /** Assumptions */
+            assumptions: components["schemas"]["Assumption"][];
+            /** Goal */
+            goal: string;
+            /** Id */
+            id: string;
+            response: components["schemas"]["Timing"];
+            /** Situation */
+            situation: string;
+            /** Stages */
+            stages: components["schemas"]["Stage"][];
+            /** Title */
+            title: string;
+        };
+        /** ExerciseEvent */
+        ExerciseEvent: {
+            /** Day */
+            day: number;
+            kind: components["schemas"]["EventKind"];
+            /** Stage */
+            stage: string;
+        };
+        /** ExerciseOutcome */
+        ExerciseOutcome: {
+            /** Median Days */
+            median_days: number | null;
+            /** Noticed */
+            noticed: {
+                [key: string]: number;
+            };
+            /** Stopped */
+            stopped: number;
+        };
+        /** ExerciseRun */
+        ExerciseRun: {
+            exercise: components["schemas"]["Exercise"];
+            /**
+             * Kind
+             * @default scenario
+             * @constant
+             */
+            kind: "scenario";
+            /** Model Assumptions */
+            model_assumptions: string[];
+            outcome: components["schemas"]["ExerciseOutcome"];
+            /** Runs */
+            runs: number;
+            /** Seed */
+            seed: number;
+            /** Shifts */
+            shifts: components["schemas"]["ExerciseShift"][];
+            /** Timeline */
+            timeline: components["schemas"]["ExerciseEvent"][];
+        };
+        /**
+         * ExerciseShift
+         * @description The outcome if everything that rests on one assumption is at one end of its range.
+         */
+        ExerciseShift: {
+            /** Assumption */
+            assumption: string;
+            end: components["schemas"]["End"];
+            outcome: components["schemas"]["ExerciseOutcome"];
+        };
+        /** ExerciseSummary */
+        ExerciseSummary: {
+            /** Goal */
+            goal: string;
+            /** Id */
+            id: string;
+            /** Situation */
+            situation: string;
+            /** Title */
+            title: string;
         };
         /**
          * ExploitedCve
@@ -1942,6 +2077,19 @@ export interface components {
             /** Source Version */
             source_version: string | null;
         };
+        /** Stage */
+        Stage: {
+            /** Id */
+            id: string;
+            lasts: components["schemas"]["Timing"];
+            /** Name */
+            name: string;
+            noticed_after: components["schemas"]["Timing"];
+            /** Questions */
+            questions: string[];
+            /** Signs */
+            signs: string;
+        };
         /** StatusChange */
         StatusChange: {
             /** At */
@@ -2008,6 +2156,12 @@ export interface components {
             loss: components["schemas"]["AmountRange"];
             /** Name */
             name: string;
+        };
+        /** Timing */
+        Timing: {
+            /** Assumption */
+            assumption: string;
+            days: components["schemas"]["DayRange"];
         };
         /** TrackRecord */
         TrackRecord: {
@@ -2563,6 +2717,69 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CertificatePage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_exercises_api_v1_exercises_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseSummary"][];
+                };
+            };
+        };
+    };
+    run_exercise_api_v1_exercises__exercise_id__get: {
+        parameters: {
+            query?: {
+                /** @description The same seed gives the same run */
+                seed?: number;
+            };
+            header?: never;
+            path: {
+                exercise_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseRun"];
                 };
             };
             /** @description Not Found */

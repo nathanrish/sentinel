@@ -13,9 +13,9 @@ from sentinel.api.access import AnalystDep, ViewerDep, WriterDep, action_name
 from sentinel.api.dependencies import SessionDep
 from sentinel.api.errors import Problem
 from sentinel.scenarios import planner, store
-from sentinel.scenarios.domain import Assumption, Scenario, Statement
+from sentinel.scenarios.domain import Assumption, End, Scenario, Statement
 from sentinel.scenarios.example import EXAMPLE
-from sentinel.scenarios.planner import End, LimitKind
+from sentinel.scenarios.planner import LimitKind
 
 router = APIRouter(prefix="/scenarios", tags=["scenarios"])
 

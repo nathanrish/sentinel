@@ -4,7 +4,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
-from sentinel.scenarios.domain import Scenario
+from sentinel.scenarios.domain import End, Scenario
 
 # What every result assumes, whatever the scenario says.
 MODEL_ASSUMPTIONS = (
@@ -15,12 +15,6 @@ MODEL_ASSUMPTIONS = (
 )
 # Sums and products of decimals miss by about this share.
 _ROUNDING = 1e-9
-
-
-class End(StrEnum):
-    LOW = "low"
-    LIKELY = "likely"
-    HIGH = "high"
 
 
 class LimitKind(StrEnum):

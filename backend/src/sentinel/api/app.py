@@ -13,6 +13,7 @@ from sentinel.api.routes import (
     accounts,
     attack,
     certificates,
+    exercises,
     forecasts,
     graph,
     health,
@@ -84,6 +85,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         certificates,
         forecasts,
         scenarios,
+        exercises,
     ):
         app.include_router(module.router, prefix=API_PREFIX)
     return app
