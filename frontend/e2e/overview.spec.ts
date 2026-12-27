@@ -16,6 +16,8 @@ const PAGES = [
   ["/forecast", "KEV forecast"],
   ["/scenarios", "Defence scenarios"],
   ["/exercises", "Tabletop exercises"],
+  ["/blog", "Blog"],
+  ["/blog/how-large-a-quantum-computer-breaks-rsa", "How large a quantum computer"],
   ["/sources", "Sources"],
 ] as const;
 

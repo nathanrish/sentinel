@@ -32,3 +32,4 @@ accepted. Later decisions are recorded here.
 | [035](035-effect-estimation.md) | Effects are estimated only where a causal graph identifies them | Accepted |
 | [036](036-tabletop-exercises.md) | Tabletop exercises stay abstract | Accepted |
 | [037](037-quantum-exposure.md) | Quantum exposure is judged from names, and unknown is never safe | Accepted |
+| [038](038-research-blog.md) | Blog articles are typed content that must cite | Accepted |
