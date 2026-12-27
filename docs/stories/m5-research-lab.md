@@ -15,7 +15,7 @@ As a maintainer, I want generated code isolated, so that it cannot harm the plat
 | L1-01.4 | integration | Given a program and its files, when it runs, then its output, errors, exit code and exact image are recorded, and a broken sandbox is never taken for a result |
 
 ### L2-01 Experiment record
-**Status:** Planned
+**Status:** Done
 
 As a researcher, I want complete experiment records, so that results can be repeated.
 
@@ -37,7 +37,7 @@ As a researcher, I want agents to propose and implement models, so that more ide
 | L3-01.3 | unit | Given the model provider, when changed, then only its adapter changes, and an open-weight model is supported |
 
 ### L4-01 Independent evaluator
-**Status:** Planned
+**Status:** Done
 
 As a maintainer, I want evaluation separate from authorship, so that no agent grades itself.
 
@@ -46,6 +46,7 @@ As a maintainer, I want evaluation separate from authorship, so that no agent gr
 | L4-01.1 | integration | Given a candidate, when evaluated, then its author cannot see or change the held-out data |
 | L4-01.2 | integration | Given a model with deliberate leakage, when evaluated, then it is rejected |
 | L4-01.3 | integration | Given a deliberately weak model, when evaluated, then it is rejected and recorded |
+| L4-01.4 | integration | Given earlier experiments on the same outcomes, when another is evaluated, then they are counted and it needs clearer evidence |
 
 ### L5-01 Model registry and promotion
 **Status:** Planned

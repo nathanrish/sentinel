@@ -1,3 +1,5 @@
+import os
+import subprocess
 import uuid
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
@@ -13,12 +15,14 @@ from sentinel.api.access import SESSION_COOKIE
 from sentinel.api.app import create_app
 from sentinel.ingestion.domain import FetchError
 from sentinel.ingestion.service import CollectionResult, CollectionService, kev_source
+from sentinel.lab.sandbox import Sandbox
 from sentinel.platform.config import Settings
 from sentinel.platform.db import SessionFactory
 from sentinel.provenance.snapshots import FileSnapshotStore
 
 SAME_ORIGIN = {"Sec-Fetch-Site": "same-origin"}
 SignIn = Callable[..., uuid.UUID]
+SANDBOX_IMAGE = "python:3.13-slim-trixie"
 
 
 class StubFetcher:
@@ -90,3 +94,27 @@ def sign_in(secure_client: TestClient, session_factory: SessionFactory, add_acco
         return account_id
 
     return _sign_in
+
+
+def docker(*arguments: str) -> str:
+    done = subprocess.run(  # noqa: S603
+        ["docker", *arguments],  # noqa: S607
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=300,
+    )
+    return done.stdout
+
+
+@pytest.fixture(scope="session")
+def sandbox() -> Sandbox:
+    """A real one. Where there is no Docker, its tests are skipped, but never in CI."""
+    try:
+        if not docker("images", "--quiet", SANDBOX_IMAGE):
+            docker("pull", "--quiet", SANDBOX_IMAGE)
+    except (OSError, subprocess.SubprocessError):
+        if os.environ.get("CI"):
+            raise
+        pytest.skip("Docker is not running")
+    return Sandbox(SANDBOX_IMAGE)
