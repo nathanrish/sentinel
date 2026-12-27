@@ -19,6 +19,20 @@ As a researcher, I want the probability that a CVE enters KEV within 30 days of 
 | P1-01.5 | unit | Given a day without an archive, when the dataset is built, then its CVEs are left out and counted |
 | P1-01.6 | unit | Given the same archives, when built twice, then the dataset has the same SHA-256 |
 
+### P1-02 Forecasts for new CVEs
+**Status:** In progress
+
+As a researcher, I want the winning model to forecast each day's new CVEs before their outcome, so that its numbers are tested on data that nobody has seen. No screen or API shows them until they have proved themselves.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| P1-02.1 | unit | Given a trained model, when it is exported and evaluated without scikit-learn, then every probability is the same |
+| P1-02.2 | integration | Given a day whose files are complete, when the update runs, then each of its new CVEs has one forecast, from what was known at the cutoff |
+| P1-02.3 | integration | Given an issued day, when the update runs again or a row is changed, then the forecasts stay as they were |
+| P1-02.4 | integration | Given files that are missing or KEV that is out of date, when 12 hours have passed since the cutoff, then the day is recorded as withheld, with the reason, and is never forecast later |
+| P1-02.5 | integration | Given a day whose day 30 has passed, when KEV is next collected, then the model, calibrated EPSS and the base rate are scored on the same CVEs |
+| P1-02.6 | integration | Given a day whose day 30 has not passed, when the update runs, then it is not scored |
+
 ### P2-01 EPSS comparison
 **Status:** Done
 
