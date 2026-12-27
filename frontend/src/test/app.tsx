@@ -263,6 +263,7 @@ export const neighbours: GraphNeighbours = {
           relation: "exploitation_technique",
           direction: "outgoing",
           node: { type: "technique", key: "T1190", name: "Exploit Public-Facing Application" },
+          reviews: [],
           statements: [
             {
               source_name: "CTID mappings",
@@ -376,6 +377,7 @@ function isReply(value: unknown): value is Reply {
 /** Answer API calls by path. Returns the addresses that were requested. */
 export function stubApi(overrides: Record<string, Handler> = {}): URL[] {
   const handlers: Record<string, Handler> = {
+    "/api/v1/session": { member: null, sign_in: false },
     "/api/v1/sources": [source],
     "/api/v1/sources/cisa-kev/runs": [],
     "/api/v1/forecasts/kev-weekly": forecastOverview,

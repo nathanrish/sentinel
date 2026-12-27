@@ -22,7 +22,7 @@ again. Copying it every day would use more than the 5 GB that the free plan lets
 - A backup older than 48 hours raises an alert.
 
 ## Consequences
-- A backup of the full trial database takes 1.5 seconds and 0.9 MB, so 90 of them use about a tenth of the free 1 GB.
+- The first hosted backup took 3 seconds and 2.6 MB, so 90 of them use about a quarter of the free 1 GB.
 - At most a day of first sightings is lost. After a restore, the collectors load the rest, which takes about two days
   on the free host because of NVD's limits.
 - EPSS history older than `SENTINEL_EPSS_BACKFILL_DAYS` comes back only if that setting covers it.

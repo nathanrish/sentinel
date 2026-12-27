@@ -91,6 +91,18 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | `SENTINEL_EPSS_BACKFILL_DAYS` | `90` | Days of EPSS history that the first collection reads |
 | `SENTINEL_NVD_ENABLED` | `true` | Whether `run` and `update` collect NVD |
 | `SENTINEL_LOG_LEVEL` | `INFO` | Log level |
+| `SENTINEL_GOOGLE_CLIENT_ID`, `SENTINEL_GOOGLE_CLIENT_SECRET` | none | The app at Google that people sign in with. Without them there is no sign-in |
+| `SENTINEL_PUBLIC_URL` | none | Where people open the site, without a slash at the end. Needed for sign-in |
+| `SENTINEL_FIRST_ADMINISTRATOR` | none | The Google address of the person who becomes administrator while there is none |
+
+### Set up sign-in
+
+1. In the [Google Cloud console](https://console.cloud.google.com/auth/overview), create a project. Under "Google Auth
+   Platform", press "Get started", and choose "External" as the audience. No review by Google is needed.
+2. Under "Clients", create one of the type "Web application". Its authorised redirect address is the site's address
+   followed by `/api/v1/sign-in/google`, letter for letter.
+3. Put the client's ID and secret, the site's address and the first administrator in the four settings above.
+4. The first administrator turns on [2-Step Verification](https://myaccount.google.com/security) and signs in.
 
 ## Hosted deployment
 
@@ -107,7 +119,8 @@ only:
 | `SENTINEL_CVE_DATABASE_LIMIT_MB` | `450`. Supabase makes a free database read-only at 500 MB |
 | `SENTINEL_EPSS_BACKFILL_DAYS` | `200`, which includes the model change of June 2026 |
 
-Keep Vercel Authentication set to "All Deployments". It is the only access control until M1.
+Sign-in also needs the four settings above. Keep Vercel Authentication set to "All Deployments": reading needs no
+account.
 
 ## Change the database
 

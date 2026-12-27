@@ -51,7 +51,7 @@ As an operator, I want health endpoints, so that I can tell a dead process from 
 | S0-04.3 | integration | Given an unreachable database, when `/api/v1/ready` is called, then it returns 503 and reveals no connection details |
 | S0-04.4 | integration | Given an unknown resource or invalid parameter, when it is requested, then the error is a problem-details document with a request ID |
 | S0-04.5 | integration | Given any response, when headers are read, then the security headers are present |
-| S0-04.6 | integration | Given the published API description, when its operations are listed, then every one is a GET |
+| S0-04.6 | integration | Given the published API description, when a stranger tries each operation that is not a GET, then every one returns 401 |
 
 ### S0-05 Web application shell
 **Status:** Done
@@ -436,7 +436,7 @@ As an operator, I want a proven restore, so that data loss is recoverable.
 Evidence for S6-02.1: the [drill of 24 December 2026](../operations/runbook.md#drill-of-24-december-2026).
 
 ### S6-03 Security review
-**Status:** In progress. One high risk is open until the hosted database has its first automatic backup
+**Status:** Done
 
 As a maintainer, I want security checked before release, so that a public project is safe to run.
 
@@ -469,7 +469,7 @@ As a user, I want to work by keyboard and screen reader, so that the app is usab
 | S6-05.2 | e2e | Given only a keyboard, when a user searches and opens evidence, then every step is possible with visible focus |
 
 ### S6-06 Daily backup
-**Status:** In progress. Done once the hosted site has stored a backup
+**Status:** Done
 
 As an operator, I want a daily copy kept outside the database, so that losing the database does not lose the record
 of forecasts and first sightings.

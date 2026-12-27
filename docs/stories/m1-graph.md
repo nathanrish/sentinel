@@ -17,7 +17,7 @@ What M0 taught, and what it changes:
 Order: G2-03, G2-04, G2-01, G4-01, G4-02, G3-01, G2-02, G2-05, G1-01, G5-01, G6-01.
 
 ### G1-01 Accounts and roles
-**Status:** Planned
+**Status:** Done
 
 As an administrator, I want named users with roles, so that edits are attributable.
 
@@ -25,8 +25,16 @@ As an administrator, I want named users with roles, so that edits are attributab
 | --- | --- | --- |
 | G1-01.1 | integration | Given no session, when a write is attempted, then it returns 401 |
 | G1-01.2 | integration | Given a viewer, when they attempt an analyst action, then it returns 403 and is audited |
-| G1-01.3 | integration | Given an administrator without a second factor, when they sign in, then they must enrol one before continuing |
+| G1-01.3 | integration | Given no administrator, when the person with the configured address signs in, then they become one, and anybody else becomes a viewer |
 | G1-01.4 | integration | Given a cross-site request, when it attempts a write, then it is refused |
+| G1-01.5 | integration | Given an administrator, when they change a role, then it counts at once and is recorded, and the last administrator cannot be demoted |
+| G1-01.6 | integration | Given a session that expired or was ended, or a disabled account, when it is used, then it is refused, and the database holds no usable token |
+| G1-01.7 | integration | Given an answer from Google, when it is forged, expired, meant for another app or attempt, or replayed in another browser, then nobody is signed in |
+| G1-01.8 | integration | Given a server without Google's settings, when somebody tries to sign in, then it returns 404 and reading works as before |
+| G1-01.9 | ui | Given a visitor, when they open any page, then they can sign in, see their name and role, and sign out |
+
+The second factor is Google's, because an unverified app is not told whether one was used. See
+[ADR-030](../adr/030-sign-in-with-google.md).
 
 ### G2-01 Entity resolution
 **Status:** Done
@@ -134,7 +142,7 @@ As an analyst, I want to see and explore the graph, so that I can find connectio
 | G4-02.4 | ui | Given a list that was cut, when drawn, then the number of missing links is shown |
 
 ### G5-01 Analyst notes and disputes
-**Status:** Planned
+**Status:** In progress
 
 As an analyst, I want to mark links supported or disputed, so that judgement is recorded.
 
@@ -142,6 +150,8 @@ As an analyst, I want to mark links supported or disputed, so that judgement is 
 | --- | --- | --- |
 | G5-01.1 | integration | Given a dispute, when saved, then author, time and reason are stored and the source record is unchanged |
 | G5-01.2 | ui | Given a disputed link, when drawn, then the dispute is visible |
+| G5-01.3 | integration | Given two analysts who disagree, when one changes or withdraws a verdict, then the other's stands and the old one stays on record |
+| G5-01.4 | integration | Given a link that no source states, or a verdict without a reason, when it is sent, then it is refused |
 
 ### G6-01 Second-tier sources
 **Status:** Planned

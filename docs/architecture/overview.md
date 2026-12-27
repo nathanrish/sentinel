@@ -8,7 +8,7 @@ flowchart LR
   src[Public sources] --> worker
   subgraph backend [Python package: sentinel]
     worker[Worker: scheduled collectors]
-    api[API: read-only HTTP]
+    api[API: HTTP, writes only by role]
   end
   worker --> snap[(Snapshot store: raw payloads)]
   worker --> db[(PostgreSQL)]
@@ -23,6 +23,7 @@ flowchart LR
 | --- | --- | --- |
 | `platform` | Settings, database sessions, logging | M0 |
 | `provenance` | Sources, runs, raw records, events, entities, evidence, snapshots, backups | M0 |
+| `accounts` | People, roles, sessions, sign-in with Google, the audit log | M1 |
 | `ingestion` | HTTP fetching, source adapters, collection use cases | M0 |
 | `intelligence` | Vulnerabilities and their queries | M0 |
 | `forecasting` | Datasets, models, the prediction ledger, scoring | M0 |
@@ -35,7 +36,7 @@ flowchart LR
 `api` and `worker` are the outer layer and may use any module. Dependencies then point one way:
 
 ```text
-api, worker  >  ingestion, forecasting  >  intelligence  >  provenance  >  platform
+api, worker  >  ingestion, forecasting  >  intelligence  >  provenance, accounts  >  platform
 ```
 
 Files named `domain.py` hold business rules and import no framework, database or HTTP library.

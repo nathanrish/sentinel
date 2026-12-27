@@ -78,3 +78,12 @@ GRANT sentinel_reader TO sentinel_app;  -- the user in SENTINEL_DATABASE_URL
 ```
 
 The next `alembic upgrade head` gives the role its rights. Only then turn the setting on.
+
+## Accounts
+
+Administrators change roles with `PUT /api/v1/accounts/{id}/role` and see everybody at `GET /api/v1/accounts`. There
+is no page for it yet. The table `audit_entries` lists changes and refusals.
+
+To shut a person out at once, run `UPDATE accounts SET disabled_at = now() WHERE email = '...'` as the database's
+owner. Their sessions stop working with it. If that was the last administrator, the person in
+`SENTINEL_FIRST_ADMINISTRATOR` becomes one at their next sign-in.

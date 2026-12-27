@@ -738,6 +738,30 @@
         "title": "CountedEntity",
         "type": "object"
       },
+      "CurrentSession": {
+        "properties": {
+          "member": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SessionMember"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sign_in": {
+            "title": "Sign In",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "member",
+          "sign_in"
+        ],
+        "title": "CurrentSession",
+        "type": "object"
+      },
       "CveDetail": {
         "description": "The CVE List's record of a CVE.",
         "properties": {
@@ -1385,6 +1409,13 @@
           "relation": {
             "$ref": "#/components/schemas/Relation"
           },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/GraphReview"
+            },
+            "title": "Reviews",
+            "type": "array"
+          },
           "statements": {
             "items": {
               "$ref": "#/components/schemas/GraphStatement"
@@ -1397,7 +1428,8 @@
           "relation",
           "direction",
           "node",
-          "statements"
+          "statements",
+          "reviews"
         ],
         "title": "GraphLink",
         "type": "object"
@@ -1473,6 +1505,35 @@
           "url"
         ],
         "title": "GraphReport",
+        "type": "object"
+      },
+      "GraphReview": {
+        "description": "An analyst's verdict on a link.",
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict"
+          }
+        },
+        "required": [
+          "verdict",
+          "reason",
+          "author",
+          "at"
+        ],
+        "title": "GraphReview",
         "type": "object"
       },
       "GraphSection": {
@@ -1763,6 +1824,24 @@
         "title": "LandscapeWeek",
         "type": "object"
       },
+      "LinkEnd": {
+        "properties": {
+          "key": {
+            "maxLength": 30,
+            "title": "Key",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/NodeType"
+          }
+        },
+        "required": [
+          "type",
+          "key"
+        ],
+        "title": "LinkEnd",
+        "type": "object"
+      },
       "MainScore": {
         "description": "The issuer's score if it gave one, otherwise another provider's.",
         "properties": {
@@ -1822,6 +1901,41 @@
         "title": "MatrixTechnique",
         "type": "object"
       },
+      "MemberOut": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        "required": [
+          "name",
+          "role",
+          "id",
+          "email"
+        ],
+        "title": "MemberOut",
+        "type": "object"
+      },
       "MergeMethod": {
         "enum": [
           "spelling",
@@ -1877,6 +1991,37 @@
           "name"
         ],
         "title": "NamedEntity",
+        "type": "object"
+      },
+      "NewReview": {
+        "properties": {
+          "end": {
+            "$ref": "#/components/schemas/LinkEnd"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "relation": {
+            "$ref": "#/components/schemas/Relation"
+          },
+          "start": {
+            "$ref": "#/components/schemas/LinkEnd"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict"
+          }
+        },
+        "required": [
+          "start",
+          "relation",
+          "end",
+          "verdict",
+          "reason"
+        ],
+        "title": "NewReview",
         "type": "object"
       },
       "NodeType": {
@@ -2188,6 +2333,28 @@
         "title": "Relation",
         "type": "string"
       },
+      "Role": {
+        "description": "Each role may do all that the ones before it may.",
+        "enum": [
+          "viewer",
+          "analyst",
+          "administrator"
+        ],
+        "title": "Role",
+        "type": "string"
+      },
+      "RoleChange": {
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        "required": [
+          "role"
+        ],
+        "title": "RoleChange",
+        "type": "object"
+      },
       "Run": {
         "properties": {
           "error_code": {
@@ -2360,6 +2527,23 @@
           "vector"
         ],
         "title": "Score",
+        "type": "object"
+      },
+      "SessionMember": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        "required": [
+          "name",
+          "role"
+        ],
+        "title": "SessionMember",
         "type": "object"
       },
       "Severity": {
@@ -2778,6 +2962,15 @@
         "title": "VendorPage",
         "type": "object"
       },
+      "Verdict": {
+        "enum": [
+          "supported",
+          "disputed",
+          "withdrawn"
+        ],
+        "title": "Verdict",
+        "type": "string"
+      },
       "VulnerabilityDetail": {
         "properties": {
           "cve_id": {
@@ -3040,6 +3233,144 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/accounts": {
+      "get": {
+        "operationId": "list_accounts_api_v1_accounts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MemberOut"
+                  },
+                  "title": "Response List Accounts Api V1 Accounts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "List Accounts",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/role": {
+      "put": {
+        "operationId": "change_role_api_v1_accounts__account_id__role_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Role",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
     "/api/v1/alerts": {
       "get": {
         "description": "List the sources and backups that are out of date or failing. An empty list means that all is well.",
@@ -3698,6 +4029,78 @@
         ]
       }
     },
+    "/api/v1/graph/reviews": {
+      "post": {
+        "description": "Say whether a link holds. This replaces your last verdict on the link, which stays on record.",
+        "operationId": "review_link_api_v1_graph_reviews_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewReview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphReview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review Link",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
     "/api/v1/graph/{node_type}/{key}": {
       "get": {
         "description": "List what is one step away from a node, by type, with what each source says about the link.",
@@ -3866,6 +4269,144 @@
         "summary": "Get Ready",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/session": {
+      "delete": {
+        "operationId": "sign_out_api_v1_session_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "Sign Out",
+        "tags": [
+          "accounts"
+        ]
+      },
+      "get": {
+        "description": "Who is signed in.",
+        "operationId": "read_session_api_v1_session_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentSession"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Session",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/v1/sign-in": {
+      "get": {
+        "description": "Send the browser to Google.",
+        "operationId": "start_api_v1_sign_in_get",
+        "responses": {
+          "303": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "summary": "Start",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/v1/sign-in/google": {
+      "get": {
+        "description": "Take Google's answer and start a session.",
+        "operationId": "finish_api_v1_sign_in_google_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "code",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 2000,
+              "title": "Code",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "State",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Finish",
+        "tags": [
+          "accounts"
         ]
       }
     },
