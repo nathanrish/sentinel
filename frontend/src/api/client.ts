@@ -51,6 +51,12 @@ export type ExerciseSummary = components["schemas"]["ExerciseSummary"];
 export type ExerciseRun = components["schemas"]["ExerciseRun"];
 export type ExerciseEvent = components["schemas"]["ExerciseEvent"];
 export type Run = components["schemas"]["Run"];
+export type StandardsCatalogue = components["schemas"]["StandardsCatalogue"];
+export type QuantumStandard = components["schemas"]["QuantumStandard"];
+export type QuantumDeadline = components["schemas"]["QuantumDeadline"];
+export type AlgorithmExposure = components["schemas"]["AlgorithmExposure"];
+export type Exposure = components["schemas"]["Exposure"];
+export type Purpose = components["schemas"]["Purpose"];
 
 export class ApiError extends Error {
   constructor(
@@ -232,6 +238,10 @@ export const api = {
         signal,
       }),
     ),
+  quantumStandards: (signal: AbortSignal) =>
+    unwrap(client.GET("/api/v1/quantum/standards", { signal })),
+  quantumExposure: (names: string[], signal: AbortSignal) =>
+    unwrap(client.GET("/api/v1/quantum/exposure", { params: { query: { name: names } }, signal })),
   sources: (signal: AbortSignal) => unwrap(client.GET("/api/v1/sources", { signal })),
   runs: (sourceId: string, signal: AbortSignal) =>
     unwrap(
