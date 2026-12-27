@@ -2158,6 +2158,81 @@
         "title": "Forecast",
         "type": "object"
       },
+      "ForecastEvidence": {
+        "properties": {
+          "licence": {
+            "title": "Licence",
+            "type": "string"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At"
+          },
+          "same_data": {
+            "title": "Same Data",
+            "type": "boolean"
+          },
+          "same_forecast": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Same Forecast"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "snapshot_sha256": {
+            "title": "Snapshot Sha256",
+            "type": "string"
+          },
+          "source_name": {
+            "title": "Source Name",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "source_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Version"
+          }
+        },
+        "required": [
+          "source_name",
+          "source_url",
+          "licence",
+          "retrieved_at",
+          "source_version",
+          "snapshot_sha256",
+          "size_bytes",
+          "same_data",
+          "same_forecast"
+        ],
+        "title": "ForecastEvidence",
+        "type": "object"
+      },
       "ForecastOverview": {
         "properties": {
           "calibration": {
@@ -2719,6 +2794,61 @@
           "listed"
         ],
         "title": "KevSummary",
+        "type": "object"
+      },
+      "KnownSource": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At"
+          },
+          "snapshot_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Sha256"
+          },
+          "source_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Version"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "retrieved_at",
+          "source_version",
+          "snapshot_sha256"
+        ],
+        "title": "KnownSource",
         "type": "object"
       },
       "LandscapeWeek": {
@@ -3800,6 +3930,57 @@
         ],
         "title": "Relation",
         "type": "string"
+      },
+      "Replay": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "forecasts": {
+            "items": {
+              "$ref": "#/components/schemas/Forecast"
+            },
+            "title": "Forecasts",
+            "type": "array"
+          },
+          "kev_entries": {
+            "title": "Kev Entries",
+            "type": "integer"
+          },
+          "kev_weeks": {
+            "items": {
+              "$ref": "#/components/schemas/WeeklyCount"
+            },
+            "title": "Kev Weeks",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/KnownSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "withheld": {
+            "items": {
+              "$ref": "#/components/schemas/WithheldWeek"
+            },
+            "title": "Withheld",
+            "type": "array"
+          }
+        },
+        "required": [
+          "at",
+          "sources",
+          "kev_entries",
+          "kev_weeks",
+          "forecasts",
+          "withheld"
+        ],
+        "title": "Replay",
+        "type": "object"
       },
       "Role": {
         "description": "Each role may do all that the ones before it may.",
@@ -5164,6 +5345,25 @@
         "title": "WeaknessClaim",
         "type": "object"
       },
+      "WeeklyCount": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week_start",
+          "count"
+        ],
+        "title": "WeeklyCount",
+        "type": "object"
+      },
       "Withheld": {
         "properties": {
           "reason": {
@@ -5181,6 +5381,36 @@
           "reason"
         ],
         "title": "Withheld",
+        "type": "object"
+      },
+      "WithheldWeek": {
+        "properties": {
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week_start",
+          "model_version",
+          "recorded_at",
+          "reason"
+        ],
+        "title": "WithheldWeek",
         "type": "object"
       },
       "YearMargin": {
@@ -6244,6 +6474,130 @@
         ]
       }
     },
+    "/api/v1/forecasts/{forecast_id}/evidence": {
+      "get": {
+        "description": "The file that a forecast was made from, and whether it still gives the same forecast.",
+        "operationId": "get_forecast_evidence_api_v1_forecasts__forecast_id__evidence_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "forecast_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Forecast Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastEvidence"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Forecast Evidence",
+        "tags": [
+          "forecasts"
+        ]
+      }
+    },
+    "/api/v1/forecasts/{forecast_id}/evidence/file": {
+      "get": {
+        "description": "The file itself, byte for byte as it was fetched.",
+        "operationId": "download_forecast_evidence_api_v1_forecasts__forecast_id__evidence_file_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "forecast_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Forecast Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {}
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Forecast Evidence",
+        "tags": [
+          "forecasts"
+        ]
+      }
+    },
     "/api/v1/graph/reviews": {
       "post": {
         "description": "Say whether a link holds. This replaces your last verdict on the link, which stays on record.",
@@ -6938,6 +7292,50 @@
         "summary": "Get Ready",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/replay": {
+      "get": {
+        "description": "Everything here was known to SENTINEL at the given moment, and nothing from later.",
+        "operationId": "get_replay_api_v1_replay_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "at",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "At",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Replay"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Replay",
+        "tags": [
+          "replay"
         ]
       }
     },
