@@ -8,6 +8,7 @@ import { GraphPage } from "./pages/GraphPage";
 import { GraphStartPage } from "./pages/GraphStartPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { OverviewPage } from "./pages/OverviewPage";
+import { ScenariosPage } from "./pages/ScenariosPage";
 import { SourcesPage } from "./pages/SourcesPage";
 import { VulnerabilitiesPage } from "./pages/VulnerabilitiesPage";
 import { VulnerabilityPage } from "./pages/VulnerabilityPage";
@@ -25,6 +26,7 @@ export function App() {
         <Route path="graph/:type/:key" element={<GraphPage />} />
         <Route path="certificates" element={<CertificatesPage />} />
         <Route path="forecast" element={<ForecastPage />} />
+        <Route path="scenarios" element={<ScenariosPage />} />
         <Route path="sources" element={<SourcesPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
