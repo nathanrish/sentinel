@@ -24,3 +24,11 @@ test("[G2-04.1] a user goes from an exploited CVE to its technique and back", as
   await exploited.getByRole("link", { name: "CVE-2024-34102" }).click();
   await expect(page.getByRole("heading", { name: "CVE-2024-34102" })).toBeVisible();
 });
+
+test("[G2-05.2] a user sees which source uses the names of a group", async ({ page }) => {
+  await page.goto("/attack/group/G0007");
+  const names = page.getByRole("region", { name: "Who uses which name" });
+  await names.getByText(/^All names|^Other names/).click();
+  await expect(names.getByRole("rowheader", { name: "Pawn Storm" })).toBeVisible();
+  await expect(names.getByText("A shared name does not make them the same group.")).toBeVisible();
+});

@@ -7,6 +7,7 @@ import { formatCount } from "../format";
 import { NewestAttackNotice } from "./AttackRelease";
 import { PageButtons } from "./PageButtons";
 import { QueryState } from "./QueryState";
+import { Report } from "./Report";
 
 const PAGE_SIZE = 25;
 const LINK = "text-link-underlined";
@@ -135,17 +136,6 @@ function Origin({ claim }: { claim: TechniqueClaim }) {
         </span>
       ))}
     </p>
-  );
-}
-
-function Report({ url }: { url: string }) {
-  if (!/^https?:\/\//i.test(url) || !URL.canParse(url)) {
-    return url;
-  }
-  return (
-    <a href={url} title={url} rel="noreferrer nofollow" className={LINK}>
-      {new URL(url).hostname.replace(/^www\./, "")}
-    </a>
   );
 }
 

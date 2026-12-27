@@ -16,6 +16,7 @@ import { AttackText } from "../components/AttackText";
 import { SoftwareCertificates } from "../components/Certificates";
 import { RelationshipMap } from "../components/charts/RelationshipMap";
 import { Fact } from "../components/Fact";
+import { GroupNames } from "../components/GroupNames";
 import { PageButtons } from "../components/PageButtons";
 import { QueryState } from "../components/QueryState";
 import { SourceNotice } from "../components/SourceNotice";
@@ -64,6 +65,7 @@ function ObjectPage({ kind, attackId }: { kind: AttackKind; attackId: string }) 
           {(detail) => (
             <>
               <Detail detail={detail} version={version} />
+              {detail.kind === "group" && <GroupNames group={detail} version={version} />}
               {/* A tactic has techniques, which are listed above, and nothing else. */}
               {detail.kind !== "tactic" && <Relationships detail={detail} version={version} />}
               {detail.kind === "technique" && (

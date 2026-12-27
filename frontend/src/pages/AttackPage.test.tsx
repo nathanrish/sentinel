@@ -194,4 +194,107 @@ describe("ATT&CK entry", () => {
       await screen.findByText(/No source that SENTINEL collects links an exploited CVE/),
     ).toBeVisible();
   });
+
+  const MITRE = "MITRE ATT&CK for Enterprise";
+  const MISP = "MISP galaxy";
+  const andariel = {
+    ...technique,
+    kind: "group",
+    attack_id: "G0138",
+    name: "Andariel",
+    aliases: ["Silent Chollima", "Onyx Sleet"],
+  };
+  const byMitre = { source_name: MITRE, holder: "Andariel", attack_id: "G0138" };
+  const record = {
+    source_name: MISP,
+    source_url: "https://misp.test",
+    classification: "source_claim",
+    name: "Lazarus Group",
+    aliases: ["Andariel", "Hidden Cobra", "HIDDEN COBRA"],
+    shared_names: ["Andariel"],
+    groups: [
+      { kind: "group", attack_id: "G0032", name: "Lazarus Group" },
+      { kind: "group", attack_id: "G0138", name: "Andariel" },
+    ],
+    report_urls: ["https://reports.test/lazarus", "javascript:alert(1)"],
+    observed_at: "2026-12-25T09:40:00Z",
+  };
+  const GROUP = "/api/v1/attack/objects/group/G0138";
+  const groupApi = (names: unknown[], records: unknown[]) => ({
+    [GROUP]: andariel,
+    [`${GROUP}/relationships`]: [],
+    [`${GROUP}/names`]: { names, records },
+  });
+
+  it("[G2-05.1] marks a name that sources use for different groups, with each use", async () => {
+    stubApi(
+      groupApi(
+        [
+          {
+            name: "Andariel",
+            claims: [byMitre, { source_name: MISP, holder: "Lazarus Group", attack_id: null }],
+          },
+          {
+            name: "Onyx Sleet",
+            claims: [byMitre, { source_name: MITRE, holder: "Kimsuky", attack_id: "G0094" }],
+          },
+          {
+            name: "Silent Chollima",
+            claims: [byMitre, { source_name: MISP, holder: "SILENT CHOLLIMA", attack_id: null }],
+          },
+        ],
+        [record],
+      ),
+    );
+    renderApp("/attack/group/G0138");
+    const table = within(
+      await screen.findByRole("table", { name: "Names that sources use differently" }),
+    );
+    expect(table.getAllByRole("rowheader").map((cell) => cell.textContent)).toEqual([
+      "Andariel",
+      "Onyx Sleet",
+    ]);
+    expect(
+      within(table.getByRole("row", { name: /^Andariel/ }))
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual([`Andariel by ${MITRE}`, `Lazarus Group by ${MISP}`]);
+    expect(table.getByRole("link", { name: "Kimsuky" })).toHaveAttribute(
+      "href",
+      "/attack/group/G0094",
+    );
+    await userEvent.click(screen.getByText("Other names (1)"));
+    expect(
+      within(screen.getByRole("table", { name: "Names used for this group" })).getByRole(
+        "rowheader",
+      ),
+    ).toHaveTextContent("Silent Chollima");
+  });
+
+  it("[G2-05.2] does not call an entry that shares a name the same group", async () => {
+    stubApi(groupApi([{ name: "Andariel", claims: [byMitre] }], [record]));
+    renderApp("/attack/group/G0138");
+    const entries = within(await screen.findByRole("list", { name: "Entries that share a name" }));
+    expect(screen.getByText("A shared name does not make them the same group.")).toBeVisible();
+    const entry = within(entries.getAllByRole("listitem")[0] as HTMLElement);
+    expect(entry.getByText("Shared name: Andariel")).toBeVisible();
+    expect(entry.getByText("Its other names: Hidden Cobra")).toBeVisible();
+    expect(entry.getByRole("link", { name: "Lazarus Group" })).toHaveAttribute(
+      "href",
+      "/attack/group/G0032",
+    );
+    expect(entry.queryByRole("link", { name: "Andariel" })).not.toBeInTheDocument();
+    await userEvent.click(entry.getByText("2 reports"));
+    expect(entry.getByRole("link", { name: "reports.test" })).toBeVisible();
+    expect(entry.queryByRole("link", { name: /javascript/ })).not.toBeInTheDocument();
+  });
+
+  it("[G2-05.1] says when no source uses a name differently", async () => {
+    stubApi(groupApi([{ name: "Andariel", claims: [byMitre] }], []));
+    renderApp("/attack/group/G0138");
+    expect(await screen.findByText(/uses one of these names for more than one/)).toBeVisible();
+    expect(
+      screen.queryByText("Entries of other sources that share a name"),
+    ).not.toBeInTheDocument();
+  });
 });
