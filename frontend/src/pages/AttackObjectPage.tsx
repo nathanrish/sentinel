@@ -13,6 +13,7 @@ import {
 import { attackPath, CLASSIFICATIONS, KIND_LABELS, parseKind } from "../attack";
 import { AttackNotice, ReleasePicker } from "../components/AttackRelease";
 import { AttackText } from "../components/AttackText";
+import { SoftwareCertificates } from "../components/Certificates";
 import { RelationshipMap } from "../components/charts/RelationshipMap";
 import { Fact } from "../components/Fact";
 import { PageButtons } from "../components/PageButtons";
@@ -68,6 +69,7 @@ function ObjectPage({ kind, attackId }: { kind: AttackKind; attackId: string }) 
               {detail.kind === "technique" && (
                 <ExploitedWith attackId={detail.attack_id} version={version} />
               )}
+              {detail.kind === "software" && <SoftwareCertificates attackId={detail.attack_id} />}
               <References references={detail.references} />
               <AttackNotice release={detail.release} />
             </>

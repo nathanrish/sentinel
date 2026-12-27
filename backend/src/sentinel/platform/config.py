@@ -15,6 +15,7 @@ MAPPINGS_URL = (
     "attack-16.1/kev-07.28.2025/enterprise/kev-07.28.2025_attack-16.1-enterprise.json"
 )
 # One commit of a list that changes often. Each edition is stored, and a newer one takes a change here.
+CERTIFICATES_URL = "https://sslbl.abuse.ch/blacklist/sslblacklist.csv"
 ACTORS_URL = (
     "https://raw.githubusercontent.com/MISP/misp-galaxy/5b0c8b8b546c12076e38c988ef0dddb84fd5031f/"
     "clusters/threat-actor.json"
@@ -57,6 +58,9 @@ class Settings(BaseSettings):
 
     actors_enabled: bool = True
     actors_url: str = ACTORS_URL
+
+    certificates_enabled: bool = True
+    certificates_url: str = CERTIFICATES_URL
 
     cve_enabled: bool = True
     # CVEs published longer ago keep only what is needed to find them and no EPSS history, unless in KEV.

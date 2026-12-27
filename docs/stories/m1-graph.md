@@ -154,12 +154,19 @@ As an analyst, I want to mark links supported or disputed, so that judgement is 
 | G5-01.4 | integration | Given a link that no source states, or a verdict without a reason, when it is sent, then it is refused |
 
 ### G6-01 Second-tier sources
-**Status:** Planned
+**Status:** Done
 
 As an analyst, I want indicator feeds added within their terms, so that coverage grows lawfully.
+
+The first feed is abuse.ch's SSL Blacklist. [Its terms](../research/indicator-sources.md) and
+[ADR-031](../adr/031-certificates-of-malware-servers.md) say why.
 
 | Case | Level | Given, when, then |
 | --- | --- | --- |
 | G6-01.1 | manual | Given a provider, when an adapter is proposed, then its current terms, limits and retention are recorded first |
 | G6-01.2 | ui | Given an indicator, when shown, then it is defanged and cannot be clicked |
 | G6-01.3 | unit | Given an indicator, when processed, then no code resolves or visits it |
+| G6-01.4 | unit | Given a broken, cut or foreign file, or a malformed entry, when read, then the file is refused, or the entry is rejected alone |
+| G6-01.5 | integration | Given a new edition of the list, when collected, then what it no longer lists is marked withdrawn, and only a file that cannot be read is stored whole |
+| G6-01.6 | integration | Given a fingerprint in any common form, or a part of a malware family's name, when searched, then the listed certificates are found, with the source and its reason |
+| G6-01.7 | integration | Given a family that shares a name with ATT&CK software, when either is read, then the other is named, and neither is called the same |

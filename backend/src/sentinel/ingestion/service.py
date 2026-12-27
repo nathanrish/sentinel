@@ -11,9 +11,11 @@ from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
 from sentinel.ingestion.actor_changes import apply_actors
-from sentinel.ingestion.adapters import ctid_mappings, kev, misp_actors
+from sentinel.ingestion.adapters import ctid_mappings, kev, misp_actors, sslbl
+from sentinel.ingestion.certificate_changes import apply_certificates
 from sentinel.ingestion.domain import (
     ChangeCounts,
+    CollectionError,
     OutdatedPayloadError,
     ParsedPayload,
 )
@@ -40,6 +42,8 @@ class SourceDefinition[T]:
     url: str
     parse: Callable[[bytes], ParsedPayload[T]]
     apply: Callable[[Session, SourceRun, datetime, ParsedPayload[T]], ChangeCounts]
+    # False where the rows hold every field. Then only a payload that cannot be read is kept.
+    keep_payloads: bool = True
 
 
 def kev_source(url: str) -> SourceDefinition[Any]:
@@ -78,6 +82,19 @@ def actors_source(url: str) -> SourceDefinition[Any]:
     )
 
 
+def certificates_source(url: str) -> SourceDefinition[Any]:
+    return SourceDefinition(
+        id=sslbl.SOURCE_ID,
+        name=sslbl.SOURCE_NAME,
+        homepage_url=sslbl.HOMEPAGE_URL,
+        licence=sslbl.LICENCE,
+        url=url,
+        parse=sslbl.parse_certificates,
+        apply=apply_certificates,
+        keep_payloads=False,
+    )
+
+
 class CollectionService:
     def __init__(
         self,
@@ -98,11 +115,15 @@ class CollectionService:
     def _run(self, source: SourceDefinition[Any], run_id: UUID) -> None:
         content = self._fetcher.fetch(source.url)
         retrieved_at = self._clock()
+        self._runs.update(run_id, retrieved_at=retrieved_at)
         # Kept before parsing, so that a payload that fails can be examined.
-        digest = self._snapshots.put(content)
-        self._runs.update(run_id, retrieved_at=retrieved_at, snapshot_sha256=digest)
-
-        payload = source.parse(content)
+        if source.keep_payloads:
+            self._keep(run_id, content)
+        try:
+            payload = source.parse(content)
+        except CollectionError:
+            self._keep(run_id, content)
+            raise
         for rejected in payload.rejected:
             logger.warning(
                 "record rejected",
@@ -132,6 +153,9 @@ class CollectionService:
                 "rejected": len(payload.rejected),
             },
         )
+
+    def _keep(self, run_id: UUID, content: bytes) -> None:
+        self._runs.update(run_id, snapshot_sha256=self._snapshots.put(content))
 
     @staticmethod
     def _require_not_outdated(session: Session, source_id: str, payload: ParsedPayload[Any]) -> None:

@@ -21,7 +21,13 @@ from sentinel.ingestion.epss_collection import EpssCollector, EpssOptions
 from sentinel.ingestion.fetching import Fetcher, Pace, build_http_client
 from sentinel.ingestion.nvd_collection import NvdCollector
 from sentinel.ingestion.runs import CollectionResult
-from sentinel.ingestion.service import CollectionService, actors_source, kev_source, mappings_source
+from sentinel.ingestion.service import (
+    CollectionService,
+    actors_source,
+    certificates_source,
+    kev_source,
+    mappings_source,
+)
 from sentinel.intelligence.entity_resolution import refresh_affected
 from sentinel.intelligence.overview import refresh_overview
 from sentinel.platform.config import Settings, get_settings
@@ -35,6 +41,8 @@ from sentinel.provenance.snapshots import DatabaseSnapshotStore, FileSnapshotSto
 from sentinel.worker.backtest_report import backtest_report
 from sentinel.worker.scheduler import HEARTBEAT_INTERVAL, Job, schedule_jobs, stop
 
+SOURCES = ["kev", "attack", "mappings", "actors", "certificates", "cve", "epss", "nvd"]
+
 
 def main(arguments: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="sentinel")
@@ -43,7 +51,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     commands.add_parser("healthcheck", help="exit with 0 if the worker is alive")
     commands.add_parser("update", help="collect every source and update the forecast, once")
     collect = commands.add_parser("collect", help="collect one source now")
-    collect.add_argument("source", choices=["kev", "attack", "mappings", "actors", "cve", "epss", "nvd"])
+    collect.add_argument("source", choices=SOURCES)
     commands.add_parser("forecast", help="score finished weeks and issue the next forecast")
     commands.add_parser("overview", help="rebuild the stored overview")
     commands.add_parser("vendors", help="match the names of vendors and products again")
@@ -109,6 +117,7 @@ def _collect(
             "attack": AttackCollector(engine, fetcher, settings.cve_database_limit_mb).collect,
             "mappings": partial(service.collect, mappings_source(settings.mappings_url)),
             "actors": partial(service.collect, actors_source(settings.actors_url)),
+            "certificates": partial(service.collect, certificates_source(settings.certificates_url)),
             "cve": CveCollector(engine, fetcher, _cve_options(settings)).collect,
             "epss": EpssCollector(engine, fetcher, _epss_options(settings)).collect,
             "nvd": NvdCollector(engine, nvd_fetcher, settings.cve_database_limit_mb).collect,
@@ -124,14 +133,14 @@ def _collect(
         backup_store = _backup_store(settings)
         if backup_store is not None:
             steps.append(BackupService(engine, backup_store).run_if_due)
-        if settings.attack_enabled:
-            steps.append(collectors["attack"])
-        if settings.mappings_enabled:
-            steps.append(collectors["mappings"])
-        if settings.actors_enabled:
-            steps.append(collectors["actors"])
-        if settings.cve_enabled:
-            steps.append(collectors["cve"])
+        enabled = {
+            "attack": settings.attack_enabled,
+            "mappings": settings.mappings_enabled,
+            "actors": settings.actors_enabled,
+            "certificates": settings.certificates_enabled,
+            "cve": settings.cve_enabled,
+        }
+        steps += [collectors[name] for name, wanted in enabled.items() if wanted]
         # Uses the products that KEV and the CVE List name.
         steps.append(partial(refresh_affected, build_session_factory(engine)))
         if settings.epss_enabled:
