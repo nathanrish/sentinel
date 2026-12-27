@@ -20,6 +20,7 @@ from sentinel.research import dataset, experiment, lab
 from sentinel.research.archives import Archives
 from sentinel.research.hawkes_trial import run_trial
 from sentinel.research.models import complete_days, export_logistic
+from sentinel.research.stacking import run_stacking_trial
 
 FIRST_DAY = date(2023, 7, 1)
 _CATALOGUES = "kev-*.json"
@@ -45,6 +46,8 @@ def main(arguments: Sequence[str] | None = None) -> int:
     export.add_argument("version", help="a new name, such as kev-30d-logistic/2")
     trigger = commands.add_parser("hawkes", help="test whether KEV additions trigger each other")
     trigger.add_argument("catalogue", type=Path, help="the JSON file, which may be compressed with gzip")
+    combine = commands.add_parser("stacking", help="test whether combined forecasts of KEV are better")
+    combine.add_argument("catalogue", type=Path, help="the JSON file, which may be compressed with gzip")
     lab.add_commands(commands.add_parser("lab", help="run experiments in the sandbox and keep their records"))
     options = parser.parse_args(arguments)
     match options.command:
@@ -56,9 +59,10 @@ def main(arguments: Sequence[str] | None = None) -> int:
             _print(_export(options.dataset, options.version))
         case "lab":
             _print(lab.run_command(options))
-        case "hawkes":
+        case "hawkes" | "stacking":
             payload, released_on = read_catalogue_file(options.catalogue)
-            _print(run_trial([record.value.date_added for record in payload.records], released_on))
+            trial = run_trial if options.command == "hawkes" else run_stacking_trial
+            _print(trial([record.value.date_added for record in payload.records], released_on))
         case _:
             _print(_test(options.dataset))
     return 0
