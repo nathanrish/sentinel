@@ -54,6 +54,10 @@ export function basisOf(links: GraphLink[]): Basis {
   return BASES.find((basis) => found.has(basis)) ?? "names";
 }
 
+/** True when an analyst's standing verdict is that one of the links does not hold. */
+export const isDisputed = (links: GraphLink[]) =>
+  links.some(({ reviews }) => reviews.some(({ verdict }) => verdict === "disputed"));
+
 const VERBS: Record<GraphLink["relation"], (from: string, to: string) => string> = {
   affects: (from, to) => `${from} affects ${to}`,
   exploitation_technique: (from, to) => `${from} is exploited with ${to}`,

@@ -1,13 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LogIn, LogOut } from "lucide-react";
 import { useSearchParams } from "react-router";
 import { api, SIGN_IN_ADDRESS } from "../api/client";
+import { useSession } from "../api/session";
 
 /** Who is signed in. Shows nothing on a server without sign-in, or while that is unknown. */
 export function Account() {
   const queries = useQueryClient();
   const [search] = useSearchParams();
-  const session = useQuery({ queryKey: ["session"], queryFn: ({ signal }) => api.session(signal) });
+  const session = useSession();
   const signOut = useMutation({
     mutationFn: api.signOut,
     onSuccess: () => queries.invalidateQueries({ queryKey: ["session"] }),

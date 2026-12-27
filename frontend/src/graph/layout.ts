@@ -80,22 +80,41 @@ function shareOut(needs: number[], sector: number): number[] {
   );
 }
 
-const at = (angle: number, radius: number) =>
-  `${(radius * Math.sin(angle)).toFixed(1)} ${(-radius * Math.cos(angle)).toFixed(1)}`;
+type Point = [x: number, y: number];
+/** A Bézier curve: its start, two control points and its end. */
+export type Curve = [Point, Point, Point, Point];
 
-export const position = ({ angle, radius }: Spot): [x: number, y: number] => [
+const at = (angle: number, radius: number): Point => [
   radius * Math.sin(angle),
   -radius * Math.cos(angle),
 ];
 
-export function branch(from: Spot, to: Spot): string {
+export const position = ({ angle, radius }: Spot): Point => at(angle, radius);
+
+export function branch(from: Spot, to: Spot): Curve {
   const middle = (from.radius + to.radius) / 2;
   // The centre has no direction of its own.
   const start = from.radius === 0 ? to.angle : from.angle;
-  return `M${at(from.angle, from.radius)}C${at(start, middle)} ${at(to.angle, middle)} ${at(to.angle, to.radius)}`;
+  return [position(from), at(start, middle), at(to.angle, middle), position(to)];
 }
 
 /** A line between two branches, bent towards the centre. */
-export function crossing(from: Spot, to: Spot): string {
-  return `M${at(from.angle, from.radius)}C${at(from.angle, from.radius * 0.45)} ${at(to.angle, to.radius * 0.45)} ${at(to.angle, to.radius)}`;
+export function crossing(from: Spot, to: Spot): Curve {
+  return [
+    position(from),
+    at(from.angle, from.radius * 0.45),
+    at(to.angle, to.radius * 0.45),
+    position(to),
+  ];
+}
+
+export function pathOf(curve: Curve): string {
+  const [start, ...others] = curve.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`);
+  return `M${start}C${others.join(" ")}`;
+}
+
+/** The point halfway along a curve. */
+export function middleOf([start, first, second, end]: Curve): Point {
+  const along = (axis: 0 | 1) => (start[axis] + 3 * (first[axis] + second[axis]) + end[axis]) / 8;
+  return [along(0), along(1)];
 }

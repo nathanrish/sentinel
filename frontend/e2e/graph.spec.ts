@@ -24,3 +24,12 @@ test("[G4-02.3] a user takes the same steps by keyboard alone", async ({ page })
     page.getByRole("table", { name: "Links of Command and Scripting Interpreter" }),
   ).toBeVisible();
 });
+
+test("[G3-01.5] a user asks for a day before the collection and comes back", async ({ page }) => {
+  await page.goto("/graph/vulnerability/CVE-2024-34102");
+  await page.getByLabel("As known at the end of (UTC)").fill("2020-01-01");
+  await page.getByRole("button", { name: "Show that day" }).click();
+  await expect(page.getByText("It had not collected any link for this by then.")).toBeVisible();
+  await page.getByRole("button", { name: "Back to now" }).click();
+  await expect(page.getByTestId("node").first()).toBeVisible();
+});

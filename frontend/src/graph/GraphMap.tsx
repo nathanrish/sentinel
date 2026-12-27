@@ -1,9 +1,18 @@
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, TriangleAlert } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useWidth } from "../components/charts/useSize";
 import { formatCount } from "../format";
-import { branch, crossing, isPlaced, layOut, position, type Spot } from "./layout";
-import { basisOf, type Edge, type Graph, idOf, labelOf, NODE_TYPES } from "./model";
+import {
+  branch,
+  crossing,
+  isPlaced,
+  layOut,
+  middleOf,
+  pathOf,
+  position,
+  type Spot,
+} from "./layout";
+import { basisOf, type Edge, type Graph, idOf, isDisputed, labelOf, NODE_TYPES } from "./model";
 import { LINE_STYLES, NODE_STYLES } from "./styles";
 
 const LABEL_LENGTH = 27;
@@ -69,7 +78,9 @@ export function GraphMap({ graph, selected, onSelect }: Props) {
           {[...spots.values()].map((spot) => {
             const parent = isPlaced(spot.item) ? undefined : spots.get(spot.item.parent);
             return (
-              parent && <path key={spot.item.id} d={branch(parent, spot)} className="stroke-line" />
+              parent && (
+                <path key={spot.item.id} d={pathOf(branch(parent, spot))} className="stroke-line" />
+              )
             );
           })}
           {graph.edges.map((edge) => (
@@ -123,7 +134,8 @@ function EdgeLine({ edge, from, to, selected, onSelect }: EdgeLineProps) {
   if (!from || !to) {
     return null;
   }
-  const path = edge.inTree ? branch(from, to) : crossing(from, to);
+  const curve = edge.inTree ? branch(from, to) : crossing(from, to);
+  const path = pathOf(curve);
   const basis = basisOf(edge.links);
   const colour = selected ? "stroke-ink" : edge.inTree ? "stroke-volume/60" : "stroke-link/80";
   return (
@@ -137,6 +149,17 @@ function EdgeLine({ edge, from, to, selected, onSelect }: EdgeLineProps) {
         className={`${colour} group-hover:stroke-ink`}
         {...LINE_STYLES[basis]}
       />
+      {isDisputed(edge.links) && <DisputeMark at={middleOf(curve)} />}
+    </g>
+  );
+}
+
+function DisputeMark({ at: [x, y] }: { at: [number, number] }) {
+  return (
+    <g transform={`translate(${x} ${y})`} data-testid="disputed" className="text-warning">
+      <title>Disputed by an analyst</title>
+      <circle r={12} className="fill-canvas" />
+      <TriangleAlert x={-9} y={-10} width={18} height={18} />
     </g>
   );
 }

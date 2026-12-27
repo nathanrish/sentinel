@@ -1,3 +1,4 @@
+import { TriangleAlert } from "lucide-react";
 import { Link } from "react-router";
 import type { GraphNode, GraphStatement } from "../api/client";
 import { CLASSIFICATIONS } from "../attack";
@@ -10,19 +11,24 @@ import {
   describeLink,
   type Edge,
   type Graph,
-  graphPath,
   idOf,
+  isDisputed,
   labelOf,
   NODE_TYPES,
   pageOf,
 } from "./model";
 import { LINE_STYLES, NODE_STYLES } from "./styles";
+import { Verdicts } from "./Verdicts";
 
 const LINK = "text-link-underlined";
 
 export interface Exploration {
   isOpen: (node: GraphNode) => boolean;
   toggle: (node: GraphNode) => void;
+  /** Where the same view starts from another node. */
+  pathFrom: (node: GraphNode) => string;
+  /** False for a past date, because a verdict is about what the sources state now. */
+  isPresent: boolean;
 }
 
 /** What the sources say about the selected link, and where to go from it. */
@@ -32,7 +38,7 @@ export function SelectedEdge({ edge, exploration }: { edge: Edge; exploration: E
       <h2 id="selected-link" className="font-semibold">
         Selected link
       </h2>
-      <Evidence edge={edge} />
+      <Evidence edge={edge} exploration={exploration} />
       <div className="mt-5 border-t border-line pt-4">
         <p className="text-sm text-muted">
           {NODE_TYPES[edge.to.type].one}
@@ -55,7 +61,7 @@ function Actions({ node, exploration }: { node: GraphNode; exploration: Explorat
         {exploration.isOpen(node) ? "Hide" : "Show"} its links{" "}
         <span className="sr-only">({labelOf(node)})</span>
       </button>
-      <Link to={graphPath(node)} className={LINK}>
+      <Link to={exploration.pathFrom(node)} className={LINK}>
         Start here <span className="sr-only">({labelOf(node)})</span>
       </Link>
       {page && (
@@ -67,9 +73,9 @@ function Actions({ node, exploration }: { node: GraphNode; exploration: Explorat
   );
 }
 
-function Evidence({ edge }: { edge: Edge }) {
+function Evidence({ edge, exploration }: { edge: Edge; exploration: Exploration }) {
   return edge.links.map((link) => (
-    <div key={`${link.relation} ${link.direction}`} className="mt-3">
+    <div key={`${edge.id} ${link.relation} ${link.direction}`} className="mt-3">
       <p className="break-words">{describeLink(edge.from, link)}.</p>
       {link.statements.length > 0 ? (
         <ul className="mt-2 grid gap-3">
@@ -84,6 +90,7 @@ function Evidence({ edge }: { edge: Edge }) {
           This follows from how the sources name the product.
         </p>
       )}
+      <Verdicts from={edge.from} link={link} canJudge={exploration.isPresent} />
     </div>
   ));
 }
@@ -109,6 +116,15 @@ function Statement({ statement }: { statement: GraphStatement }) {
   );
 }
 
+function Disputed() {
+  return (
+    <span className="flex items-center gap-1.5">
+      <TriangleAlert aria-hidden="true" className="size-4 text-warning" />
+      Disputed by an analyst
+    </span>
+  );
+}
+
 /** What the marks on this map mean. */
 export function Legend({ graph }: { graph: Graph }) {
   const bases = new Set(graph.edges.map(({ links }) => basisOf(links)));
@@ -124,6 +140,11 @@ export function Legend({ graph }: { graph: Graph }) {
             {BASIS_LABELS[basis]}
           </li>
         ))}
+        {graph.edges.some(({ links }) => isDisputed(links)) && (
+          <li>
+            <Disputed />
+          </li>
+        )}
       </ul>
       <ul aria-label="Nodes" className="flex flex-wrap gap-x-5 gap-y-2">
         {types.map((type) => {
@@ -167,13 +188,16 @@ export function GraphTables({ graph, exploration }: { graph: Graph; exploration:
                     {labelOf(edge.to)}
                   </th>
                   <td>{NODE_TYPES[edge.to.type].one}</td>
-                  <td>{BASIS_LABELS[basisOf(edge.links)]}</td>
+                  <td>
+                    {BASIS_LABELS[basisOf(edge.links)]}
+                    {isDisputed(edge.links) && <Disputed />}
+                  </td>
                   <td className="max-w-md">
                     <details>
                       <summary className="text-link">
                         {edge.links.map((link) => describeLink(edge.from, link)).join("; ")}
                       </summary>
-                      <Evidence edge={edge} />
+                      <Evidence edge={edge} exploration={exploration} />
                     </details>
                   </td>
                   <td>
