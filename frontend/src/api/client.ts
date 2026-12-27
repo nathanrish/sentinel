@@ -22,6 +22,9 @@ export type AttackRelation = components["schemas"]["AttackRelation"];
 export type AttackEvidence = components["schemas"]["AttackEvidence"];
 export type TechniqueClaim = components["schemas"]["TechniqueClaim"];
 export type TechniqueClaimPage = components["schemas"]["TechniqueClaimPage"];
+export type GroupNames = components["schemas"]["GroupNames"];
+export type ClaimedName = components["schemas"]["ClaimedName"];
+export type ActorRecord = components["schemas"]["ActorRecord"];
 export type NodeType = components["schemas"]["NodeType"];
 export type GraphNode = components["schemas"]["GraphNode"];
 export type GraphLink = components["schemas"]["GraphLink"];
@@ -188,6 +191,13 @@ export const api = {
     unwrap(
       client.GET("/api/v1/attack/objects/{kind}/{attack_id}", {
         params: { path, query: { version } },
+        signal,
+      }),
+    ),
+  groupNames: (attackId: string, version: string | undefined, signal: AbortSignal) =>
+    unwrap(
+      client.GET("/api/v1/attack/objects/group/{attack_id}/names", {
+        params: { path: { attack_id: attackId }, query: { version } },
         signal,
       }),
     ),

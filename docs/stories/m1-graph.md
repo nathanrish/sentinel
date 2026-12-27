@@ -71,7 +71,7 @@ As an analyst, I want aliases kept as claims, so that disputed identities are no
 | G2-02.4 | integration | Given a new edition, when an actor changes or is gone, then its old names end and stay in the history |
 
 ### G2-05 Show who uses which name
-**Status:** Planned
+**Status:** Done
 
 As an analyst, I want to see on a group's page who uses each name for whom, so that I do not mix up two groups.
 
