@@ -1,0 +1,8 @@
+{
+  "question": "Does the candidate forecast KEV entries within 30 days better than their share in the training data?",
+  "metric": "log_loss",
+  "baseline": { "kind": "base_rate" },
+  "failure_criterion": { "minimum_gain": 0, "confidence": 0.95 },
+  "tolerance": 1e-9,
+  "seed": 20261227
+}

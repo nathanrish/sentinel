@@ -32,14 +32,14 @@ flowchart LR
 | `worker` | Scheduling and the command line | M0 |
 | `research` | Training and testing models from public archives, apart from the running application ([ADR-032](../adr/032-research-outside-the-application.md)) | M2 |
 | `quantum` | SENTINEL Q: standards, deadlines and exposed algorithms ([ADR-037](../adr/037-quantum-exposure.md)) | M4 |
-| `lab` | The research lab | M5 |
+| `lab` | The research lab: the sandbox for untrusted code ([ADR-039](../adr/039-lab-sandbox.md)), the evaluator and the experiment records ([ADR-040](../adr/040-experiments.md)) | M5 |
 
 ## Dependency rules
 
 `api`, `worker` and `research` are the outer layer. They may use any other module, but not each other. Dependencies then point one way:
 
 ```text
-api, worker, research  >  ingestion, forecasting, scenarios, quantum  >  intelligence  >  provenance, accounts  >  platform
+api, worker, research  >  ingestion, forecasting, scenarios, quantum, lab  >  intelligence  >  provenance, accounts  >  platform
 ```
 
 Files named `domain.py` hold business rules and import no framework, database or HTTP library.

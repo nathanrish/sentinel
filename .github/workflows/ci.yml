@@ -115,6 +115,11 @@ jobs:
           for service in db api worker web; do
             test "$(docker compose exec -T "$service" id -u)" != 0
           done
+      - name: Programs in the lab find their packages and run as nobody
+        run: |
+          make lab-image
+          docker run --rm --network=none sentinel-lab \
+            python -c "import os, sklearn, scipy, numpy; assert os.getuid() == 65534"
       - name: A backup made in the image can be restored [S6-06.6]
         run: |
           docker compose exec -T -e SENTINEL_BACKUP_STORE=directory -e SENTINEL_BACKUP_DIR=/tmp/backups \

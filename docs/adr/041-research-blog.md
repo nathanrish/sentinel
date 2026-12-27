@@ -1,4 +1,4 @@
-# ADR-039: Blog articles are typed content that must cite
+# ADR-041: Blog articles are typed content that must cite
 
 **Status:** Accepted, 27 December 2026
 

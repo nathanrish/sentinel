@@ -86,7 +86,7 @@ name = "Modules depend in one direction"
 type = "layers"
 layers = [
   "sentinel.api | sentinel.worker | sentinel.research",
-  "sentinel.ingestion | sentinel.forecasting | sentinel.scenarios | sentinel.quantum",
+  "sentinel.ingestion | sentinel.forecasting | sentinel.scenarios | sentinel.quantum | sentinel.lab",
   "sentinel.intelligence",
   "sentinel.provenance | sentinel.accounts",
   "sentinel.platform",
@@ -95,11 +95,11 @@ layers = [
 [[tool.importlinter.contracts]]
 name = "Domain code has no framework, database or HTTP dependency"
 type = "forbidden"
-source_modules = ["sentinel.accounts.domain", "sentinel.provenance.domain", "sentinel.ingestion.domain", "sentinel.intelligence.domain", "sentinel.forecasting.domain", "sentinel.scenarios.domain", "sentinel.quantum.domain"]
+source_modules = ["sentinel.accounts.domain", "sentinel.provenance.domain", "sentinel.ingestion.domain", "sentinel.intelligence.domain", "sentinel.forecasting.domain", "sentinel.scenarios.domain", "sentinel.quantum.domain", "sentinel.lab.domain"]
 forbidden_modules = ["sqlalchemy", "fastapi", "httpx2", "psycopg", "apscheduler"]
 
 [[tool.importlinter.contracts]]
 name = "The application runs without the research packages"
 type = "forbidden"
-source_modules = ["sentinel.api", "sentinel.worker", "sentinel.ingestion", "sentinel.forecasting", "sentinel.scenarios", "sentinel.quantum", "sentinel.intelligence", "sentinel.provenance", "sentinel.accounts", "sentinel.platform"]
+source_modules = ["sentinel.api", "sentinel.worker", "sentinel.ingestion", "sentinel.forecasting", "sentinel.scenarios", "sentinel.quantum", "sentinel.lab", "sentinel.intelligence", "sentinel.provenance", "sentinel.accounts", "sentinel.platform"]
 forbidden_modules = ["numpy", "scipy", "sklearn"]
