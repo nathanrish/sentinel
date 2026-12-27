@@ -32,6 +32,7 @@ export type Overview = components["schemas"]["Overview"];
 export type ExploitedCve = components["schemas"]["ExploitedCve"];
 export type LandscapeWeek = components["schemas"]["LandscapeWeek"];
 export type EpssSummary = components["schemas"]["EpssSummary"];
+export type Certificate = components["schemas"]["Certificate"];
 export type CurrentSession = components["schemas"]["CurrentSession"];
 export type Run = components["schemas"]["Run"];
 
@@ -94,6 +95,13 @@ export interface AttackObjectKey {
 export interface RelationQuery {
   version?: string;
   related: AttackKind;
+  limit: number;
+  offset: number;
+}
+
+export interface CertificateQuery {
+  search?: string;
+  software?: string;
   limit: number;
   offset: number;
 }
@@ -183,6 +191,8 @@ export const api = {
         signal,
       }),
     ),
+  certificates: (query: CertificateQuery, signal: AbortSignal) =>
+    unwrap(client.GET("/api/v1/certificates", { params: { query }, signal })),
   forecast: (signal: AbortSignal) => unwrap(client.GET("/api/v1/forecasts/kev-weekly", { signal })),
   sources: (signal: AbortSignal) => unwrap(client.GET("/api/v1/sources", { signal })),
   runs: (sourceId: string, signal: AbortSignal) =>

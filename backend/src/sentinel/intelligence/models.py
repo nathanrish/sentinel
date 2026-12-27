@@ -424,3 +424,34 @@ class ActorRecordRow(_Stated, Base):
     name_keys: Mapped[list[str]] = mapped_column(ARRAY(TEXT))
     report_urls: Mapped[list[str]] = mapped_column(ARRAY(TEXT))
     raw_record_id: Mapped[int] = mapped_column(ForeignKey("raw_records.id"))
+
+
+class CertificateRow(_Stated, Base):
+    """A TLS certificate that a source links to malware, for as long as it lists it (ADR-031)."""
+
+    __tablename__ = "certificates"
+    __table_args__ = (
+        CheckConstraint(_one_of("classification", Classification), name="classification"),
+        CheckConstraint("sha1 ~ '^[0-9a-f]{40}$'", name="sha1"),
+        CheckConstraint("(family IS NULL) = (family_key IS NULL)", name="family"),
+        Index(
+            "uq_certificates_current",
+            "source_id",
+            "sha1",
+            unique=True,
+            postgresql_where=text("withdrawn_at IS NULL"),
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    source_id: Mapped[str] = mapped_column(ForeignKey("sources.id"))
+    classification: Mapped[str]
+    sha1: Mapped[str]
+    # By the source.
+    listed_at: Mapped[datetime] = mapped_column(_Timestamp)
+    reason: Mapped[str]
+    family: Mapped[str | None]
+    # The family in the form in which names are compared.
+    family_key: Mapped[str | None]
+    # The collection that found it.
+    first_run_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("source_runs.id"))

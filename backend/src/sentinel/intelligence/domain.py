@@ -244,3 +244,16 @@ class ActorRecord:
     aliases: tuple[str, ...]
     # The reports that the source cites.
     report_urls: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class CertificateListing:
+    """A TLS certificate that a source links to malware (ADR-031)."""
+
+    # The fingerprint, in lower case and without separators.
+    sha1: str
+    listed_at: datetime
+    # In the source's words.
+    reason: str
+    # The malware family, if the reason names one.
+    family: str | None

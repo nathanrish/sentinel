@@ -22,7 +22,13 @@ from sentinel.ingestion.cve_collection import CveCollector, CveListOptions
 from sentinel.ingestion.domain import FetchError
 from sentinel.ingestion.epss_collection import EpssCollector, EpssOptions
 from sentinel.ingestion.nvd_collection import NvdCollector
-from sentinel.ingestion.service import CollectionService, actors_source, kev_source, mappings_source
+from sentinel.ingestion.service import (
+    CollectionService,
+    actors_source,
+    certificates_source,
+    kev_source,
+    mappings_source,
+)
 from sentinel.intelligence.entity_resolution import refresh_affected
 from sentinel.platform.config import Settings
 from sentinel.platform.db import build_engine, build_session_factory
@@ -30,6 +36,7 @@ from sentinel.provenance.models import SourceRun
 from sentinel.provenance.snapshots import FileSnapshotStore
 from tests.actor_data import EXCERPT as ACTORS
 from tests.attack_data import AttackFiles
+from tests.certificate_data import EXCERPT as CERTIFICATES
 from tests.conftest import ADMIN_URL, BACKEND
 from tests.cve_data import NOW, CveList, recorded_records
 from tests.epss_data import EpssFiles
@@ -44,7 +51,7 @@ PORT = 8001 if OUTAGE else 8000
 
 class RecordedFetcher:
     def fetch(self, url: str) -> bytes:
-        files = {"mappings": MAPPINGS, "actors": ACTORS}
+        files = {"mappings": MAPPINGS, "actors": ACTORS, "certificates": CERTIFICATES}
         return files[url].read_bytes() if url in files else recorded_catalogue()
 
 
@@ -70,13 +77,14 @@ def fail_every_source(engine: Engine, settings: Settings) -> None:
     service.collect(kev_source("recorded"))
     service.collect(mappings_source("mappings"))
     service.collect(actors_source("actors"))
+    service.collect(certificates_source("certificates"))
     AttackCollector(engine, down).collect()
     CveCollector(engine, down, CveListOptions()).collect()
     EpssCollector(engine, down, EpssOptions(backfill_days=0)).collect()
     NvdCollector(engine, down).collect()
     with sessions() as session:
         failed = session.scalars(select(SourceRun.source_id).where(SourceRun.status == "failed")).all()
-    if len(failed) != 7:
+    if len(failed) != 8:
         raise RuntimeError(f"Only these sources failed: {failed}")
 
 
@@ -102,6 +110,7 @@ def main() -> None:
     service.collect(kev_source("recorded"))
     service.collect(mappings_source("mappings"))
     service.collect(actors_source("actors"))
+    service.collect(certificates_source("certificates"))
     ForecastService(build_session_factory(engine), settings.kev_stale_after).update()
     cve_list = CveList()
     cve_list.publish_archive(*recorded_records())

@@ -2,6 +2,7 @@ import {
   ChartSpline,
   Crosshair,
   DatabaseZap,
+  FileKey,
   Grid3x3,
   Radar,
   Search,
@@ -18,6 +19,7 @@ export const LINKS = [
   { to: "/vulnerabilities", label: "Vulnerabilities", icon: Crosshair },
   { to: "/attack", label: "ATT&CK", icon: Grid3x3 },
   { to: "/graph", label: "Graph", icon: Waypoints },
+  { to: "/certificates", label: "Certificates", icon: FileKey },
   { to: "/forecast", label: "KEV forecast", icon: ChartSpline },
   { to: "/sources", label: "Sources", icon: DatabaseZap },
 ];

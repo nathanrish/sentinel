@@ -28,6 +28,9 @@ Third-party data
 - Threat actors of the MISP galaxy, MISP Project. CC0-1.0. https://www.misp-galaxy.org/
   The tests hold an excerpt of version 365.
 
+- SSL Blacklist, abuse.ch. CC0-1.0. https://sslbl.abuse.ch/
+  The tests hold an excerpt of 2 December 2026.
+
 - MITRE ATT&CK for Enterprise. Used under the ATT&CK Terms of Use, reproduced here.
   https://attack.mitre.org
   The tests hold an excerpt of release 20.2.

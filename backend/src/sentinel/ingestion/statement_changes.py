@@ -5,9 +5,9 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from sentinel.ingestion.domain import ChangeCounts, ParsedPayload, SuspiciousChangeError
+from sentinel.ingestion.domain import ChangeCounts, ParsedPayload, SourceRecord, SuspiciousChangeError
 from sentinel.ingestion.raw_records import store_raw_records
-from sentinel.intelligence.models import ActorRecordRow, TechniqueClaimRow
+from sentinel.intelligence.models import ActorRecordRow, CertificateRow, TechniqueClaimRow
 from sentinel.provenance.models import SourceRun
 
 # A new edition may correct many entries, but one that loses most of them is more likely broken.
@@ -26,6 +26,21 @@ def apply_statements[T, R: (ActorRecordRow, TechniqueClaimRow)](
     # Makes a row from a record ID, its value and its raw record.
     build: Callable[[str, T, int], R],
 ) -> ChangeCounts:
+    records, counts = end_old_states(session, observed_at, file, current=current, says_the_same=says_the_same)
+    raw_ids = store_raw_records(session, run, observed_at, records)
+    session.add_all(build(record.record_id, record.value, raw_ids[record.record_id]) for record in records)
+    return counts
+
+
+def end_old_states[T, R: (ActorRecordRow, CertificateRow, TechniqueClaimRow)](
+    session: Session,
+    observed_at: datetime,
+    file: ParsedPayload[T],
+    *,
+    current: Mapping[str, R],
+    says_the_same: Callable[[R, T], bool],
+) -> tuple[list[SourceRecord[T]], ChangeCounts]:
+    """Withdraw what the source no longer says, and return the records that need a new row."""
     incoming = {record.record_id: record for record in file.records}
     # An unreadable entry is still in the file, so its last readable state stays.
     unreadable = {record.record_id for record in file.rejected}
@@ -46,6 +61,4 @@ def apply_statements[T, R: (ActorRecordRow, TechniqueClaimRow)](
     session.flush()
 
     records = [record for key, record in incoming.items() if key in added or key in changed]
-    raw_ids = store_raw_records(session, run, observed_at, records)
-    session.add_all(build(record.record_id, record.value, raw_ids[record.record_id]) for record in records)
-    return ChangeCounts(len(added), len(changed), len(withdrawn))
+    return records, ChangeCounts(len(added), len(changed), len(withdrawn))
