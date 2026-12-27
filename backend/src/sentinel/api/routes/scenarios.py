@@ -119,14 +119,15 @@ def plan_draft(scenario: Scenario, _: ViewerDep) -> ScenarioResult:
     return _result(scenario)
 
 
+# Not for viewers: anyone with a Google account can become one.
 @router.get("", responses=_GUARDED)
-def list_scenarios(session: SessionDep, _: ViewerDep) -> list[ScenarioVersion]:
+def list_scenarios(session: SessionDep, _: AnalystDep) -> list[ScenarioVersion]:
     """List the latest version of each scenario, newest first."""
     return [ScenarioVersion.model_validate(item) for item in store.list_latest(session)]
 
 
 @router.get("/{scenario_id}/versions", responses=_GUARDED | _NOT_FOUND)
-def list_versions(session: SessionDep, scenario_id: uuid.UUID, _: ViewerDep) -> list[ScenarioVersion]:
+def list_versions(session: SessionDep, scenario_id: uuid.UUID, _: AnalystDep) -> list[ScenarioVersion]:
     """List every version of a scenario, newest first."""
     versions = store.list_versions(session, scenario_id)
     if not versions:

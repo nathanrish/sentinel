@@ -91,16 +91,19 @@ def test_a_version_is_never_replaced(
 
 
 @pytest.mark.case("C1-01.4")
-def test_strangers_read_nothing_and_viewers_save_nothing(secure_client: TestClient, sign_in: SignIn) -> None:
+def test_only_analysts_read_and_save(secure_client: TestClient, sign_in: SignIn) -> None:
     sign_in(Role.ANALYST)
     versions = f"{URL}/{save(secure_client).json()['id']}/versions"
     secure_client.cookies.clear()
     assert [secure_client.get(url).status_code for url in (URL, versions)] == [401, 401]
 
     sign_in(Role.VIEWER)
-    assert [secure_client.get(url).status_code for url in (URL, versions)] == [200, 200]
+    assert [secure_client.get(url).status_code for url in (URL, versions)] == [403, 403]
     assert save(secure_client).status_code == 403
     assert save(secure_client, versions, based_on=1, scenario=with_statement("New.")).status_code == 403
+
+    sign_in(Role.ANALYST, "Bo")
+    assert [secure_client.get(url).status_code for url in (URL, versions)] == [200, 200]
     assert secure_client.get(f"{URL}/{uuid.uuid4()}/versions").status_code == 404
 
 

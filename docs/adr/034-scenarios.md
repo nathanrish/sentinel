@@ -22,8 +22,9 @@ from people. The gate asks that each result lists its assumptions and shows how 
 - For each assumption, all its ranges go to their low and then to their high end. The result says whether another plan
   would be better then, how much is lost by keeping the first one, and which limits that one would break.
 - A saved scenario is a version that the database refuses to change. Any change makes the next version.
-- A made-up example and its result are open to everyone. Reading a scenario needs an account and changing one needs the role analyst, because it can reveal the plans of an
-  organisation.
+- A made-up example and its result are open to everyone. Reading and changing saved scenarios needs the role analyst,
+  because they can reveal the plans of an organisation, and anyone who signs in with Google becomes a viewer. A viewer
+  can plan a draft, which is not saved.
 
 ## Consequences
 - The result is as good as the ranges that people enter. It is exact for them, and nothing more.
