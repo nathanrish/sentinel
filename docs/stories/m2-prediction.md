@@ -58,7 +58,7 @@ As a researcher, I want logistic and boosted-tree models, so that simple methods
 | P3-01.5 | unit | Given the test period, when candidates are compared, then the declared metric and interval decide, with and without SSVC |
 
 ### P4-01 Event-timing models
-**Status:** Planned
+**Status:** Done
 
 As a researcher, I want Hawkes and then neural Hawkes models tested, so that added complexity is justified by evidence.
 

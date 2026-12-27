@@ -1,0 +1,51 @@
+{
+  "dataset": "a2c3cfd9150ec1f9d492a5d8dd328f67e451436c3eb745f24d84d0594f6fd098",
+  "models": {
+    "kev-weekly-negbin13/1": {
+      "weeks": 103,
+      "log_score": 2.688179167921241,
+      "mean_absolute_error": 2.991784914115011,
+      "coverage": 0.8640776699029126
+    },
+    "hawkes, negative binomial": {
+      "weeks": 103,
+      "log_score": 2.7160353020295247,
+      "mean_absolute_error": 3.00935,
+      "coverage": 0.8543689320388349
+    },
+    "hawkes, poisson": {
+      "weeks": 103,
+      "log_score": 3.0442789289748498,
+      "mean_absolute_error": 3.014695631067961,
+      "coverage": 0.6699029126213593
+    }
+  },
+  "against the baseline": {
+    "hawkes, negative binomial": {
+      "difference": 0.02785613410828411,
+      "lower": -0.026480895055057033,
+      "upper": 0.08219316327162525
+    },
+    "hawkes, poisson": {
+      "difference": 0.35609976105360885,
+      "lower": -0.016899690147811952,
+      "upper": 0.7290992122550297
+    }
+  },
+  "fitted to every week": {
+    "base": 0.19409627156936698,
+    "triggered": 0.7845438999261172,
+    "decay": 0.01922515798068261,
+    "size": 0.6984905783874142,
+    "weekdays": [
+      0.21057884231536927,
+      0.27345309381237526,
+      0.20159680638722555,
+      0.18662674650698602,
+      0.1217564870259481,
+      0.000998003992015968,
+      0.00499001996007984
+    ],
+    "mean delay in days": 52.01517724872781
+  }
+}
