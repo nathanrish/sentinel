@@ -15,6 +15,7 @@ const link = (node: GraphNode, changes: Partial<GraphLink> = {}): GraphLink => (
   relation: "uses",
   direction: "incoming",
   node,
+  reviews: [],
   statements: [],
   ...changes,
 });

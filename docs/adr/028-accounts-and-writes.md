@@ -1,6 +1,6 @@
 # ADR-028: Roles, sessions and guarded writes
 
-**Status:** Proposed. How people prove who they are is open and gets its own decision. 25 December 2026
+**Status:** Accepted, 27 December 2026. [ADR-030](030-sign-in-with-google.md) says how people sign in
 
 ## Context
 M1 adds the first edits: notes and disputes by analysts. Each needs a known author. Until now the API only read
@@ -18,7 +18,7 @@ M1 adds the first edits: notes and disputes by analysts. Each needs a known auth
 - Reading routes keep a connection that cannot write. Routes that write get a second one.
 
 ## Consequences
-- With no way to sign in yet, every write is refused.
+- Where sign-in is not set up, every write is refused.
 - A script that calls a write needs a session and must send `Sec-Fetch-Site: same-origin`. That is no loss of
   safety: the header protects a person's browser, not the server from scripts.
 - A test tries every operation other than GET as a stranger, so a route without the guard fails CI.

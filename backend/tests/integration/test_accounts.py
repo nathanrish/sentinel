@@ -1,6 +1,7 @@
 import uuid
 from datetime import UTC, datetime, timedelta
 from threading import Barrier, Thread
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -13,6 +14,10 @@ from sentinel.accounts.domain import SESSION_LIFETIME, LastAdministratorError, R
 from sentinel.accounts.models import Account, AccountSession, AuditEntry
 from sentinel.api.access import SESSION_COOKIE
 from sentinel.platform.db import SessionFactory
+
+
+def signed_in(client: TestClient) -> Any:
+    return client.get("/api/v1/session").json()["member"]
 
 
 def change_role(client: TestClient, account_id: uuid.UUID, role: str = "analyst", **headers: str) -> int:
@@ -79,7 +84,7 @@ def test_an_administrator_changes_a_role_at_once(
 def test_the_last_administrator_stays(secure_client: TestClient, sign_in: SignIn) -> None:
     administrator = sign_in(Role.ADMINISTRATOR)
     assert change_role(secure_client, administrator, "viewer") == 409
-    assert secure_client.get("/api/v1/session").json()["role"] == "administrator"
+    assert signed_in(secure_client)["role"] == "administrator"
 
 
 @pytest.mark.case("G1-01.5")
@@ -108,19 +113,19 @@ def test_two_administrators_cannot_demote_each_other(
 @pytest.mark.case("G1-01.6")
 def test_a_session_ends(secure_client: TestClient, sign_in: SignIn, session_factory: SessionFactory) -> None:
     sign_in(Role.VIEWER, at=datetime.now(UTC) - SESSION_LIFETIME - timedelta(seconds=1))
-    assert secure_client.get("/api/v1/session").status_code == 401
+    assert signed_in(secure_client) is None
 
     disabled = sign_in(Role.VIEWER)
-    assert secure_client.get("/api/v1/session").status_code == 200
+    assert signed_in(secure_client) == {"name": "Asha", "role": "viewer"}
     with session_factory.begin() as session:
         session.execute(update(Account).where(Account.id == disabled).values(disabled_at=datetime.now(UTC)))
-    assert secure_client.get("/api/v1/session").status_code == 401
+    assert signed_in(secure_client) is None
 
     sign_in(Role.VIEWER)
     token = secure_client.cookies[SESSION_COOKIE]
     assert secure_client.delete("/api/v1/session", headers=SAME_ORIGIN).status_code == 204
     secure_client.cookies.set(SESSION_COOKIE, token)
-    assert secure_client.get("/api/v1/session").status_code == 401
+    assert signed_in(secure_client) is None
 
 
 @pytest.mark.case("G1-01.6")
@@ -131,7 +136,7 @@ def test_the_database_does_not_hold_the_token(
     with session_factory() as session:
         stored = session.scalars(select(AccountSession.token_sha256)).one()
     secure_client.cookies.set(SESSION_COOKIE, stored)
-    assert secure_client.get("/api/v1/session").status_code == 401
+    assert signed_in(secure_client) is None
 
 
 @pytest.mark.case("G1-01.2")

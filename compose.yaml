@@ -45,6 +45,11 @@ services:
     environment:
       <<: *settings
       SENTINEL_API_USES_READER_ROLE: "true"
+      # Empty means no sign-in, so nobody can change anything.
+      SENTINEL_GOOGLE_CLIENT_ID: ${SENTINEL_GOOGLE_CLIENT_ID:-}
+      SENTINEL_GOOGLE_CLIENT_SECRET: ${SENTINEL_GOOGLE_CLIENT_SECRET:-}
+      SENTINEL_FIRST_ADMINISTRATOR: ${SENTINEL_FIRST_ADMINISTRATOR:-}
+      SENTINEL_PUBLIC_URL: ${SENTINEL_PUBLIC_URL:-http://localhost:8080}
     depends_on:
       migrate: { condition: service_completed_successfully }
     healthcheck:

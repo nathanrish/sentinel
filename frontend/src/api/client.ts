@@ -32,6 +32,7 @@ export type Overview = components["schemas"]["Overview"];
 export type ExploitedCve = components["schemas"]["ExploitedCve"];
 export type LandscapeWeek = components["schemas"]["LandscapeWeek"];
 export type EpssSummary = components["schemas"]["EpssSummary"];
+export type CurrentSession = components["schemas"]["CurrentSession"];
 export type Run = components["schemas"]["Run"];
 
 export class ApiError extends Error {
@@ -97,7 +98,18 @@ export interface RelationQuery {
   offset: number;
 }
 
+/** Where a link leads to sign in. The server sends the browser on to Google. */
+export const SIGN_IN_ADDRESS = "/api/v1/sign-in";
+
 export const api = {
+  session: (signal: AbortSignal) => unwrap(client.GET("/api/v1/session", { signal })),
+  signOut: async () => {
+    const { response } = await client.DELETE("/api/v1/session");
+    // The session may have ended before.
+    if (!response.ok && response.status !== 401) {
+      throw new ApiError(response.status, "You are still signed in. Try again.");
+    }
+  },
   overview: (signal: AbortSignal) => unwrap(client.GET("/api/v1/overview", { signal })),
   attackMatrix: (version: string | undefined, signal: AbortSignal) =>
     unwrap(client.GET("/api/v1/attack/matrix", { params: { query: { version } }, signal })),

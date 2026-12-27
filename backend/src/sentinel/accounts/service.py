@@ -5,10 +5,11 @@ import secrets
 import uuid
 from datetime import datetime
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from sentinel.accounts.domain import SESSION_LIFETIME, LastAdministratorError, Member, Outcome, Role
+from sentinel.accounts.domain import SESSION_LIFETIME, Identity, LastAdministratorError, Member, Outcome, Role
 from sentinel.accounts.models import Account, AccountSession, AuditEntry
 
 _TOKEN_BYTES = 32
@@ -20,7 +21,43 @@ def _digest(token: str) -> str:
 
 
 def _member(account: Account) -> Member:
-    return Member(id=account.id, name=account.name, role=Role(account.role))
+    return Member(id=account.id, name=account.name, email=account.email, role=Role(account.role))
+
+
+def sign_in(
+    session: Session, identity: Identity, first_administrator: str | None, now: datetime
+) -> uuid.UUID | None:
+    """The person's account, which is made at their first sign-in. None if it is disabled.
+
+    While there is no administrator, the person with the address `first_administrator` becomes one.
+    """
+    details = {"name": identity.name, "email": identity.email}
+    session.execute(
+        insert(Account)
+        .values(
+            id=uuid.uuid4(),
+            issuer=identity.issuer,
+            subject=identity.subject,
+            role=Role.VIEWER,
+            created_at=now,
+            **details,
+        )
+        .on_conflict_do_update(index_elements=["issuer", "subject"], set_=details)
+    )
+    account = session.scalars(
+        select(Account).where(Account.issuer == identity.issuer, Account.subject == identity.subject)
+    ).one()
+    if account.disabled_at is not None:
+        return None
+    if identity.email and first_administrator and identity.email == first_administrator.strip().lower():
+        administrators = session.scalar(
+            select(func.count())
+            .select_from(Account)
+            .where(Account.role == Role.ADMINISTRATOR, Account.disabled_at.is_(None))
+        )
+        if not administrators:
+            account.role = Role.ADMINISTRATOR
+    return account.id
 
 
 def start_session(session: Session, account_id: uuid.UUID, now: datetime) -> str:

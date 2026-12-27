@@ -1,6 +1,6 @@
 # ADR-016: Read-only API without accounts in M0
 
-**Status:** Assumed, awaiting the product owner. 24 December 2026
+**Status:** Replaced by [ADR-028](028-accounts-and-writes.md) and [ADR-030](030-sign-in-with-google.md) on 27 December 2026
 
 ## Context
 M0 shows public data to one operator. Accounts add a large attack surface and a lot of work.

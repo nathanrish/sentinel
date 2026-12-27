@@ -29,6 +29,8 @@ class Account(Base):
     issuer: Mapped[str]
     subject: Mapped[str]
     name: Mapped[str]
+    # Tells an administrator who it is. Never used to recognise the person.
+    email: Mapped[str | None]
     role: Mapped[str] = mapped_column(default=Role.VIEWER)
     created_at: Mapped[datetime] = mapped_column(_Timestamp)
     disabled_at: Mapped[datetime | None] = mapped_column(_Timestamp)

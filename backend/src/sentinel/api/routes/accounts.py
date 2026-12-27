@@ -15,6 +15,7 @@ from sentinel.api.access import (
     ViewerDep,
     WriterDep,
     action_name,
+    current_member,
 )
 from sentinel.api.dependencies import SessionDep
 from sentinel.api.errors import Problem
@@ -24,22 +25,37 @@ router = APIRouter(tags=["accounts"])
 _REFUSALS: dict[int | str, dict[str, Any]] = {401: {"model": Problem}, 403: {"model": Problem}}
 
 
-class MemberOut(BaseModel):
+class SessionMember(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: uuid.UUID
     name: str
     role: Role
+
+
+class CurrentSession(BaseModel):
+    # Null for a visitor who has not signed in.
+    member: SessionMember | None
+    # Whether this server offers a way to sign in.
+    sign_in: bool
+
+
+class MemberOut(SessionMember):
+    id: uuid.UUID
+    email: str | None
 
 
 class RoleChange(BaseModel):
     role: Role
 
 
-@router.get("/session", responses={401: {"model": Problem}})
-def read_session(member: ViewerDep) -> MemberOut:
+@router.get("/session")
+def read_session(request: Request) -> CurrentSession:
     """Who is signed in."""
-    return MemberOut.model_validate(member)
+    member = current_member(request)
+    return CurrentSession(
+        member=SessionMember.model_validate(member) if member else None,
+        sign_in=request.app.state.google is not None,
+    )
 
 
 @router.delete("/session", status_code=204, responses=_REFUSALS)

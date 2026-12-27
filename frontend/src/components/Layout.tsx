@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
+import { Account } from "./Account";
 import { Logo } from "./Logo";
 import { SearchPalette } from "./SearchPalette";
 
@@ -84,7 +85,8 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
-        <p className="mt-auto px-3 text-sm text-muted max-lg:hidden">
+        <Account />
+        <p className="px-3 text-sm text-muted max-lg:hidden">
           Public data for defensive use. Every figure names its source.
         </p>
       </header>

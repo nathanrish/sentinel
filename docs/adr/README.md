@@ -22,5 +22,6 @@ accepted. Later decisions are recorded here.
 | [025](025-entity-resolution.md) | One vendor and product from many names, by rules and reviewed decisions | Accepted |
 | [026](026-graph-in-postgresql.md) | The graph is read from PostgreSQL, one step at a time | Accepted |
 | [027](027-actor-names.md) | Names of threat actors stay claims, and groups are never merged | Accepted |
-| [028](028-accounts-and-writes.md) | Roles, sessions and guarded writes | Proposed |
+| [028](028-accounts-and-writes.md) | Roles, sessions and guarded writes | Accepted |
 | [029](029-link-reviews.md) | Analysts judge links beside the sources | Accepted |
+| [030](030-sign-in-with-google.md) | Sign in with Google | Accepted |

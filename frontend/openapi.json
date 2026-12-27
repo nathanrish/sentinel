@@ -738,6 +738,30 @@
         "title": "CountedEntity",
         "type": "object"
       },
+      "CurrentSession": {
+        "properties": {
+          "member": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SessionMember"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sign_in": {
+            "title": "Sign In",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "member",
+          "sign_in"
+        ],
+        "title": "CurrentSession",
+        "type": "object"
+      },
       "CveDetail": {
         "description": "The CVE List's record of a CVE.",
         "properties": {
@@ -1879,6 +1903,17 @@
       },
       "MemberOut": {
         "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -1893,9 +1928,10 @@
           }
         },
         "required": [
-          "id",
           "name",
-          "role"
+          "role",
+          "id",
+          "email"
         ],
         "title": "MemberOut",
         "type": "object"
@@ -2491,6 +2527,23 @@
           "vector"
         ],
         "title": "Score",
+        "type": "object"
+      },
+      "SessionMember": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        "required": [
+          "name",
+          "role"
+        ],
+        "title": "SessionMember",
         "type": "object"
       },
       "Severity": {
@@ -4260,13 +4313,28 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MemberOut"
+                  "$ref": "#/components/schemas/CurrentSession"
                 }
               }
             },
             "description": "Successful Response"
+          }
+        },
+        "summary": "Read Session",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/v1/sign-in": {
+      "get": {
+        "description": "Send the browser to Google.",
+        "operationId": "start_api_v1_sign_in_get",
+        "responses": {
+          "303": {
+            "description": "Successful Response"
           },
-          "401": {
+          "404": {
             "content": {
               "application/json": {
                 "schema": {
@@ -4274,10 +4342,69 @@
                 }
               }
             },
-            "description": "Unauthorized"
+            "description": "Not Found"
           }
         },
-        "summary": "Read Session",
+        "summary": "Start",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/v1/sign-in/google": {
+      "get": {
+        "description": "Take Google's answer and start a session.",
+        "operationId": "finish_api_v1_sign_in_google_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "code",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 2000,
+              "title": "Code",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "State",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Finish",
         "tags": [
           "accounts"
         ]

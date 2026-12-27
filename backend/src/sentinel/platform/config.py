@@ -34,6 +34,13 @@ class Settings(BaseSettings):
     heartbeat_file: Path = Path("var/worker-heartbeat")
     log_level: str = "INFO"
 
+    # Sign-in with Google. All three are needed. The address is where people open the site.
+    google_client_id: str | None = None
+    google_client_secret: SecretStr | None = None
+    public_url: str | None = Field(default=None, pattern=r"^https?://[^/]+$")
+    # The Google address of the person who may manage accounts while nobody else does.
+    first_administrator: str | None = None
+
     backup_store: Literal["none", "directory", "vercel-blob"] = "none"
     backup_dir: Path = Path("var/backups")
     # Backups are made once a day, so this leaves room for a missed one.

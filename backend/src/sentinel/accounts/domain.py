@@ -27,11 +27,24 @@ class Outcome(StrEnum):
 
 
 @dataclass(frozen=True)
+class Identity:
+    """Who a person is, as a sign-in service says."""
+
+    issuer: str
+    # The ID that never changes there.
+    subject: str
+    name: str
+    # Only if the service vouches that the address is theirs.
+    email: str | None
+
+
+@dataclass(frozen=True)
 class Member:
     """A person with an account."""
 
     id: uuid.UUID
     name: str
+    email: str | None
     role: Role
 
 
