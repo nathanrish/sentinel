@@ -195,6 +195,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/certificates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Certificates
+         * @description List the certificates that a source lists now, newest first.
+         */
+        get: operations["get_certificates_api_v1_certificates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/forecasts/kev-weekly": {
         parameters: {
             query?: never;
@@ -824,6 +844,43 @@ export interface components {
             revoked: boolean;
             /** Tactics */
             tactics: string[];
+        };
+        /** Certificate */
+        Certificate: {
+            classification: components["schemas"]["Classification"];
+            /** Family */
+            family: string | null;
+            /**
+             * Listed At
+             * Format: date-time
+             */
+            listed_at: string;
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+            /** Reason */
+            reason: string;
+            /** Sha1 */
+            sha1: string;
+            /** Software */
+            software: components["schemas"]["AttackLink"][];
+            /** Source Name */
+            source_name: string;
+            /** Source Url */
+            source_url: string;
+        };
+        /** CertificatePage */
+        CertificatePage: {
+            /** Items */
+            items: components["schemas"]["Certificate"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
         };
         /** ClaimedName */
         ClaimedName: {
@@ -2149,6 +2206,49 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttackRelease"][];
+                };
+            };
+        };
+    };
+    get_certificates_api_v1_certificates_get: {
+        parameters: {
+            query?: {
+                search?: string | null;
+                software?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificatePage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

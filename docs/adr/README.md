@@ -25,3 +25,4 @@ accepted. Later decisions are recorded here.
 | [028](028-accounts-and-writes.md) | Roles, sessions and guarded writes | Accepted |
 | [029](029-link-reviews.md) | Analysts judge links beside the sources | Accepted |
 | [030](030-sign-in-with-google.md) | Sign in with Google | Accepted |
+| [031](031-certificates-of-malware-servers.md) | Certificates of malware servers, from abuse.ch | Accepted |

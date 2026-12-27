@@ -56,7 +56,7 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | --- | --- |
 | `run` | Starts the worker |
 | `update` | Collects every source and updates the forecast, once. For hosts that schedule commands |
-| `collect kev`, `collect attack`, `collect mappings`, `collect actors`, `collect cve`, `collect epss`, `collect nvd` | Collects one source once |
+| `collect kev`, `collect attack`, `collect mappings`, `collect actors`, `collect certificates`, `collect cve`, `collect epss`, `collect nvd` | Collects one source once |
 | `vendors` | Matches the names of vendors and products again, also after a change in `name_decisions.py` |
 | `forecast` | Scores finished weeks and issues the next forecast, if it is due |
 | `correct-forecast <id> "<explanation>"` | Attaches a correction to a forecast, which itself stays unchanged |
@@ -84,6 +84,7 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | `SENTINEL_MAPPINGS_URL` | The edition of 28 July 2025 | The file of mappings. A new edition has a new address |
 | `SENTINEL_ACTORS_ENABLED` | `true` | Whether `run` and `update` collect MISP's list of threat actors |
 | `SENTINEL_ACTORS_URL` | Version 365 | The list of threat actors, at a fixed commit |
+| `SENTINEL_CERTIFICATES_ENABLED` | `true` | Whether `run` and `update` collect abuse.ch's SSL Blacklist |
 | `SENTINEL_CVE_ENABLED` | `true` | Whether `run` and `update` collect the CVE List |
 | `SENTINEL_CVE_DETAIL_DAYS` | none | CVEs published longer ago keep no description, products detail, references or EPSS history, unless they are in KEV |
 | `SENTINEL_CVE_DATABASE_LIMIT_MB` | none | Database size at which CVE, EPSS and NVD collection stop, and no new ATT&CK release is loaded |

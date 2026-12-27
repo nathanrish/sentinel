@@ -12,6 +12,7 @@ from sentinel.api.middleware import register_middleware
 from sentinel.api.routes import (
     accounts,
     attack,
+    certificates,
     forecasts,
     graph,
     health,
@@ -79,6 +80,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         vendors,
         attack,
         graph,
+        certificates,
         forecasts,
     ):
         app.include_router(module.router, prefix=API_PREFIX)

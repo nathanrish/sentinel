@@ -1,0 +1,21 @@
+################################################################
+# abuse.ch SSLBL SSL Certificate Blacklist (SHA1 Fingerprints) #
+# Last updated: 2026-12-02 10:33:06 UTC                        #
+#                                                              #
+# Terms Of Use: https://sslbl.abuse.ch/blacklist/              #
+# For questions please contact sslbl [at] abuse.ch             #
+################################################################
+#
+# Listingdate,SHA1,Listingreason
+2026-12-02 10:33:06,50651a66977ae38a8f2c99440d2d80d11f691eb4,PureRAT C&C
+2026-12-02 09:53:36,6a4421d713c58ee439166ae243844b7ab5c62009,Vidar C&C
+2026-12-01 18:10:48,369bad3530d39a8d4d29c247b283c715c74f9880,Malware C&C
+2026-11-04 10:32:59,c1079d2e32f2c06188ae5eca7e1d65735358b0b8,doxbin.cy
+2026-10-23 08:28:22,e8e1ee53a4b01fe4d284f3edf82c0dfd5b6c63cf,CobaltStrike C&C
+2025-12-05 17:38:45,decfd4408f420a95c3121f8222b9af125e2a10d6,ConnectWise malware distribution
+2021-02-16 17:01:45,18e337e72ef9ade65b792b500df754918e1188af,FIN7
+2020-07-08 14:53:15,550e1cde5c59d03b6f3b9bd3ebfc4af6c7dbec48,Dridex C&C
+2018-07-16 13:30:28,6cfebb47098abd1b3e1ecdcc14e294a3368488fa,Quakbot C&C
+2016-10-14 11:13:35,e03e335629b882f1f03f091123511eaa3fc2d6b1,Sinkhole
+2014-07-30 08:04:57,b6d7852ae1ca325f7728d46412448b0141940bc9,ZeuS MITM
+# END (11) entries

@@ -13,6 +13,7 @@ describe("application shell", () => {
       "Vulnerabilities",
       "ATT&CK",
       "Graph",
+      "Certificates",
       "KEV forecast",
       "Sources",
     ]);

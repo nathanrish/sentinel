@@ -12,6 +12,7 @@ const PAGES = [
   ["/attack/group/G0007", "APT28"],
   ["/graph", "Graph"],
   ["/graph/vulnerability/CVE-2024-34102?open=technique:T1059", "CVE-2024-34102"],
+  ["/certificates", "Certificates"],
   ["/forecast", "KEV forecast"],
   ["/sources", "Sources"],
 ] as const;

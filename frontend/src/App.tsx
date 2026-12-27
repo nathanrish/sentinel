@@ -2,6 +2,7 @@ import { Route, Routes } from "react-router";
 import { Layout } from "./components/Layout";
 import { AttackObjectPage } from "./pages/AttackObjectPage";
 import { AttackPage } from "./pages/AttackPage";
+import { CertificatesPage } from "./pages/CertificatesPage";
 import { ForecastPage } from "./pages/ForecastPage";
 import { GraphPage } from "./pages/GraphPage";
 import { GraphStartPage } from "./pages/GraphStartPage";
@@ -22,6 +23,7 @@ export function App() {
         <Route path="attack/:kind/:attackId" element={<AttackObjectPage />} />
         <Route path="graph" element={<GraphStartPage />} />
         <Route path="graph/:type/:key" element={<GraphPage />} />
+        <Route path="certificates" element={<CertificatesPage />} />
         <Route path="forecast" element={<ForecastPage />} />
         <Route path="sources" element={<SourcesPage />} />
         <Route path="*" element={<NotFoundPage />} />
