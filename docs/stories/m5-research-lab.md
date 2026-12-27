@@ -26,15 +26,17 @@ As a researcher, I want complete experiment records, so that results can be repe
 | L2-01.3 | integration | Given a record, when rerun, then its metrics match within the stated tolerance |
 
 ### L3-01 Research agents
-**Status:** Planned
+**Status:** Done
 
 As a researcher, I want agents to propose and implement models, so that more ideas are tested.
 
 | Case | Level | Given, when, then |
 | --- | --- | --- |
-| L3-01.1 | integration | Given feed text containing instructions, when an agent reads it, then no instruction is followed |
+| L3-01.1 | integration | Given feed text containing instructions, when an agent reads it, then none of them has an effect, even if the language model obeys |
 | L3-01.2 | integration | Given a spent budget, when an agent continues, then it is stopped |
 | L3-01.3 | unit | Given the model provider, when changed, then only its adapter changes, and an open-weight model is supported |
+| L3-01.4 | integration | Given a rejected candidate, when the agent goes on, then it sees the result, and every candidate is on record |
+| L3-01.5 | integration | Given a language model whose training data reach into the test period, when it proposes, then its experiment is marked |
 
 ### L4-01 Independent evaluator
 **Status:** Done

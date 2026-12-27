@@ -12,8 +12,8 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from sentinel.lab.domain import Author, Challenge, Hashes, Protocol
-from sentinel.lab.evaluation import Evaluation, Runner, Verdict, baseline_forecasts, evaluate
-from sentinel.lab.sandbox import Run
+from sentinel.lab.evaluation import LIMITS, Evaluation, Runner, Verdict, baseline_forecasts, evaluate
+from sentinel.lab.sandbox import Limits, Run
 from sentinel.platform.db import Base, SessionFactory
 
 MAX_PROGRAM_CHARACTERS = 200_000
@@ -42,6 +42,8 @@ class ExperimentRow(Base):
     outcomes_sha256: Mapped[str]
     # Which experiment on the same outcomes this is.
     attempt: Mapped[int]
+    # Whether the author may have read about some of the outcomes before.
+    foreknowledge: Mapped[bool]
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
@@ -82,6 +84,8 @@ class Experiment:
     challenge: str
     hashes: Hashes
     attempt: int
+    # Whether the author may have read about some of the outcomes before.
+    foreknowledge: bool
     at: datetime
     runs: tuple[Recorded, ...]
 
@@ -100,6 +104,10 @@ class Laboratory:
         self._sessions = sessions
         self._runner = runner
 
+    @property
+    def limits(self) -> Limits:
+        return LIMITS
+
     def submit(self, candidate: Candidate, challenge: Challenge, now: datetime) -> Experiment:
         if not candidate.program.strip() or len(candidate.program) > MAX_PROGRAM_CHARACTERS:
             raise ExperimentError(f"A program needs 1 to {MAX_PROGRAM_CHARACTERS} characters.")
@@ -107,6 +115,7 @@ class Laboratory:
         for given in challenge.rounds():
             baseline_forecasts(given, candidate.protocol, given.test)
         hashes = challenge.hashes(candidate.protocol.seed)
+        known = candidate.author.knows_until
         experiment_id = uuid.uuid4()
         with self._sessions.begin() as session:
             earlier = select(func.count(ExperimentRow.id)).where(
@@ -124,6 +133,7 @@ class Laboratory:
                     test_sha256=hashes.test,
                     outcomes_sha256=hashes.outcomes,
                     attempt=attempt,
+                    foreknowledge=known is not None and known >= challenge.refits[0],
                     at=now,
                 )
             )
@@ -210,6 +220,7 @@ def _experiment(session: Session, row: ExperimentRow) -> Experiment:
         challenge=row.challenge,
         hashes=Hashes(row.train_sha256, row.test_sha256, row.outcomes_sha256),
         attempt=row.attempt,
+        foreknowledge=row.foreknowledge,
         at=row.at,
         runs=tuple(
             Recorded(

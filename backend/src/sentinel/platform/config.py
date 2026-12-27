@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="SENTINEL_", frozen=True, hide_input_in_errors=True)
 
     database_url: SecretStr
+    # Only for a language model in the research lab that needs one.
+    lab_model_key: SecretStr | None = None
     # Turn off where many short-lived processes share a database with few connections.
     keep_connections: bool = True
     # Whether the API gives up every right but reading. The role must exist: see the runbook.

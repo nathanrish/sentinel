@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -13,7 +13,7 @@ from sentinel.lab.sandbox import Sandbox
 from sentinel.platform.db import SessionFactory
 
 NOW = datetime(2026, 12, 27, 12, tzinfo=UTC)
-AGENT = Author(name="proposer/1", kind=AuthorKind.AGENT)
+AGENT = Author(name="proposer/1", kind=AuthorKind.AGENT, knows_until=date(2025, 6, 30))
 
 
 @pytest.fixture
