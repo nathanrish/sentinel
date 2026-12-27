@@ -28,3 +28,4 @@ accepted. Later decisions are recorded here.
 | [031](031-certificates-of-malware-servers.md) | Certificates of malware servers, from abuse.ch | Accepted |
 | [032](032-research-outside-the-application.md) | Models are trained outside the application | Accepted |
 | [033](033-forecasts-for-new-cves.md) | Forecasts for new CVEs, stored by day and not shown yet | Accepted |
+| [034](034-scenarios.md) | Scenarios state their assumptions and are kept in versions | Accepted |
