@@ -125,14 +125,14 @@ function Track({ events, run }: { events: ExerciseEvent[]; run: ExerciseRun }) {
   const noticed = events.find(({ kind }) => kind === "noticed");
   return (
     <figure className="mt-6" aria-hidden="true">
-      <div className="relative h-9">
+      <div className="relative h-9 overflow-hidden rounded-md">
         {entered.map((event, index) => {
           const until = entered[index + 1]?.day ?? days;
           const number = run.exercise.stages.findIndex(({ id }) => id === event.stage) + 1;
           return (
             <span
               key={event.stage}
-              className="absolute inset-y-0 flex items-center overflow-hidden border-l-2 border-canvas bg-severity-none/70 pl-2 text-sm whitespace-nowrap transition-all duration-500 first:rounded-l-md last-of-type:rounded-r-md motion-reduce:transition-none"
+              className="absolute inset-y-0 flex items-center overflow-hidden border-l-2 border-canvas bg-severity-none/70 pl-2 text-sm whitespace-nowrap transition-all duration-500 motion-reduce:transition-none"
               style={{ left: at(event.day), width: at(until - event.day) }}
             >
               {number}
@@ -141,7 +141,7 @@ function Track({ events, run }: { events: ExerciseEvent[]; run: ExerciseRun }) {
         })}
         {noticed && (
           <span
-            className="absolute inset-y-0 rounded-r-md border-l-3 border-scenario bg-scenario/35 transition-all duration-500 motion-reduce:transition-none"
+            className="absolute inset-y-0 border-l-3 border-scenario bg-scenario/35 transition-all duration-500 motion-reduce:transition-none"
             style={{ left: at(noticed.day), right: 0 }}
           />
         )}
