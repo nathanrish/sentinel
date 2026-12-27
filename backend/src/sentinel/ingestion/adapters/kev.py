@@ -3,7 +3,9 @@
 Format: https://github.com/cisagov/kev-data
 """
 
+import gzip
 from datetime import date, datetime
+from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from pydantic import AwareDatetime, BaseModel, Field, StringConstraints, ValidationError
@@ -23,6 +25,7 @@ HOMEPAGE_URL = "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
 LICENCE = "CC0-1.0"
 
 _Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+_GZIP_MARK = b"\x1f\x8b"
 
 
 class _Catalogue(BaseModel):
@@ -88,3 +91,12 @@ def parse_kev(content: bytes) -> ParsedPayload[KevEntry]:
 
     released_at: datetime = catalogue.released_at
     return ParsedPayload(catalogue.version, released_at, tuple(records.values()), tuple(rejected))
+
+
+def read_catalogue_file(path: Path) -> tuple[ParsedPayload[KevEntry], date]:
+    """A catalogue on disk, which may be compressed with gzip, and the day of its release."""
+    content = path.read_bytes()
+    payload = parse_kev(gzip.decompress(content) if content.startswith(_GZIP_MARK) else content)
+    if payload.released_at is None:
+        raise ValueError("the catalogue has no release date")
+    return payload, payload.released_at.date()
