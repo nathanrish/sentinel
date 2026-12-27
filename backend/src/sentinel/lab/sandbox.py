@@ -13,6 +13,8 @@ from pathlib import Path, PurePosixPath
 from typing import IO
 
 # The user and group `nobody`.
+# What Docker says about a program that ended by SIGKILL.
+_KILLED = "137"
 _NOBODY = "65534:65534"
 _PROGRAM = "main.py"
 _FILES = "/work"
@@ -129,7 +131,8 @@ class Sandbox:
             ).split("|", 2)
             if problem:
                 raise SandboxError(problem)
-            if stopped is None and out_of_memory == "true":
+            # Docker can miss that the kernel ended a program for its memory. Nobody else kills one.
+            if stopped is None and (out_of_memory == "true" or exit_code == _KILLED):
                 stopped = Ending.OUT_OF_MEMORY
             return Run(
                 ending=stopped or (Ending.FINISHED if exit_code == "0" else Ending.FAILED),

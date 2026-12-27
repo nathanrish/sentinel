@@ -122,6 +122,9 @@ while True: pass
 
     greedy = sandbox.run("data = bytearray(400 * 1024 * 1024)", limits=Limits(memory_mb=64))
     assert greedy.ending is Ending.OUT_OF_MEMORY
+    # Docker does not always notice that. What is left then looks like this.
+    killed = sandbox.run("import os, signal; os.kill(os.getpid(), signal.SIGKILL)")
+    assert killed.ending is Ending.OUT_OF_MEMORY
 
     noisy = sandbox.run("while True: print('x' * 1000)", limits=Limits(output_kb=100))
     assert (noisy.ending, len(noisy.output)) == (Ending.TOO_MUCH_OUTPUT, 100 * 1024)
