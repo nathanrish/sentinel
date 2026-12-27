@@ -12,6 +12,7 @@ export type NvdDetail = components["schemas"]["NvdDetail"];
 export type EvidenceEntry = components["schemas"]["EvidenceEntry"];
 export type SourceStatus = components["schemas"]["SourceStatus"];
 export type ForecastOverview = components["schemas"]["ForecastOverview"];
+export type Calibration = components["schemas"]["Calibration"];
 export type Forecast = components["schemas"]["Forecast"];
 export type AttackKind = components["schemas"]["AttackKind"];
 export type AttackRelease = components["schemas"]["AttackRelease"];

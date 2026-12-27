@@ -1,12 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, type Forecast, type ForecastOverview } from "../api/client";
+import { TriangleAlert } from "lucide-react";
+import { api, type Calibration, type Forecast, type ForecastOverview } from "../api/client";
 import { AdditionsChart, AdditionsLegend } from "../components/charts/AdditionsChart";
 import { Distribution } from "../components/charts/Distribution";
+import { binLabel, ReliabilityChart } from "../components/charts/ReliabilityChart";
 import { Fact } from "../components/Fact";
 import { ChartPanel } from "../components/Panel";
 import { QueryState } from "../components/QueryState";
 import { SourceNotice } from "../components/SourceNotice";
-import { formatCount, formatDate, formatDecimal, formatShare, formatTime } from "../format";
+import {
+  formatCount,
+  formatDate,
+  formatDecimal,
+  formatQuantity,
+  formatShare,
+  formatTime,
+} from "../format";
 import { binAdditions, filterExploited } from "../overview/data";
 
 export function ForecastPage() {
@@ -28,6 +37,7 @@ export function ForecastPage() {
             <NextWeek overview={overview} />
             <History overview={overview} />
             <TrackRecord record={overview.track_record} />
+            <Reliability calibration={overview.calibration} />
             <Earlier forecasts={overview.earlier} />
           </div>
         )}
@@ -41,7 +51,7 @@ function week(forecast: Forecast): string {
 }
 
 function NextWeek({ overview }: { overview: ForecastOverview }) {
-  const { next, withheld } = overview;
+  const { next, withheld, calibration } = overview;
   if (!next) {
     return (
       <section aria-label="Next week" className="panel p-6">
@@ -68,6 +78,16 @@ function NextWeek({ overview }: { overview: ForecastOverview }) {
             The model gives this range at least an {formatShare(next.interval_level)} chance of
             holding the result. It expects about {formatDecimal(next.expected, 0)}.
           </p>
+          {calibration.status === "degraded" && (
+            <p className="mt-4 flex items-start gap-2">
+              <TriangleAlert aria-hidden="true" className="mt-1 size-4 shrink-0 text-warning" />
+              <span>
+                <strong className="text-warning">Less reliable than it claims:</strong> only{" "}
+                {formatShare(calibration.coverage)} of the last {calibration.weeks} results were
+                inside their range.
+              </span>
+            </p>
+          )}
           <dl className="mt-6 grid gap-4 tabular-nums">
             <Fact label="Issued">{formatTime(next.issued_at)}</Fact>
             <Fact label="Uses data up to">{formatTime(next.data_cutoff)}</Fact>
@@ -157,6 +177,38 @@ function TrackRecord({ record }: { record: ForecastOverview["track_record"] }) {
       )}
     </section>
   );
+}
+
+function Reliability({ calibration }: { calibration: Calibration }) {
+  const { bins, weeks_needed } = calibration;
+  const scored = bins.reduce((sum, { weeks }) => sum + weeks, 0);
+  return (
+    <ChartPanel
+      title="Reliability"
+      basis="Every scored week, by the part of its forecast into which the result fell. 0–20% is the lowest fifth of what the model held possible. Reliable forecasts fill all parts about evenly. More on the right means that the model expects too few additions, and more on the left too many."
+      empty={
+        scored === 0 &&
+        `This shows how results compare with their forecasts, once the first one is scored. It takes ${weeks_needed} scored weeks to judge the model.`
+      }
+      table={{
+        headings: ["Part of the forecast", "Results"],
+        rows: bins.map((bin) => [binLabel(bin), formatQuantity(bin.weeks, "week")]),
+      }}
+    >
+      <p className="mb-5 max-w-prose">{verdict(calibration)}</p>
+      <ReliabilityChart bins={bins} />
+    </ChartPanel>
+  );
+}
+
+function verdict({ status, weeks, weeks_needed, coverage, lowest_coverage }: Calibration): string {
+  if (status === "too few weeks") {
+    return `Only ${weeks} of the ${weeks_needed} weeks needed to judge the model are scored. Until then, an uneven chart can be chance.`;
+  }
+  const found = `${formatShare(coverage)} of the last ${weeks} results were inside their range.`;
+  return status === "degraded"
+    ? `${found} That is under the limit of ${formatShare(lowest_coverage)}, so the forecast is marked as less reliable. This can also happen by chance.`
+    : `${found} The forecast is marked as less reliable if that falls under ${formatShare(lowest_coverage)}.`;
 }
 
 function Earlier({ forecasts }: { forecasts: Forecast[] }) {

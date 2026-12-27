@@ -69,7 +69,7 @@ As a researcher, I want Hawkes and then neural Hawkes models tested, so that add
 | P4-01.3 | manual | Given a candidate that does not win, when the trial ends, then its negative result is published |
 
 ### P5-01 Calibration and drift monitor
-**Status:** In progress
+**Status:** Done
 
 As an analyst, I want calibration tracked, so that a degrading model is noticed.
 
@@ -79,3 +79,5 @@ As an analyst, I want calibration tracked, so that a degrading model is noticed.
 | P5-01.2 | ui | Given a reliability chart, when shown, then each bin gives its sample size |
 | P5-01.3 | integration | Given fewer than 26 scored weeks, or 26 with coverage of 70% or more, when checked, then the forecast is not marked degraded, and too few weeks are named as such |
 | P5-01.4 | unit | Given counts drawn from the forecasts themselves, when sorted into bins, then the bins fill evenly, and a biased forecast fills one side |
+| P5-01.5 | ui | Given a degraded forecast, when shown, then a warning stands beside its range |
+| P5-01.6 | ui | Given too few scored weeks, when shown, then the page says that they are too few to judge the model, and does not call it reliable |
