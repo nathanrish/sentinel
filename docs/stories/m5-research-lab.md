@@ -3,7 +3,7 @@
 Gate: the lab reproduces a known result and rejects a deliberately weak model.
 
 ### L1-01 Sandboxed execution
-**Status:** Planned
+**Status:** Done
 
 As a maintainer, I want generated code isolated, so that it cannot harm the platform.
 
@@ -12,6 +12,7 @@ As a maintainer, I want generated code isolated, so that it cannot harm the plat
 | L1-01.1 | integration | Given sandboxed code, when it opens a network connection, then it fails |
 | L1-01.2 | integration | Given sandboxed code, when it reads host files, environment or credentials, then nothing is exposed |
 | L1-01.3 | integration | Given code past its time, memory or process limit, when it runs, then it is stopped and recorded |
+| L1-01.4 | integration | Given a program and its files, when it runs, then its output, errors, exit code and exact image are recorded, and a broken sandbox is never taken for a result |
 
 ### L2-01 Experiment record
 **Status:** Planned
