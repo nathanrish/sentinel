@@ -26,3 +26,4 @@ accepted. Later decisions are recorded here.
 | [029](029-link-reviews.md) | Analysts judge links beside the sources | Accepted |
 | [030](030-sign-in-with-google.md) | Sign in with Google | Accepted |
 | [031](031-certificates-of-malware-servers.md) | Certificates of malware servers, from abuse.ch | Accepted |
+| [032](032-research-outside-the-application.md) | Models are trained outside the application | Accepted |

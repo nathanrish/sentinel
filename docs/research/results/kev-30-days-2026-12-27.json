@@ -1,0 +1,2735 @@
+{
+ "dataset": {
+  "sha256": "f09d532a8b216873f6c068b0baee032ad66c6a064eaf12da2870e4664a7dbded",
+  "KEV catalogue": "2026.12.23",
+  "outcomes known until": "2026-12-27",
+  "published": [
+   "2023-07-01",
+   "2026-12-25"
+  ],
+  "examples": {
+   "not listed": 205140,
+   "listed": 255,
+   "pending": 20554
+  },
+  "without an EPSS score": 4457,
+  "left out": {
+   "in KEV by the cutoff": 260,
+   "rejected by the cutoff": 241,
+   "days without a file": 9
+  }
+ },
+ "dataset sha256": "f09d532a8b216873f6c068b0baee032ad66c6a064eaf12da2870e4664a7dbded",
+ "seed": 20261227,
+ "wins": {
+  "base rate": false,
+  "EPSS, calibrated": false,
+  "logistic": true,
+  "boosted trees": false,
+  "logistic, without SSVC": true,
+  "boosted trees, without SSVC": false
+ },
+ "results": {
+  "all inputs": {
+   "whole test period": {
+    "CVEs": 127230,
+    "listed": 134,
+    "ranking by raw EPSS": {
+     "average precision": {
+      "value": 0.0086956,
+      "lower": 0.0027097,
+      "upper": 0.0281697
+     },
+     "precision in the top 0.1%": {
+      "value": 0.0550185,
+      "lower": 0.00728319,
+      "upper": 0.122736
+     },
+     "recall in the top 0.1%": {
+      "value": 0.0522388,
+      "lower": 0.0067534,
+      "upper": 0.112605
+     },
+     "precision in the top 1.0%": {
+      "value": 0.0117897,
+      "lower": 0.00449784,
+      "upper": 0.0228434
+     },
+     "recall in the top 1.0%": {
+      "value": 0.11194,
+      "lower": 0.0467235,
+      "upper": 0.19427
+     },
+     "precision in the top 5.0%": {
+      "value": 0.00424428,
+      "lower": 0.00230732,
+      "upper": 0.00676863
+     },
+     "recall in the top 5.0%": {
+      "value": 0.201493,
+      "lower": 0.123182,
+      "upper": 0.288736
+     }
+    },
+    "models": {
+     "base rate": {
+      "log loss": {
+       "value": 0.00830347,
+       "lower": 0.00687472,
+       "upper": 0.00995721
+      },
+      "log loss minus benchmark": {
+       "value": -0.000311694,
+       "lower": -0.000771776,
+       "upper": 0.000166197
+      },
+      "Brier score": {
+       "value": 0.00105218,
+       "lower": 0.000840066,
+       "upper": 0.00130008
+      },
+      "expected": 166.985,
+      "calibration": [
+       {
+        "count": 127230,
+        "predicted": 0.00131246,
+        "observed": 0.00105321
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.00109629,
+        "lower": 0.00086159,
+        "upper": 0.00141609
+       },
+       "precision in the top 0.1%": {
+        "value": 0.00159193,
+        "lower": 0.0,
+        "upper": 0.00303413
+       },
+       "recall in the top 0.1%": {
+        "value": 0.00151151,
+        "lower": 0.0,
+        "upper": 0.00291092
+       },
+       "precision in the top 1.0%": {
+        "value": 0.00159193,
+        "lower": 0.0,
+        "upper": 0.00300752
+       },
+       "recall in the top 1.0%": {
+        "value": 0.0151151,
+        "lower": 0.0,
+        "upper": 0.0286108
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00132008,
+        "lower": 0.00045218,
+        "upper": 0.00229042
+       },
+       "recall in the top 5.0%": {
+        "value": 0.0626693,
+        "lower": 0.0220462,
+        "upper": 0.108537
+       }
+      }
+     },
+     "EPSS, calibrated": {
+      "log loss": {
+       "value": 0.00861516,
+       "lower": 0.00748144,
+       "upper": 0.0100164
+      },
+      "log loss minus benchmark": {
+       "value": 0.0,
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "Brier score": {
+       "value": 0.00107087,
+       "lower": 0.000871132,
+       "upper": 0.00131251
+      },
+      "expected": 334.217,
+      "calibration": [
+       {
+        "count": 1560,
+        "predicted": 0.000217451,
+        "observed": 0.000641026
+       },
+       {
+        "count": 30837,
+        "predicted": 0.000687644,
+        "observed": 0.000389143
+       },
+       {
+        "count": 60221,
+        "predicted": 0.00202024,
+        "observed": 0.00081367
+       },
+       {
+        "count": 32666,
+        "predicted": 0.0045913,
+        "observed": 0.00177555
+       },
+       {
+        "count": 1767,
+        "predicted": 0.014479,
+        "observed": 0.00452745
+       },
+       {
+        "count": 148,
+        "predicted": 0.0459857,
+        "observed": 0.0202703
+       },
+       {
+        "count": 31,
+        "predicted": 0.27878,
+        "observed": 0.0967742
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.00786289,
+        "lower": 0.00209208,
+        "upper": 0.0292427
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0471587,
+        "lower": 0.0,
+        "upper": 0.116972
+       },
+       "recall in the top 0.1%": {
+        "value": 0.0447761,
+        "lower": 0.0,
+        "upper": 0.105294
+       },
+       "precision in the top 1.0%": {
+        "value": 0.00785978,
+        "lower": 0.00234461,
+        "upper": 0.0183396
+       },
+       "recall in the top 1.0%": {
+        "value": 0.0746269,
+        "lower": 0.0241746,
+        "upper": 0.163319
+       },
+       "precision in the top 5.0%": {
+        "value": 0.0036155,
+        "lower": 0.00199642,
+        "upper": 0.00585467
+       },
+       "recall in the top 5.0%": {
+        "value": 0.171642,
+        "lower": 0.097211,
+        "upper": 0.266282
+       }
+      }
+     },
+     "logistic": {
+      "log loss": {
+       "value": 0.00762694,
+       "lower": 0.00646612,
+       "upper": 0.00901434
+      },
+      "log loss minus benchmark": {
+       "value": -0.000988225,
+       "lower": -0.00125918,
+       "upper": -0.0007244
+      },
+      "Brier score": {
+       "value": 0.0010507,
+       "lower": 0.000845593,
+       "upper": 0.00129687
+      },
+      "expected": 249.044,
+      "calibration": [
+       {
+        "count": 26124,
+        "predicted": 0.000149052,
+        "observed": 3.8279e-05
+       },
+       {
+        "count": 43431,
+        "predicted": 0.000643982,
+        "observed": 0.000483526
+       },
+       {
+        "count": 37291,
+        "predicted": 0.00166453,
+        "observed": 0.000509506
+       },
+       {
+        "count": 16345,
+        "predicted": 0.00514178,
+        "observed": 0.00360967
+       },
+       {
+        "count": 3757,
+        "predicted": 0.0158862,
+        "observed": 0.00771892
+       },
+       {
+        "count": 280,
+        "predicted": 0.0398663,
+        "observed": 0.0142857
+       },
+       {
+        "count": 2,
+        "predicted": 0.11005,
+        "observed": 0.5
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.0170805,
+        "lower": 0.00512508,
+        "upper": 0.0489628
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0392989,
+        "lower": 0.00748379,
+        "upper": 0.0875196
+       },
+       "recall in the top 0.1%": {
+        "value": 0.0373134,
+        "lower": 0.00662143,
+        "upper": 0.0777303
+       },
+       "precision in the top 1.0%": {
+        "value": 0.0157196,
+        "lower": 0.00647114,
+        "upper": 0.023083
+       },
+       "recall in the top 1.0%": {
+        "value": 0.149254,
+        "lower": 0.064,
+        "upper": 0.215832
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00754539,
+        "lower": 0.00517694,
+        "upper": 0.0101162
+       },
+       "recall in the top 5.0%": {
+        "value": 0.358209,
+        "lower": 0.256399,
+        "upper": 0.45283
+       }
+      }
+     },
+     "boosted trees": {
+      "log loss": {
+       "value": 0.00821897,
+       "lower": 0.00689311,
+       "upper": 0.00968609
+      },
+      "log loss minus benchmark": {
+       "value": -0.000396193,
+       "lower": -0.000941858,
+       "upper": 0.000360937
+      },
+      "Brier score": {
+       "value": 0.00107717,
+       "lower": 0.000875428,
+       "upper": 0.00131913
+      },
+      "expected": 308.132,
+      "calibration": [
+       {
+        "count": 14038,
+        "predicted": 0.000233739,
+        "observed": 0.0
+       },
+       {
+        "count": 62361,
+        "predicted": 0.000583957,
+        "observed": 0.000352785
+       },
+       {
+        "count": 31045,
+        "predicted": 0.00163872,
+        "observed": 0.000966339
+       },
+       {
+        "count": 13716,
+        "predicted": 0.0053024,
+        "observed": 0.00335375
+       },
+       {
+        "count": 4892,
+        "predicted": 0.0171973,
+        "observed": 0.00592805
+       },
+       {
+        "count": 1168,
+        "predicted": 0.050775,
+        "observed": 0.00599315
+       },
+       {
+        "count": 10,
+        "predicted": 0.139814,
+        "observed": 0.0
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.00533823,
+        "lower": 0.00293783,
+        "upper": 0.018377
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0157196,
+        "lower": 0.0,
+        "upper": 0.0610024
+       },
+       "recall in the top 0.1%": {
+        "value": 0.0149254,
+        "lower": 0.0,
+        "upper": 0.0555556
+       },
+       "precision in the top 1.0%": {
+        "value": 0.0070738,
+        "lower": 0.000848075,
+        "upper": 0.016172
+       },
+       "recall in the top 1.0%": {
+        "value": 0.0671642,
+        "lower": 0.00819506,
+        "upper": 0.150378
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00565904,
+        "lower": 0.00284127,
+        "upper": 0.00862532
+       },
+       "recall in the top 5.0%": {
+        "value": 0.268657,
+        "lower": 0.142807,
+        "upper": 0.38691
+       }
+      }
+     },
+     "logistic, without SSVC": {
+      "log loss": {
+       "value": 0.00772875,
+       "lower": 0.00658547,
+       "upper": 0.00901753
+      },
+      "log loss minus benchmark": {
+       "value": -0.000886411,
+       "lower": -0.00119763,
+       "upper": -0.00059054
+      },
+      "Brier score": {
+       "value": 0.00105869,
+       "lower": 0.000852599,
+       "upper": 0.0013008
+      },
+      "expected": 277.079,
+      "calibration": [
+       {
+        "count": 36848,
+        "predicted": 0.000125365,
+        "observed": 0.000217108
+       },
+       {
+        "count": 43684,
+        "predicted": 0.000647874,
+        "observed": 0.000251808
+       },
+       {
+        "count": 25475,
+        "predicted": 0.00174005,
+        "observed": 0.000981354
+       },
+       {
+        "count": 15687,
+        "predicted": 0.0053098,
+        "observed": 0.00254988
+       },
+       {
+        "count": 4619,
+        "predicted": 0.0161711,
+        "observed": 0.00801039
+       },
+       {
+        "count": 900,
+        "predicted": 0.0442369,
+        "observed": 0.0133333
+       },
+       {
+        "count": 17,
+        "predicted": 0.119311,
+        "observed": 0.0588235
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.0106706,
+        "lower": 0.00596439,
+        "upper": 0.0287581
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0392989,
+        "lower": 0.00793728,
+        "upper": 0.0896083
+       },
+       "recall in the top 0.1%": {
+        "value": 0.0373134,
+        "lower": 0.00787402,
+        "upper": 0.0808834
+       },
+       "precision in the top 1.0%": {
+        "value": 0.0110037,
+        "lower": 0.00588651,
+        "upper": 0.0195263
+       },
+       "recall in the top 1.0%": {
+        "value": 0.104478,
+        "lower": 0.0595188,
+        "upper": 0.175189
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00864576,
+        "lower": 0.00624871,
+        "upper": 0.0115801
+       },
+       "recall in the top 5.0%": {
+        "value": 0.410448,
+        "lower": 0.333264,
+        "upper": 0.5
+       }
+      }
+     },
+     "boosted trees, without SSVC": {
+      "log loss": {
+       "value": 0.00822466,
+       "lower": 0.00690006,
+       "upper": 0.00968955
+      },
+      "log loss minus benchmark": {
+       "value": -0.000390508,
+       "lower": -0.000930006,
+       "upper": 0.000370035
+      },
+      "Brier score": {
+       "value": 0.001077,
+       "lower": 0.000872925,
+       "upper": 0.00131827
+      },
+      "expected": 308.395,
+      "calibration": [
+       {
+        "count": 15568,
+        "predicted": 0.000237258,
+        "observed": 6.42343e-05
+       },
+       {
+        "count": 60756,
+        "predicted": 0.000589042,
+        "observed": 0.000362104
+       },
+       {
+        "count": 31248,
+        "predicted": 0.00164291,
+        "observed": 0.000864055
+       },
+       {
+        "count": 13728,
+        "predicted": 0.00536431,
+        "observed": 0.00356935
+       },
+       {
+        "count": 4711,
+        "predicted": 0.0174827,
+        "observed": 0.00594354
+       },
+       {
+        "count": 1207,
+        "predicted": 0.0498171,
+        "observed": 0.0057995
+       },
+       {
+        "count": 12,
+        "predicted": 0.120347,
+        "observed": 0.0
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.00505903,
+        "lower": 0.0029269,
+        "upper": 0.0157131
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0157196,
+        "lower": 0.0,
+        "upper": 0.0602972
+       },
+       "recall in the top 0.1%": {
+        "value": 0.0149254,
+        "lower": 0.0,
+        "upper": 0.053735
+       },
+       "precision in the top 1.0%": {
+        "value": 0.00550185,
+        "lower": 0.000858309,
+        "upper": 0.015348
+       },
+       "recall in the top 1.0%": {
+        "value": 0.0522388,
+        "lower": 0.00826277,
+        "upper": 0.138228
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00572335,
+        "lower": 0.00271429,
+        "upper": 0.00862848
+       },
+       "recall in the top 5.0%": {
+        "value": 0.27171,
+        "lower": 0.14067,
+        "upper": 0.387104
+       }
+      }
+     }
+    }
+   },
+   "EPSS v2025.03.14": {
+    "CVEs": 55640,
+    "listed": 63,
+    "ranking by raw EPSS": {
+     "average precision": {
+      "value": 0.0080069,
+      "lower": 0.00329906,
+      "upper": 0.0369597
+     },
+     "precision in the top 0.1%": {
+      "value": 0.0179727,
+      "lower": 0.0,
+      "upper": 0.0573485
+     },
+     "recall in the top 0.1%": {
+      "value": 0.015873,
+      "lower": 0.0,
+      "upper": 0.0535835
+     },
+     "precision in the top 1.0%": {
+      "value": 0.0053918,
+      "lower": 0.0,
+      "upper": 0.0118446
+     },
+     "recall in the top 1.0%": {
+      "value": 0.047619,
+      "lower": 0.0,
+      "upper": 0.103466
+     },
+     "precision in the top 5.0%": {
+      "value": 0.00682962,
+      "lower": 0.00407834,
+      "upper": 0.00988774
+     },
+     "recall in the top 5.0%": {
+      "value": 0.301587,
+      "lower": 0.192279,
+      "upper": 0.414345
+     }
+    },
+    "models": {
+     "base rate": {
+      "log loss": {
+       "value": 0.0088384,
+       "lower": 0.00716572,
+       "upper": 0.0104353
+      },
+      "log loss minus benchmark": {
+       "value": 0.000389047,
+       "lower": -4.04642e-05,
+       "upper": 0.000853173
+      },
+      "Brier score": {
+       "value": 0.00113106,
+       "lower": 0.000878718,
+       "upper": 0.00137232
+      },
+      "expected": 76.7381,
+      "calibration": [
+       {
+        "count": 55640,
+        "predicted": 0.00137919,
+        "observed": 0.00113228
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.00116259,
+        "lower": 0.000807872,
+        "upper": 0.00167756
+       },
+       "precision in the top 0.1%": {
+        "value": 0.00159193,
+        "lower": 0.0,
+        "upper": 0.00314465
+       },
+       "recall in the top 0.1%": {
+        "value": 0.00140596,
+        "lower": 0.0,
+        "upper": 0.00262277
+       },
+       "precision in the top 1.0%": {
+        "value": 0.00159193,
+        "lower": 0.0,
+        "upper": 0.00314465
+       },
+       "recall in the top 1.0%": {
+        "value": 0.0140596,
+        "lower": 0.0,
+        "upper": 0.0262277
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00159193,
+        "lower": 0.0,
+        "upper": 0.00280015
+       },
+       "recall in the top 5.0%": {
+        "value": 0.0702978,
+        "lower": 0.0,
+        "upper": 0.119109
+       }
+      }
+     },
+     "EPSS, calibrated": {
+      "log loss": {
+       "value": 0.00844936,
+       "lower": 0.00691885,
+       "upper": 0.00997084
+      },
+      "log loss minus benchmark": {
+       "value": 0.0,
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "Brier score": {
+       "value": 0.00117088,
+       "lower": 0.000924417,
+       "upper": 0.00140824
+      },
+      "expected": 90.4028,
+      "calibration": [
+       {
+        "count": 1560,
+        "predicted": 0.000217451,
+        "observed": 0.000641026
+       },
+       {
+        "count": 30814,
+        "predicted": 0.00068744,
+        "observed": 0.000389433
+       },
+       {
+        "count": 18951,
+        "predicted": 0.00148009,
+        "observed": 0.00131919
+       },
+       {
+        "count": 3423,
+        "predicted": 0.00505985,
+        "observed": 0.00613497
+       },
+       {
+        "count": 763,
+        "predicted": 0.0152092,
+        "observed": 0.00262123
+       },
+       {
+        "count": 106,
+        "predicted": 0.0466022,
+        "observed": 0.00943396
+       },
+       {
+        "count": 23,
+        "predicted": 0.302931,
+        "observed": 0.0434783
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.00795276,
+        "lower": 0.00326867,
+        "upper": 0.0368585
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0179727,
+        "lower": 0.0,
+        "upper": 0.0572287
+       },
+       "recall in the top 0.1%": {
+        "value": 0.015873,
+        "lower": 0.0,
+        "upper": 0.0535714
+       },
+       "precision in the top 1.0%": {
+        "value": 0.0053918,
+        "lower": 0.0,
+        "upper": 0.0117438
+       },
+       "recall in the top 1.0%": {
+        "value": 0.047619,
+        "lower": 0.0,
+        "upper": 0.101739
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00647017,
+        "lower": 0.00411274,
+        "upper": 0.00973152
+       },
+       "recall in the top 5.0%": {
+        "value": 0.285714,
+        "lower": 0.191159,
+        "upper": 0.41072
+       }
+      }
+     },
+     "logistic": {
+      "log loss": {
+       "value": 0.00761061,
+       "lower": 0.00623997,
+       "upper": 0.00894772
+      },
+      "log loss minus benchmark": {
+       "value": -0.000838751,
+       "lower": -0.00122974,
+       "upper": -0.000450834
+      },
+      "Brier score": {
+       "value": 0.00112486,
+       "lower": 0.000874815,
+       "upper": 0.00136523
+      },
+      "expected": 93.1345,
+      "calibration": [
+       {
+        "count": 15153,
+        "predicted": 0.000143248,
+        "observed": 0.0
+       },
+       {
+        "count": 20766,
+        "predicted": 0.000656966,
+        "observed": 0.000529712
+       },
+       {
+        "count": 12420,
+        "predicted": 0.0017084,
+        "observed": 0.000563607
+       },
+       {
+        "count": 5820,
+        "predicted": 0.00513992,
+        "observed": 0.00429553
+       },
+       {
+        "count": 1398,
+        "predicted": 0.0163215,
+        "observed": 0.0128755
+       },
+       {
+        "count": 83,
+        "predicted": 0.0406176,
+        "observed": 0.0240964
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.0131905,
+        "lower": 0.00710332,
+        "upper": 0.0348873
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0359454,
+        "lower": 0.0,
+        "upper": 0.0900396
+       },
+       "recall in the top 0.1%": {
+        "value": 0.031746,
+        "lower": 0.0,
+        "upper": 0.0862839
+       },
+       "precision in the top 1.0%": {
+        "value": 0.0197699,
+        "lower": 0.00907194,
+        "upper": 0.0333285
+       },
+       "recall in the top 1.0%": {
+        "value": 0.174603,
+        "lower": 0.080629,
+        "upper": 0.295112
+       },
+       "precision in the top 5.0%": {
+        "value": 0.0104242,
+        "lower": 0.00685381,
+        "upper": 0.0146804
+       },
+       "recall in the top 5.0%": {
+        "value": 0.460317,
+        "lower": 0.323046,
+        "upper": 0.609385
+       }
+      }
+     },
+     "boosted trees": {
+      "log loss": {
+       "value": 0.00767776,
+       "lower": 0.00623623,
+       "upper": 0.00906862
+      },
+      "log loss minus benchmark": {
+       "value": -0.000771595,
+       "lower": -0.00120257,
+       "upper": -0.000363014
+      },
+      "Brier score": {
+       "value": 0.00112868,
+       "lower": 0.000882119,
+       "upper": 0.00136654
+      },
+      "expected": 87.5357,
+      "calibration": [
+       {
+        "count": 10618,
+        "predicted": 0.000228898,
+        "observed": 0.0
+       },
+       {
+        "count": 30774,
+        "predicted": 0.000534752,
+        "observed": 0.00032495
+       },
+       {
+        "count": 8320,
+        "predicted": 0.00172552,
+        "observed": 0.00168269
+       },
+       {
+        "count": 4486,
+        "predicted": 0.00509663,
+        "observed": 0.00401248
+       },
+       {
+        "count": 1248,
+        "predicted": 0.0176777,
+        "observed": 0.0136218
+       },
+       {
+        "count": 186,
+        "predicted": 0.0444564,
+        "observed": 0.0215054
+       },
+       {
+        "count": 8,
+        "predicted": 0.137291,
+        "observed": 0.0
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.0130809,
+        "lower": 0.00627865,
+        "upper": 0.0469569
+       },
+       "precision in the top 0.1%": {
+        "value": 0.053918,
+        "lower": 0.0,
+        "upper": 0.14544
+       },
+       "recall in the top 0.1%": {
+        "value": 0.047619,
+        "lower": 0.0,
+        "upper": 0.131171
+       },
+       "precision in the top 1.0%": {
+        "value": 0.0179727,
+        "lower": 0.00699447,
+        "upper": 0.030834
+       },
+       "recall in the top 1.0%": {
+        "value": 0.15873,
+        "lower": 0.0588022,
+        "upper": 0.263246
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00862689,
+        "lower": 0.00536931,
+        "upper": 0.0122854
+       },
+       "recall in the top 5.0%": {
+        "value": 0.380952,
+        "lower": 0.249882,
+        "upper": 0.5
+       }
+      }
+     },
+     "logistic, without SSVC": {
+      "log loss": {
+       "value": 0.00761457,
+       "lower": 0.00628246,
+       "upper": 0.00891675
+      },
+      "log loss minus benchmark": {
+       "value": -0.000834785,
+       "lower": -0.00129631,
+       "upper": -0.000397811
+      },
+      "Brier score": {
+       "value": 0.00112721,
+       "lower": 0.00088111,
+       "upper": 0.00136398
+      },
+      "expected": 104.752,
+      "calibration": [
+       {
+        "count": 18197,
+        "predicted": 0.000120622,
+        "observed": 5.49541e-05
+       },
+       {
+        "count": 19410,
+        "predicted": 0.000650799,
+        "observed": 0.000309119
+       },
+       {
+        "count": 10225,
+        "predicted": 0.00171854,
+        "observed": 0.000977995
+       },
+       {
+        "count": 5719,
+        "predicted": 0.00532904,
+        "observed": 0.0031474
+       },
+       {
+        "count": 1764,
+        "predicted": 0.0160466,
+        "observed": 0.0119048
+       },
+       {
+        "count": 324,
+        "predicted": 0.0415151,
+        "observed": 0.0216049
+       },
+       {
+        "count": 1,
+        "predicted": 0.119146,
+        "observed": 0.0
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.0159773,
+        "lower": 0.00774461,
+        "upper": 0.0517357
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0179727,
+        "lower": 0.0,
+        "upper": 0.0706774
+       },
+       "recall in the top 0.1%": {
+        "value": 0.015873,
+        "lower": 0.0,
+        "upper": 0.0623375
+       },
+       "precision in the top 1.0%": {
+        "value": 0.0161754,
+        "lower": 0.00674731,
+        "upper": 0.0326872
+       },
+       "recall in the top 1.0%": {
+        "value": 0.142857,
+        "lower": 0.0587952,
+        "upper": 0.288508
+       },
+       "precision in the top 5.0%": {
+        "value": 0.0107836,
+        "lower": 0.00735961,
+        "upper": 0.0149876
+       },
+       "recall in the top 5.0%": {
+        "value": 0.47619,
+        "lower": 0.361068,
+        "upper": 0.608732
+       }
+      }
+     },
+     "boosted trees, without SSVC": {
+      "log loss": {
+       "value": 0.00770829,
+       "lower": 0.00626951,
+       "upper": 0.00910378
+      },
+      "log loss minus benchmark": {
+       "value": -0.000741065,
+       "lower": -0.00117782,
+       "upper": -0.000321498
+      },
+      "Brier score": {
+       "value": 0.00112981,
+       "lower": 0.000881819,
+       "upper": 0.00136987
+      },
+      "expected": 89.0004,
+      "calibration": [
+       {
+        "count": 12159,
+        "predicted": 0.000234377,
+        "observed": 8.22436e-05
+       },
+       {
+        "count": 29128,
+        "predicted": 0.00054335,
+        "observed": 0.000343312
+       },
+       {
+        "count": 8561,
+        "predicted": 0.00173529,
+        "observed": 0.0012849
+       },
+       {
+        "count": 4299,
+        "predicted": 0.0051588,
+        "observed": 0.00488486
+       },
+       {
+        "count": 1241,
+        "predicted": 0.0174796,
+        "observed": 0.0128928
+       },
+       {
+        "count": 242,
+        "predicted": 0.0432275,
+        "observed": 0.0165289
+       },
+       {
+        "count": 10,
+        "predicted": 0.113725,
+        "observed": 0.0
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.0119183,
+        "lower": 0.00609179,
+        "upper": 0.0411173
+       },
+       "precision in the top 0.1%": {
+        "value": 0.053918,
+        "lower": 0.0,
+        "upper": 0.139815
+       },
+       "recall in the top 0.1%": {
+        "value": 0.047619,
+        "lower": 0.0,
+        "upper": 0.128598
+       },
+       "precision in the top 1.0%": {
+        "value": 0.0161754,
+        "lower": 0.0054071,
+        "upper": 0.0277806
+       },
+       "recall in the top 1.0%": {
+        "value": 0.142857,
+        "lower": 0.0461364,
+        "upper": 0.25
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00862689,
+        "lower": 0.00525255,
+        "upper": 0.0122804
+       },
+       "recall in the top 5.0%": {
+        "value": 0.380952,
+        "lower": 0.239105,
+        "upper": 0.5
+       }
+      }
+     }
+    }
+   },
+   "EPSS v2026.06.15": {
+    "CVEs": 71590,
+    "listed": 71,
+    "ranking by raw EPSS": {
+     "average precision": {
+      "value": 0.0142773,
+      "lower": 0.00236715,
+      "upper": 0.0663711
+     },
+     "precision in the top 0.1%": {
+      "value": 0.0838106,
+      "lower": 0.0,
+      "upper": 0.19984
+     },
+     "recall in the top 0.1%": {
+      "value": 0.084507,
+      "lower": 0.0,
+      "upper": 0.197183
+     },
+     "precision in the top 1.0%": {
+      "value": 0.0139684,
+      "lower": 0.00165099,
+      "upper": 0.0295964
+     },
+     "recall in the top 1.0%": {
+      "value": 0.140845,
+      "lower": 0.0195806,
+      "upper": 0.268705
+     },
+     "precision in the top 5.0%": {
+      "value": 0.005308,
+      "lower": 0.0021976,
+      "upper": 0.00910468
+     },
+     "recall in the top 5.0%": {
+      "value": 0.267606,
+      "lower": 0.142857,
+      "upper": 0.403029
+     }
+    },
+    "models": {
+     "base rate": {
+      "log loss": {
+       "value": 0.00788772,
+       "lower": 0.00558047,
+       "upper": 0.0101882
+      },
+      "log loss minus benchmark": {
+       "value": -0.000856313,
+       "lower": -0.0015674,
+       "upper": -0.000161557
+      },
+      "Brier score": {
+       "value": 0.000990864,
+       "lower": 0.000647795,
+       "upper": 0.00133327
+      },
+      "expected": 90.2465,
+      "calibration": [
+       {
+        "count": 71590,
+        "predicted": 0.0012606,
+        "observed": 0.000991759
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.000900401,
+        "lower": 0.000690165,
+        "upper": 0.00122996
+       },
+       "precision in the top 0.1%": {
+        "value": 0.000922297,
+        "lower": 0.00051573,
+        "upper": 0.00227531
+       },
+       "recall in the top 0.1%": {
+        "value": 0.000929961,
+        "lower": 0.000439039,
+        "upper": 0.00240563
+       },
+       "precision in the top 1.0%": {
+        "value": 0.000922297,
+        "lower": 0.000524934,
+        "upper": 0.00227531
+       },
+       "recall in the top 1.0%": {
+        "value": 0.00929961,
+        "lower": 0.00465028,
+        "upper": 0.0240563
+       },
+       "precision in the top 5.0%": {
+        "value": 0.000922297,
+        "lower": 0.000529637,
+        "upper": 0.00166389
+       },
+       "recall in the top 5.0%": {
+        "value": 0.046498,
+        "lower": 0.0238597,
+        "upper": 0.0965689
+       }
+      }
+     },
+     "EPSS, calibrated": {
+      "log loss": {
+       "value": 0.00874403,
+       "lower": 0.00687499,
+       "upper": 0.0105977
+      },
+      "log loss minus benchmark": {
+       "value": 0.0,
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "Brier score": {
+       "value": 0.000993146,
+       "lower": 0.000658406,
+       "upper": 0.00132491
+      },
+      "expected": 243.814,
+      "calibration": [
+       {
+        "count": 23,
+        "predicted": 0.000961468,
+        "observed": 0.0
+       },
+       {
+        "count": 41270,
+        "predicted": 0.00226827,
+        "observed": 0.000581536
+       },
+       {
+        "count": 29243,
+        "predicted": 0.00453645,
+        "observed": 0.00126526
+       },
+       {
+        "count": 1004,
+        "predicted": 0.0139242,
+        "observed": 0.0059761
+       },
+       {
+        "count": 42,
+        "predicted": 0.0444296,
+        "observed": 0.047619
+       },
+       {
+        "count": 8,
+        "predicted": 0.209346,
+        "observed": 0.25
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.0186753,
+        "lower": 0.00139147,
+        "upper": 0.0690335
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0558737,
+        "lower": 0.0,
+        "upper": 0.199917
+       },
+       "recall in the top 0.1%": {
+        "value": 0.056338,
+        "lower": 0.0,
+        "upper": 0.195162
+       },
+       "precision in the top 1.0%": {
+        "value": 0.0111747,
+        "lower": 0.00141058,
+        "upper": 0.0280702
+       },
+       "recall in the top 1.0%": {
+        "value": 0.112676,
+        "lower": 0.0163682,
+        "upper": 0.269246
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00307305,
+        "lower": 0.000749554,
+        "upper": 0.00703843
+       },
+       "recall in the top 5.0%": {
+        "value": 0.15493,
+        "lower": 0.0392093,
+        "upper": 0.340071
+       }
+      }
+     },
+     "logistic": {
+      "log loss": {
+       "value": 0.00763963,
+       "lower": 0.00569685,
+       "upper": 0.00955552
+      },
+      "log loss minus benchmark": {
+       "value": -0.0011044,
+       "lower": -0.00151254,
+       "upper": -0.000752563
+      },
+      "Brier score": {
+       "value": 0.000993068,
+       "lower": 0.000656716,
+       "upper": 0.00132469
+      },
+      "expected": 155.91,
+      "calibration": [
+       {
+        "count": 10971,
+        "predicted": 0.000157068,
+        "observed": 9.11494e-05
+       },
+       {
+        "count": 22665,
+        "predicted": 0.000632085,
+        "observed": 0.000441209
+       },
+       {
+        "count": 24871,
+        "predicted": 0.00164262,
+        "observed": 0.00048249
+       },
+       {
+        "count": 10525,
+        "predicted": 0.00514281,
+        "observed": 0.0032304
+       },
+       {
+        "count": 2359,
+        "predicted": 0.0156283,
+        "observed": 0.00466299
+       },
+       {
+        "count": 197,
+        "predicted": 0.0395498,
+        "observed": 0.0101523
+       },
+       {
+        "count": 2,
+        "predicted": 0.11005,
+        "observed": 0.5
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.0226701,
+        "lower": 0.0031651,
+        "upper": 0.0895901
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0419053,
+        "lower": 0.0,
+        "upper": 0.119466
+       },
+       "recall in the top 0.1%": {
+        "value": 0.0422535,
+        "lower": 0.0,
+        "upper": 0.117672
+       },
+       "precision in the top 1.0%": {
+        "value": 0.0111747,
+        "lower": 0.00269132,
+        "upper": 0.0210857
+       },
+       "recall in the top 1.0%": {
+        "value": 0.112676,
+        "lower": 0.0277778,
+        "upper": 0.208973
+       },
+       "precision in the top 5.0%": {
+        "value": 0.005308,
+        "lower": 0.00276159,
+        "upper": 0.00835891
+       },
+       "recall in the top 5.0%": {
+        "value": 0.267606,
+        "lower": 0.142826,
+        "upper": 0.410268
+       }
+      }
+     },
+     "boosted trees": {
+      "log loss": {
+       "value": 0.0086396,
+       "lower": 0.00654558,
+       "upper": 0.0108532
+      },
+      "log loss minus benchmark": {
+       "value": -0.00010443,
+       "lower": -0.000990336,
+       "upper": 0.00129831
+      },
+      "Brier score": {
+       "value": 0.00103714,
+       "lower": 0.000701748,
+       "upper": 0.00136085
+      },
+      "expected": 220.596,
+      "calibration": [
+       {
+        "count": 3420,
+        "predicted": 0.000248769,
+        "observed": 0.0
+       },
+       {
+        "count": 31587,
+        "predicted": 0.000631895,
+        "observed": 0.000379903
+       },
+       {
+        "count": 22725,
+        "predicted": 0.00160694,
+        "observed": 0.00070407
+       },
+       {
+        "count": 9230,
+        "predicted": 0.00540241,
+        "observed": 0.00303359
+       },
+       {
+        "count": 3644,
+        "predicted": 0.0170328,
+        "observed": 0.00329308
+       },
+       {
+        "count": 982,
+        "predicted": 0.0519718,
+        "observed": 0.00305499
+       },
+       {
+        "count": 2,
+        "predicted": 0.149907,
+        "observed": 0.0
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.00276551,
+        "lower": 0.00164213,
+        "upper": 0.00688579
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0,
+        "lower": 0.0,
+        "upper": 0.0144088
+       },
+       "recall in the top 0.1%": {
+        "value": 0.0,
+        "lower": 0.0,
+        "upper": 0.0166737
+       },
+       "precision in the top 1.0%": {
+        "value": 0.00139684,
+        "lower": 0.0,
+        "upper": 0.0127996
+       },
+       "recall in the top 1.0%": {
+        "value": 0.0140845,
+        "lower": 0.0,
+        "upper": 0.125036
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00363179,
+        "lower": 0.000786966,
+        "upper": 0.00732879
+       },
+       "recall in the top 5.0%": {
+        "value": 0.183099,
+        "lower": 0.0444406,
+        "upper": 0.350103
+       }
+      }
+     },
+     "logistic, without SSVC": {
+      "log loss": {
+       "value": 0.00781749,
+       "lower": 0.00596188,
+       "upper": 0.00963991
+      },
+      "log loss minus benchmark": {
+       "value": -0.000926535,
+       "lower": -0.00136616,
+       "upper": -0.000519542
+      },
+      "Brier score": {
+       "value": 0.00100543,
+       "lower": 0.000669611,
+       "upper": 0.00133257
+      },
+      "expected": 172.327,
+      "calibration": [
+       {
+        "count": 18651,
+        "predicted": 0.000129993,
+        "observed": 0.000375315
+       },
+       {
+        "count": 24274,
+        "predicted": 0.000645535,
+        "observed": 0.000205982
+       },
+       {
+        "count": 15250,
+        "predicted": 0.00175448,
+        "observed": 0.000983607
+       },
+       {
+        "count": 9968,
+        "predicted": 0.00529876,
+        "observed": 0.00220706
+       },
+       {
+        "count": 2855,
+        "predicted": 0.016248,
+        "observed": 0.0056042
+       },
+       {
+        "count": 576,
+        "predicted": 0.0457679,
+        "observed": 0.00868056
+       },
+       {
+        "count": 16,
+        "predicted": 0.119321,
+        "observed": 0.0625
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.00999148,
+        "lower": 0.00382126,
+        "upper": 0.0384417
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0558737,
+        "lower": 0.0,
+        "upper": 0.124888
+       },
+       "recall in the top 0.1%": {
+        "value": 0.056338,
+        "lower": 0.0,
+        "upper": 0.127273
+       },
+       "precision in the top 1.0%": {
+        "value": 0.0097779,
+        "lower": 0.0027727,
+        "upper": 0.0186389
+       },
+       "recall in the top 1.0%": {
+        "value": 0.0985915,
+        "lower": 0.0315587,
+        "upper": 0.190476
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00642548,
+        "lower": 0.003677,
+        "upper": 0.0103848
+       },
+       "recall in the top 5.0%": {
+        "value": 0.323944,
+        "lower": 0.223648,
+        "upper": 0.457155
+       }
+      }
+     },
+     "boosted trees, without SSVC": {
+      "log loss": {
+       "value": 0.00862598,
+       "lower": 0.00653667,
+       "upper": 0.0108392
+      },
+      "log loss minus benchmark": {
+       "value": -0.000118053,
+       "lower": -0.00099693,
+       "upper": 0.0012829
+      },
+      "Brier score": {
+       "value": 0.00103596,
+       "lower": 0.000700639,
+       "upper": 0.00136063
+      },
+      "expected": 219.394,
+      "calibration": [
+       {
+        "count": 3409,
+        "predicted": 0.000247532,
+        "observed": 0.0
+       },
+       {
+        "count": 31628,
+        "predicted": 0.000631123,
+        "observed": 0.000379411
+       },
+       {
+        "count": 22687,
+        "predicted": 0.00160805,
+        "observed": 0.00070525
+       },
+       {
+        "count": 9429,
+        "predicted": 0.00545801,
+        "observed": 0.00296956
+       },
+       {
+        "count": 3470,
+        "predicted": 0.0174838,
+        "observed": 0.00345821
+       },
+       {
+        "count": 965,
+        "predicted": 0.0514696,
+        "observed": 0.00310881
+       },
+       {
+        "count": 2,
+        "predicted": 0.15346,
+        "observed": 0.0
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.00276659,
+        "lower": 0.00164942,
+        "upper": 0.00708614
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0,
+        "lower": 0.0,
+        "upper": 0.0142066
+       },
+       "recall in the top 0.1%": {
+        "value": 0.0,
+        "lower": 0.0,
+        "upper": 0.0158764
+       },
+       "precision in the top 1.0%": {
+        "value": 0.00139684,
+        "lower": 0.0,
+        "upper": 0.0127996
+       },
+       "recall in the top 1.0%": {
+        "value": 0.0140845,
+        "lower": 0.0,
+        "upper": 0.125036
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00363179,
+        "lower": 0.000831924,
+        "upper": 0.00741212
+       },
+       "recall in the top 5.0%": {
+        "value": 0.183099,
+        "lower": 0.0465027,
+        "upper": 0.356189
+       }
+      }
+     }
+    }
+   }
+  },
+  "EPSS missing": {
+   "whole test period": {
+    "CVEs": 127230,
+    "listed": 134,
+    "ranking by raw EPSS": {
+     "average precision": {
+      "value": 0.0086956,
+      "lower": 0.0027097,
+      "upper": 0.0281697
+     },
+     "precision in the top 0.1%": {
+      "value": 0.0550185,
+      "lower": 0.00728319,
+      "upper": 0.122736
+     },
+     "recall in the top 0.1%": {
+      "value": 0.0522388,
+      "lower": 0.0067534,
+      "upper": 0.112605
+     },
+     "precision in the top 1.0%": {
+      "value": 0.0117897,
+      "lower": 0.00449784,
+      "upper": 0.0228434
+     },
+     "recall in the top 1.0%": {
+      "value": 0.11194,
+      "lower": 0.0467235,
+      "upper": 0.19427
+     },
+     "precision in the top 5.0%": {
+      "value": 0.00424428,
+      "lower": 0.00230732,
+      "upper": 0.00676863
+     },
+     "recall in the top 5.0%": {
+      "value": 0.201493,
+      "lower": 0.123182,
+      "upper": 0.288736
+     }
+    },
+    "models": {
+     "base rate": {
+      "log loss": {
+       "value": 0.00830347,
+       "lower": 0.00687472,
+       "upper": 0.00995721
+      },
+      "log loss minus benchmark": {
+       "value": 2.00673e-05,
+       "lower": -3.02746e-05,
+       "upper": 6.54468e-05
+      },
+      "Brier score": {
+       "value": 0.00105218,
+       "lower": 0.000840066,
+       "upper": 0.00130008
+      },
+      "expected": 166.985,
+      "calibration": [
+       {
+        "count": 127230,
+        "predicted": 0.00131246,
+        "observed": 0.00105321
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.00109629,
+        "lower": 0.00086159,
+        "upper": 0.00141609
+       },
+       "precision in the top 0.1%": {
+        "value": 0.00159193,
+        "lower": 0.0,
+        "upper": 0.00303413
+       },
+       "recall in the top 0.1%": {
+        "value": 0.00151151,
+        "lower": 0.0,
+        "upper": 0.00291092
+       },
+       "precision in the top 1.0%": {
+        "value": 0.00159193,
+        "lower": 0.0,
+        "upper": 0.00300752
+       },
+       "recall in the top 1.0%": {
+        "value": 0.0151151,
+        "lower": 0.0,
+        "upper": 0.0286108
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00132008,
+        "lower": 0.00045218,
+        "upper": 0.00229042
+       },
+       "recall in the top 5.0%": {
+        "value": 0.0626693,
+        "lower": 0.0220462,
+        "upper": 0.108537
+       }
+      }
+     },
+     "EPSS, calibrated": {
+      "log loss": {
+       "value": 0.0082834,
+       "lower": 0.00681552,
+       "upper": 0.00997815
+      },
+      "log loss minus benchmark": {
+       "value": 0.0,
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "Brier score": {
+       "value": 0.00105212,
+       "lower": 0.000839915,
+       "upper": 0.00130013
+      },
+      "expected": 143.692,
+      "calibration": [
+       {
+        "count": 30856,
+        "predicted": 0.00097873,
+        "observed": 0.00116671
+       },
+       {
+        "count": 96374,
+        "predicted": 0.00117762,
+        "observed": 0.00101687
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.00109156,
+        "lower": 0.000852914,
+        "upper": 0.00141032
+       },
+       "precision in the top 0.1%": {
+        "value": 0.00159193,
+        "lower": 0.0,
+        "upper": 0.00303413
+       },
+       "recall in the top 0.1%": {
+        "value": 0.00151151,
+        "lower": 0.0,
+        "upper": 0.00291092
+       },
+       "precision in the top 1.0%": {
+        "value": 0.00159193,
+        "lower": 0.0,
+        "upper": 0.00300752
+       },
+       "recall in the top 1.0%": {
+        "value": 0.0151151,
+        "lower": 0.0,
+        "upper": 0.0285863
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00139323,
+        "lower": 0.00041727,
+        "upper": 0.00242489
+       },
+       "recall in the top 5.0%": {
+        "value": 0.0661422,
+        "lower": 0.0197224,
+        "upper": 0.112798
+       }
+      }
+     },
+     "logistic": {
+      "log loss": {
+       "value": 0.00773958,
+       "lower": 0.00654692,
+       "upper": 0.00914517
+      },
+      "log loss minus benchmark": {
+       "value": -0.00054382,
+       "lower": -0.00105407,
+       "upper": -6.85844e-05
+      },
+      "Brier score": {
+       "value": 0.00105426,
+       "lower": 0.000847654,
+       "upper": 0.00129955
+      },
+      "expected": 254.246,
+      "calibration": [
+       {
+        "count": 25647,
+        "predicted": 0.000153498,
+        "observed": 7.79818e-05
+       },
+       {
+        "count": 40902,
+        "predicted": 0.000620746,
+        "observed": 0.000391179
+       },
+       {
+        "count": 40076,
+        "predicted": 0.00161136,
+        "observed": 0.000698673
+       },
+       {
+        "count": 16463,
+        "predicted": 0.005126,
+        "observed": 0.00321934
+       },
+       {
+        "count": 3755,
+        "predicted": 0.0158786,
+        "observed": 0.00798935
+       },
+       {
+        "count": 383,
+        "predicted": 0.0414666,
+        "observed": 0.0104439
+       },
+       {
+        "count": 4,
+        "predicted": 0.11185,
+        "observed": 0.25
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.0139126,
+        "lower": 0.00419642,
+        "upper": 0.0366485
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0235793,
+        "lower": 0.0,
+        "upper": 0.0709265
+       },
+       "recall in the top 0.1%": {
+        "value": 0.0223881,
+        "lower": 0.0,
+        "upper": 0.0652174
+       },
+       "precision in the top 1.0%": {
+        "value": 0.0125757,
+        "lower": 0.0039574,
+        "upper": 0.0198264
+       },
+       "recall in the top 1.0%": {
+        "value": 0.119403,
+        "lower": 0.0387522,
+        "upper": 0.18645
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00691661,
+        "lower": 0.00471023,
+        "upper": 0.009024
+       },
+       "recall in the top 5.0%": {
+        "value": 0.328358,
+        "lower": 0.222205,
+        "upper": 0.418227
+       }
+      }
+     },
+     "boosted trees": {
+      "log loss": {
+       "value": 0.00790369,
+       "lower": 0.00668706,
+       "upper": 0.00935349
+      },
+      "log loss minus benchmark": {
+       "value": -0.000379707,
+       "lower": -0.000859873,
+       "upper": 0.000104298
+      },
+      "Brier score": {
+       "value": 0.00105568,
+       "lower": 0.000849614,
+       "upper": 0.00129957
+      },
+      "expected": 256.467,
+      "calibration": [
+       {
+        "count": 14436,
+        "predicted": 0.000233695,
+        "observed": 0.0
+       },
+       {
+        "count": 62469,
+        "predicted": 0.000589246,
+        "observed": 0.000384191
+       },
+       {
+        "count": 29383,
+        "predicted": 0.00166619,
+        "observed": 0.000986965
+       },
+       {
+        "count": 16328,
+        "predicted": 0.00545899,
+        "observed": 0.00306222
+       },
+       {
+        "count": 4330,
+        "predicted": 0.0154199,
+        "observed": 0.00577367
+       },
+       {
+        "count": 280,
+        "predicted": 0.0389994,
+        "observed": 0.0214286
+       },
+       {
+        "count": 4,
+        "predicted": 0.125901,
+        "observed": 0.0
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.00615084,
+        "lower": 0.00368823,
+        "upper": 0.01598
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0392989,
+        "lower": 0.0,
+        "upper": 0.0808193
+       },
+       "recall in the top 0.1%": {
+        "value": 0.0373134,
+        "lower": 0.0,
+        "upper": 0.0774699
+       },
+       "precision in the top 1.0%": {
+        "value": 0.0110037,
+        "lower": 0.00532908,
+        "upper": 0.017036
+       },
+       "recall in the top 1.0%": {
+        "value": 0.104478,
+        "lower": 0.0518519,
+        "upper": 0.160723
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00565904,
+        "lower": 0.00356251,
+        "upper": 0.00824743
+       },
+       "recall in the top 5.0%": {
+        "value": 0.268657,
+        "lower": 0.181801,
+        "upper": 0.366432
+       }
+      }
+     },
+     "logistic, without SSVC": {
+      "log loss": {
+       "value": 0.00785166,
+       "lower": 0.00668303,
+       "upper": 0.00914566
+      },
+      "log loss minus benchmark": {
+       "value": -0.000431738,
+       "lower": -0.00101383,
+       "upper": 0.000106244
+      },
+      "Brier score": {
+       "value": 0.0010628,
+       "lower": 0.000856988,
+       "upper": 0.00130271
+      },
+      "expected": 293.804,
+      "calibration": [
+       {
+        "count": 34614,
+        "predicted": 0.000128,
+        "observed": 0.00017334
+       },
+       {
+        "count": 42519,
+        "predicted": 0.00066855,
+        "observed": 0.000235189
+       },
+       {
+        "count": 27635,
+        "predicted": 0.00172851,
+        "observed": 0.00101321
+       },
+       {
+        "count": 16678,
+        "predicted": 0.00532459,
+        "observed": 0.00239837
+       },
+       {
+        "count": 4834,
+        "predicted": 0.0163021,
+        "observed": 0.00786098
+       },
+       {
+        "count": 934,
+        "predicted": 0.0468569,
+        "observed": 0.0107066
+       },
+       {
+        "count": 16,
+        "predicted": 0.112964,
+        "observed": 0.125
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.00914036,
+        "lower": 0.00558157,
+        "upper": 0.0224731
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0314391,
+        "lower": 0.00750857,
+        "upper": 0.0672388
+       },
+       "recall in the top 0.1%": {
+        "value": 0.0298507,
+        "lower": 0.00714034,
+        "upper": 0.063071
+       },
+       "precision in the top 1.0%": {
+        "value": 0.0102177,
+        "lower": 0.00501652,
+        "upper": 0.017505
+       },
+       "recall in the top 1.0%": {
+        "value": 0.0970149,
+        "lower": 0.0506311,
+        "upper": 0.15444
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00864576,
+        "lower": 0.00610902,
+        "upper": 0.0109807
+       },
+       "recall in the top 5.0%": {
+        "value": 0.410448,
+        "lower": 0.326913,
+        "upper": 0.481203
+       }
+      }
+     },
+     "boosted trees, without SSVC": {
+      "log loss": {
+       "value": 0.00788793,
+       "lower": 0.00666792,
+       "upper": 0.00932744
+      },
+      "log loss minus benchmark": {
+       "value": -0.000395469,
+       "lower": -0.000864862,
+       "upper": 7.06602e-05
+      },
+      "Brier score": {
+       "value": 0.00105557,
+       "lower": 0.000849489,
+       "upper": 0.00129951
+      },
+      "expected": 253.566,
+      "calibration": [
+       {
+        "count": 15427,
+        "predicted": 0.00023724,
+        "observed": 0.0
+       },
+       {
+        "count": 61724,
+        "predicted": 0.000586356,
+        "observed": 0.000372627
+       },
+       {
+        "count": 29366,
+        "predicted": 0.00166209,
+        "observed": 0.0010897
+       },
+       {
+        "count": 16128,
+        "predicted": 0.00542946,
+        "observed": 0.00291419
+       },
+       {
+        "count": 4315,
+        "predicted": 0.0153738,
+        "observed": 0.00625724
+       },
+       {
+        "count": 266,
+        "predicted": 0.0393863,
+        "observed": 0.018797
+       },
+       {
+        "count": 4,
+        "predicted": 0.130993,
+        "observed": 0.0
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.00609249,
+        "lower": 0.00364229,
+        "upper": 0.0158025
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0314391,
+        "lower": 0.0,
+        "upper": 0.0786633
+       },
+       "recall in the top 0.1%": {
+        "value": 0.0298507,
+        "lower": 0.0,
+        "upper": 0.0724842
+       },
+       "precision in the top 1.0%": {
+        "value": 0.0102177,
+        "lower": 0.00483241,
+        "upper": 0.0159267
+       },
+       "recall in the top 1.0%": {
+        "value": 0.0970149,
+        "lower": 0.0476156,
+        "upper": 0.152391
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00581624,
+        "lower": 0.00367236,
+        "upper": 0.00839085
+       },
+       "recall in the top 5.0%": {
+        "value": 0.276119,
+        "lower": 0.19003,
+        "upper": 0.374009
+       }
+      }
+     }
+    }
+   }
+  },
+  "CVE record missing": {
+   "whole test period": {
+    "CVEs": 127230,
+    "listed": 134,
+    "ranking by raw EPSS": {
+     "average precision": {
+      "value": 0.0086956,
+      "lower": 0.0027097,
+      "upper": 0.0281697
+     },
+     "precision in the top 0.1%": {
+      "value": 0.0550185,
+      "lower": 0.00728319,
+      "upper": 0.122736
+     },
+     "recall in the top 0.1%": {
+      "value": 0.0522388,
+      "lower": 0.0067534,
+      "upper": 0.112605
+     },
+     "precision in the top 1.0%": {
+      "value": 0.0117897,
+      "lower": 0.00449784,
+      "upper": 0.0228434
+     },
+     "recall in the top 1.0%": {
+      "value": 0.11194,
+      "lower": 0.0467235,
+      "upper": 0.19427
+     },
+     "precision in the top 5.0%": {
+      "value": 0.00424428,
+      "lower": 0.00230732,
+      "upper": 0.00676863
+     },
+     "recall in the top 5.0%": {
+      "value": 0.201493,
+      "lower": 0.123182,
+      "upper": 0.288736
+     }
+    },
+    "models": {
+     "base rate": {
+      "log loss": {
+       "value": 0.00830347,
+       "lower": 0.00687472,
+       "upper": 0.00995721
+      },
+      "log loss minus benchmark": {
+       "value": -0.000311694,
+       "lower": -0.000771776,
+       "upper": 0.000166197
+      },
+      "Brier score": {
+       "value": 0.00105218,
+       "lower": 0.000840066,
+       "upper": 0.00130008
+      },
+      "expected": 166.985,
+      "calibration": [
+       {
+        "count": 127230,
+        "predicted": 0.00131246,
+        "observed": 0.00105321
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.00109629,
+        "lower": 0.00086159,
+        "upper": 0.00141609
+       },
+       "precision in the top 0.1%": {
+        "value": 0.00159193,
+        "lower": 0.0,
+        "upper": 0.00303413
+       },
+       "recall in the top 0.1%": {
+        "value": 0.00151151,
+        "lower": 0.0,
+        "upper": 0.00291092
+       },
+       "precision in the top 1.0%": {
+        "value": 0.00159193,
+        "lower": 0.0,
+        "upper": 0.00300752
+       },
+       "recall in the top 1.0%": {
+        "value": 0.0151151,
+        "lower": 0.0,
+        "upper": 0.0286108
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00132008,
+        "lower": 0.00045218,
+        "upper": 0.00229042
+       },
+       "recall in the top 5.0%": {
+        "value": 0.0626693,
+        "lower": 0.0220462,
+        "upper": 0.108537
+       }
+      }
+     },
+     "EPSS, calibrated": {
+      "log loss": {
+       "value": 0.00861516,
+       "lower": 0.00748144,
+       "upper": 0.0100164
+      },
+      "log loss minus benchmark": {
+       "value": 0.0,
+       "lower": 0.0,
+       "upper": 0.0
+      },
+      "Brier score": {
+       "value": 0.00107087,
+       "lower": 0.000871132,
+       "upper": 0.00131251
+      },
+      "expected": 334.217,
+      "calibration": [
+       {
+        "count": 1560,
+        "predicted": 0.000217451,
+        "observed": 0.000641026
+       },
+       {
+        "count": 30837,
+        "predicted": 0.000687644,
+        "observed": 0.000389143
+       },
+       {
+        "count": 60221,
+        "predicted": 0.00202024,
+        "observed": 0.00081367
+       },
+       {
+        "count": 32666,
+        "predicted": 0.0045913,
+        "observed": 0.00177555
+       },
+       {
+        "count": 1767,
+        "predicted": 0.014479,
+        "observed": 0.00452745
+       },
+       {
+        "count": 148,
+        "predicted": 0.0459857,
+        "observed": 0.0202703
+       },
+       {
+        "count": 31,
+        "predicted": 0.27878,
+        "observed": 0.0967742
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.00786289,
+        "lower": 0.00209208,
+        "upper": 0.0292427
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0471587,
+        "lower": 0.0,
+        "upper": 0.116972
+       },
+       "recall in the top 0.1%": {
+        "value": 0.0447761,
+        "lower": 0.0,
+        "upper": 0.105294
+       },
+       "precision in the top 1.0%": {
+        "value": 0.00785978,
+        "lower": 0.00234461,
+        "upper": 0.0183396
+       },
+       "recall in the top 1.0%": {
+        "value": 0.0746269,
+        "lower": 0.0241746,
+        "upper": 0.163319
+       },
+       "precision in the top 5.0%": {
+        "value": 0.0036155,
+        "lower": 0.00199642,
+        "upper": 0.00585467
+       },
+       "recall in the top 5.0%": {
+        "value": 0.171642,
+        "lower": 0.097211,
+        "upper": 0.266282
+       }
+      }
+     },
+     "logistic": {
+      "log loss": {
+       "value": 0.00826968,
+       "lower": 0.00681898,
+       "upper": 0.00998721
+      },
+      "log loss minus benchmark": {
+       "value": -0.000345481,
+       "lower": -0.000803186,
+       "upper": 0.000135992
+      },
+      "Brier score": {
+       "value": 0.00105207,
+       "lower": 0.000839801,
+       "upper": 0.00129998
+      },
+      "expected": 155.982,
+      "calibration": [
+       {
+        "count": 33297,
+        "predicted": 0.000801559,
+        "observed": 0.00126137
+       },
+       {
+        "count": 93932,
+        "predicted": 0.00137641,
+        "observed": 0.000979432
+       },
+       {
+        "count": 1,
+        "predicted": 0.00338162,
+        "observed": 0.0
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.00250359,
+        "lower": 0.00137037,
+        "upper": 0.00667325
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0157196,
+        "lower": 0.0,
+        "upper": 0.0444886
+       },
+       "recall in the top 0.1%": {
+        "value": 0.0149254,
+        "lower": 0.0,
+        "upper": 0.0387711
+       },
+       "precision in the top 1.0%": {
+        "value": 0.00628783,
+        "lower": 0.00159152,
+        "upper": 0.0123741
+       },
+       "recall in the top 1.0%": {
+        "value": 0.0597015,
+        "lower": 0.0169492,
+        "upper": 0.115063
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00330111,
+        "lower": 0.0014546,
+        "upper": 0.00533676
+       },
+       "recall in the top 5.0%": {
+        "value": 0.156716,
+        "lower": 0.0724507,
+        "upper": 0.241386
+       }
+      }
+     },
+     "boosted trees": {
+      "log loss": {
+       "value": 0.00829359,
+       "lower": 0.0067599,
+       "upper": 0.0101063
+      },
+      "log loss minus benchmark": {
+       "value": -0.00032157,
+       "lower": -0.000884257,
+       "upper": 0.000281314
+      },
+      "Brier score": {
+       "value": 0.00105214,
+       "lower": 0.000839816,
+       "upper": 0.00130034
+      },
+      "expected": 84.3561,
+      "calibration": [
+       {
+        "count": 126488,
+        "predicted": 0.000660346,
+        "observed": 0.00103567
+       },
+       {
+        "count": 742,
+        "predicted": 0.00111895,
+        "observed": 0.00404313
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.00203054,
+        "lower": 0.00144562,
+        "upper": 0.00316434
+       },
+       "precision in the top 0.1%": {
+        "value": 0.00382909,
+        "lower": 0.0,
+        "upper": 0.00881397
+       },
+       "recall in the top 0.1%": {
+        "value": 0.00363564,
+        "lower": 0.0,
+        "upper": 0.00863869
+       },
+       "precision in the top 1.0%": {
+        "value": 0.00681157,
+        "lower": 0.00315919,
+        "upper": 0.0101645
+       },
+       "recall in the top 1.0%": {
+        "value": 0.0646744,
+        "lower": 0.0288718,
+        "upper": 0.0966418
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00330111,
+        "lower": 0.00184255,
+        "upper": 0.00522175
+       },
+       "recall in the top 5.0%": {
+        "value": 0.156716,
+        "lower": 0.0875432,
+        "upper": 0.244006
+       }
+      }
+     },
+     "logistic, without SSVC": {
+      "log loss": {
+       "value": 0.00820426,
+       "lower": 0.00678626,
+       "upper": 0.00988877
+      },
+      "log loss minus benchmark": {
+       "value": -0.000410908,
+       "lower": -0.000874191,
+       "upper": 6.22669e-05
+      },
+      "Brier score": {
+       "value": 0.00105192,
+       "lower": 0.000839861,
+       "upper": 0.00129975
+      },
+      "expected": 141.593,
+      "calibration": [
+       {
+        "count": 18514,
+        "predicted": 0.000846282,
+        "observed": 0.000864211
+       },
+       {
+        "count": 108716,
+        "predicted": 0.00115829,
+        "observed": 0.0010854
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.0064296,
+        "lower": 0.00232831,
+        "upper": 0.0227604
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0235793,
+        "lower": 0.0,
+        "upper": 0.0591484
+       },
+       "recall in the top 0.1%": {
+        "value": 0.0223881,
+        "lower": 0.0,
+        "upper": 0.055182
+       },
+       "precision in the top 1.0%": {
+        "value": 0.00943174,
+        "lower": 0.00304033,
+        "upper": 0.0179916
+       },
+       "recall in the top 1.0%": {
+        "value": 0.0895522,
+        "lower": 0.0275759,
+        "upper": 0.159729
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00408709,
+        "lower": 0.00264992,
+        "upper": 0.00728273
+       },
+       "recall in the top 5.0%": {
+        "value": 0.19403,
+        "lower": 0.131931,
+        "upper": 0.319357
+       }
+      }
+     },
+     "boosted trees, without SSVC": {
+      "log loss": {
+       "value": 0.00830358,
+       "lower": 0.00676694,
+       "upper": 0.0101185
+      },
+      "log loss minus benchmark": {
+       "value": -0.000311578,
+       "lower": -0.00087728,
+       "upper": 0.000294625
+      },
+      "Brier score": {
+       "value": 0.00105215,
+       "lower": 0.000839826,
+       "upper": 0.00130035
+      },
+      "expected": 84.797,
+      "calibration": [
+       {
+        "count": 125507,
+        "predicted": 0.000659965,
+        "observed": 0.0010119
+       },
+       {
+        "count": 1723,
+        "predicted": 0.00114145,
+        "observed": 0.00406268
+       }
+      ],
+      "ranking": {
+       "average precision": {
+        "value": 0.00177237,
+        "lower": 0.0012867,
+        "upper": 0.00275516
+       },
+       "precision in the top 0.1%": {
+        "value": 0.0,
+        "lower": 0.0,
+        "upper": 0.00056011
+       },
+       "recall in the top 0.1%": {
+        "value": 0.0,
+        "lower": 0.0,
+        "upper": 0.0004971
+       },
+       "precision in the top 1.0%": {
+        "value": 0.00307554,
+        "lower": 0.00030236,
+        "upper": 0.00694909
+       },
+       "recall in the top 1.0%": {
+        "value": 0.0292016,
+        "lower": 0.00286087,
+        "upper": 0.0667168
+       },
+       "precision in the top 5.0%": {
+        "value": 0.00318035,
+        "lower": 0.00175227,
+        "upper": 0.0046597
+       },
+       "recall in the top 5.0%": {
+        "value": 0.150984,
+        "lower": 0.0792345,
+        "upper": 0.225972
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

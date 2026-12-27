@@ -29,14 +29,15 @@ flowchart LR
 | `forecasting` | Datasets, models, the prediction ledger, scoring | M0 |
 | `api` | HTTP routes and response contracts | M0 |
 | `worker` | Scheduling and the command line | M0 |
+| `research` | Training and testing models from public archives, apart from the running application ([ADR-032](../adr/032-research-outside-the-application.md)) | M2 |
 | `quantum`, `lab` | SENTINEL Q and the research lab | M4, M5 |
 
 ## Dependency rules
 
-`api` and `worker` are the outer layer and may use any module. Dependencies then point one way:
+`api`, `worker` and `research` are the outer layer. They may use any other module, but not each other. Dependencies then point one way:
 
 ```text
-api, worker  >  ingestion, forecasting  >  intelligence  >  provenance, accounts  >  platform
+api, worker, research  >  ingestion, forecasting  >  intelligence  >  provenance, accounts  >  platform
 ```
 
 Files named `domain.py` hold business rules and import no framework, database or HTTP library.
