@@ -5,9 +5,9 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from sentinel.scenarios.domain import MAX_ASSUMPTIONS, MAX_MEASURES, MAX_THREATS, Scenario
+from sentinel.scenarios.domain import MAX_ASSUMPTIONS, MAX_MEASURES, MAX_THREATS, End, Scenario
 from sentinel.scenarios.example import EXAMPLE
-from sentinel.scenarios.planner import End, Limit, LimitKind, solve
+from sentinel.scenarios.planner import Limit, LimitKind, solve
 
 
 def spread(low: float, likely: float, high: float) -> dict[str, float]:

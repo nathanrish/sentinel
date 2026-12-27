@@ -1,9 +1,9 @@
 """What a scenario is: threats, measures, and the assumed effects of one on the other."""
 
 from collections import Counter
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Mapping, Sequence, Set
 from enum import StrEnum
-from typing import Annotated, Self
+from typing import Annotated, Protocol, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
@@ -19,11 +19,11 @@ Amount = Annotated[float, Field(ge=0, le=1e15, allow_inf_nan=False)]
 Share = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
 
 
-class _Part(BaseModel):
+class Part(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
-class _Range(_Part):
+class Range(Part):
     low: float
     likely: float
     high: float
@@ -35,13 +35,21 @@ class _Range(_Part):
         return self
 
 
-class AmountRange(_Range):
+class End(StrEnum):
+    """A point of a range."""
+
+    LOW = "low"
+    LIKELY = "likely"
+    HIGH = "high"
+
+
+class AmountRange(Range):
     low: Amount
     likely: Amount
     high: Amount
 
 
-class ShareRange(_Range):
+class ShareRange(Range):
     low: Share
     likely: Share
     high: Share
@@ -54,14 +62,14 @@ class MeasureKind(StrEnum):
     OTHER = "other"
 
 
-class Assumption(_Part):
+class Assumption(Part):
     id: Id
     statement: Statement
     # Where it comes from: a report, a measurement, or somebody's judgement.
     basis: Statement
 
 
-class Threat(_Part):
+class Threat(Part):
     id: Id
     name: Name
     # The expected loss if none of the measures is taken.
@@ -70,14 +78,14 @@ class Threat(_Part):
     least_reduction: Share | None = None
 
 
-class Measure(_Part):
+class Measure(Part):
     id: Id
     name: Name
     kind: MeasureKind
     cost: Amount
 
 
-class Effect(_Part):
+class Effect(Part):
     """An arrow of the causal graph: the measure takes this share off the loss of the threat."""
 
     measure: Id
@@ -86,7 +94,7 @@ class Effect(_Part):
     assumption: Id
 
 
-class Limits(_Part):
+class Limits(Part):
     budget: Amount | None = None
     required: Annotated[tuple[Id, ...], Field(max_length=MAX_MEASURES)] = ()
     # At most one measure of each group can be taken.
@@ -96,7 +104,7 @@ class Limits(_Part):
     ] = ()
 
 
-class Scenario(_Part):
+class Scenario(Part):
     title: Name
     question: Statement
     loss_unit: Name
@@ -109,34 +117,49 @@ class Scenario(_Part):
 
     @model_validator(mode="after")
     def _complete(self) -> Self:
-        if problems := list(self._problems()):
-            raise ValueError("; ".join(problems))
+        if not self.effects:
+            raise ValueError("a scenario needs a causal graph: at least one effect of a measure on a threat")
+        check_parts(
+            assumptions=self.assumptions,
+            used={threat.assumption for threat in self.threats}
+            | {effect.assumption for effect in self.effects},
+            others={"threat": self.threats, "measure": self.measures},
+        )
+        pairs = [(effect.measure, effect.threat) for effect in self.effects]
+        _refuse(f"the effect of {' on '.join(pair)} is there twice" for pair in _repeated(pairs))
+        measures = {effect.measure for effect in self.effects}.union(
+            self.limits.required, *self.limits.exclusive
+        )
+        threats = {effect.threat for effect in self.effects}
+        _refuse(
+            f"there is no measure {name}" for name in sorted(measures - {item.id for item in self.measures})
+        )
+        _refuse(f"there is no threat {name}" for name in sorted(threats - {item.id for item in self.threats}))
         return self
 
-    def _problems(self) -> Iterator[str]:
-        if not self.effects:
-            yield "a scenario needs a causal graph: at least one effect of a measure on a threat"
-        if not self.assumptions:
-            yield "a scenario needs stated assumptions"
-        yield from _repeated("assumption", (item.id for item in self.assumptions))
-        yield from _repeated("threat", (item.id for item in self.threats))
-        yield from _repeated("measure", (item.id for item in self.measures))
-        yield from _repeated("effect", (f"{item.measure} on {item.threat}" for item in self.effects))
-        yield from self._unknown_ids()
 
-    def _unknown_ids(self) -> Iterator[str]:
-        assumptions = {item.id for item in self.assumptions}
-        used = {threat.assumption for threat in self.threats} | {effect.assumption for effect in self.effects}
-        measures = {item.id for item in self.measures}
-        named = {item.measure for item in self.effects}.union(self.limits.required, *self.limits.exclusive)
-        for kind, unknown in (
-            ("assumption", used - assumptions),
-            ("measure", named - measures),
-            ("threat", {item.threat for item in self.effects} - {item.id for item in self.threats}),
-        ):
-            yield from (f"there is no {kind} {name}" for name in sorted(unknown))
-        yield from (f"nothing rests on the assumption {name}" for name in sorted(assumptions - used))
+class _Named(Protocol):
+    @property
+    def id(self) -> str: ...
 
 
-def _repeated(kind: str, ids: Iterable[str]) -> Iterator[str]:
-    yield from (f"the {kind} {name} is there twice" for name, count in Counter(ids).items() if count > 1)
+def check_parts(
+    *, assumptions: Sequence[Assumption], used: Set[str], others: Mapping[str, Sequence[_Named]]
+) -> None:
+    """Refuse a model without stated assumptions, or whose parts do not fit together."""
+    if not assumptions:
+        raise ValueError("a scenario needs stated assumptions")
+    for kind, items in {"assumption": assumptions, **others}.items():
+        _refuse(f"the {kind} {name} is there twice" for name in _repeated([item.id for item in items]))
+    stated = {item.id for item in assumptions}
+    _refuse(f"there is no assumption {name}" for name in sorted(used - stated))
+    _refuse(f"nothing rests on the assumption {name}" for name in sorted(stated - used))
+
+
+def _repeated[T](items: Sequence[T]) -> list[T]:
+    return [item for item, count in Counter(items).items() if count > 1]
+
+
+def _refuse(problems: Iterable[str]) -> None:
+    if text := "; ".join(problems):
+        raise ValueError(text)

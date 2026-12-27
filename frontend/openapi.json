@@ -1155,6 +1155,37 @@
         "title": "CveDetail",
         "type": "object"
       },
+      "DayRange": {
+        "additionalProperties": false,
+        "description": "An average number of days.",
+        "properties": {
+          "high": {
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "High",
+            "type": "number"
+          },
+          "likely": {
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Likely",
+            "type": "number"
+          },
+          "low": {
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Low",
+            "type": "number"
+          }
+        },
+        "required": [
+          "low",
+          "likely",
+          "high"
+        ],
+        "title": "DayRange",
+        "type": "object"
+      },
       "DefencePlan": {
         "properties": {
           "cost": {
@@ -1222,6 +1253,7 @@
         "type": "object"
       },
       "End": {
+        "description": "A point of a range.",
         "enum": [
           "low",
           "likely",
@@ -1372,6 +1404,16 @@
         "title": "EpssSummary",
         "type": "object"
       },
+      "EventKind": {
+        "enum": [
+          "entered",
+          "noticed",
+          "stopped",
+          "goal_reached"
+        ],
+        "title": "EventKind",
+        "type": "string"
+      },
       "EvidenceEntry": {
         "properties": {
           "classification": {
@@ -1427,6 +1469,226 @@
           "content_sha256"
         ],
         "title": "EvidenceEntry",
+        "type": "object"
+      },
+      "Exercise": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "minItems": 1,
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "goal": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Goal",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "response": {
+            "$ref": "#/components/schemas/Timing"
+          },
+          "situation": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Situation",
+            "type": "string"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/Stage"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Stages",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "situation",
+          "goal",
+          "assumptions",
+          "stages",
+          "response"
+        ],
+        "title": "Exercise",
+        "type": "object"
+      },
+      "ExerciseEvent": {
+        "properties": {
+          "day": {
+            "title": "Day",
+            "type": "integer"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/EventKind"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "kind",
+          "stage"
+        ],
+        "title": "ExerciseEvent",
+        "type": "object"
+      },
+      "ExerciseOutcome": {
+        "properties": {
+          "median_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Days"
+          },
+          "noticed": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Noticed",
+            "type": "object"
+          },
+          "stopped": {
+            "title": "Stopped",
+            "type": "number"
+          }
+        },
+        "required": [
+          "stopped",
+          "noticed",
+          "median_days"
+        ],
+        "title": "ExerciseOutcome",
+        "type": "object"
+      },
+      "ExerciseRun": {
+        "properties": {
+          "exercise": {
+            "$ref": "#/components/schemas/Exercise"
+          },
+          "kind": {
+            "const": "scenario",
+            "default": "scenario",
+            "title": "Kind",
+            "type": "string"
+          },
+          "model_assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Model Assumptions",
+            "type": "array"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/ExerciseOutcome"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "shifts": {
+            "items": {
+              "$ref": "#/components/schemas/ExerciseShift"
+            },
+            "title": "Shifts",
+            "type": "array"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/ExerciseEvent"
+            },
+            "title": "Timeline",
+            "type": "array"
+          }
+        },
+        "required": [
+          "exercise",
+          "model_assumptions",
+          "seed",
+          "runs",
+          "outcome",
+          "shifts",
+          "timeline"
+        ],
+        "title": "ExerciseRun",
+        "type": "object"
+      },
+      "ExerciseShift": {
+        "description": "The outcome if everything that rests on one assumption is at one end of its range.",
+        "properties": {
+          "assumption": {
+            "title": "Assumption",
+            "type": "string"
+          },
+          "end": {
+            "$ref": "#/components/schemas/End"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/ExerciseOutcome"
+          }
+        },
+        "required": [
+          "assumption",
+          "end",
+          "outcome"
+        ],
+        "title": "ExerciseShift",
+        "type": "object"
+      },
+      "ExerciseSummary": {
+        "properties": {
+          "goal": {
+            "title": "Goal",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "situation": {
+            "title": "Situation",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "situation",
+          "goal"
+        ],
+        "title": "ExerciseSummary",
         "type": "object"
       },
       "ExploitedCve": {
@@ -3414,6 +3676,55 @@
         "title": "SourceStatus",
         "type": "object"
       },
+      "Stage": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "lasts": {
+            "$ref": "#/components/schemas/Timing"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "noticed_after": {
+            "$ref": "#/components/schemas/Timing"
+          },
+          "questions": {
+            "items": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Questions",
+            "type": "array"
+          },
+          "signs": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Signs",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "signs",
+          "questions",
+          "lasts",
+          "noticed_after"
+        ],
+        "title": "Stage",
+        "type": "object"
+      },
       "StatusChange": {
         "properties": {
           "at": {
@@ -3611,6 +3922,25 @@
           "assumption"
         ],
         "title": "Threat",
+        "type": "object"
+      },
+      "Timing": {
+        "additionalProperties": false,
+        "properties": {
+          "assumption": {
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+            "title": "Assumption",
+            "type": "string"
+          },
+          "days": {
+            "$ref": "#/components/schemas/DayRange"
+          }
+        },
+        "required": [
+          "days",
+          "assumption"
+        ],
+        "title": "Timing",
         "type": "object"
       },
       "TrackRecord": {
@@ -4892,6 +5222,100 @@
         "summary": "Get Certificates",
         "tags": [
           "certificates"
+        ]
+      }
+    },
+    "/api/v1/exercises": {
+      "get": {
+        "description": "List the tabletop exercises.",
+        "operationId": "list_exercises_api_v1_exercises_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExerciseSummary"
+                  },
+                  "title": "Response List Exercises Api V1 Exercises Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Exercises",
+        "tags": [
+          "exercises"
+        ]
+      }
+    },
+    "/api/v1/exercises/{exercise_id}": {
+      "get": {
+        "description": "Simulate an exercise many times, and give one run to play through.",
+        "operationId": "run_exercise_api_v1_exercises__exercise_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exercise_id",
+            "required": true,
+            "schema": {
+              "maxLength": 40,
+              "title": "Exercise Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The same seed gives the same run",
+            "in": "query",
+            "name": "seed",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "The same seed gives the same run",
+              "maximum": 2147483647,
+              "minimum": 0,
+              "title": "Seed",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseRun"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Exercise",
+        "tags": [
+          "exercises"
         ]
       }
     },
