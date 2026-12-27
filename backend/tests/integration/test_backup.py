@@ -190,11 +190,22 @@ def test_a_missing_backup_raises_an_alert(
             assert [item["condition"] for item in alerts] == ["stale"] * count
 
 
+@pytest.mark.case("S6-06.7")
 @pytest.mark.usefixtures("engine")
-@pytest.mark.parametrize(("store", "exit_code"), [("none", 1), ("directory", 0)])
+@pytest.mark.parametrize(
+    ("store", "keep_connections", "exit_code"),
+    # The hosted worker keeps no connections.
+    [("none", "true", 1), ("directory", "true", 0), ("directory", "false", 0)],
+)
 def test_backup_command(
-    monkeypatch: pytest.MonkeyPatch, settings: Settings, tmp_path: Path, store: str, exit_code: int
+    monkeypatch: pytest.MonkeyPatch,
+    settings: Settings,
+    tmp_path: Path,
+    store: str,
+    keep_connections: str,
+    exit_code: int,
 ) -> None:
+    monkeypatch.setenv("SENTINEL_KEEP_CONNECTIONS", keep_connections)
     monkeypatch.setenv("SENTINEL_DATABASE_URL", settings.database_url.get_secret_value())
     monkeypatch.setenv("SENTINEL_BACKUP_STORE", store)
     monkeypatch.setenv("SENTINEL_BACKUP_DIR", str(tmp_path / "backups"))

@@ -469,7 +469,7 @@ As a user, I want to work by keyboard and screen reader, so that the app is usab
 | S6-05.2 | e2e | Given only a keyboard, when a user searches and opens evidence, then every step is possible with visible focus |
 
 ### S6-06 Daily backup
-**Status:** Done
+**Status:** In progress. Done once the hosted site has stored a backup
 
 As an operator, I want a daily copy kept outside the database, so that losing the database does not lose the record
 of forecasts and first sightings.
@@ -482,6 +482,7 @@ of forecasts and first sightings.
 | S6-06.4 | integration | Given no recent backup, when the threshold passes, then an alert is exposed |
 | S6-06.5 | contract | Given Vercel's storage, when a backup is stored, then it is private, and can be read, listed and deleted |
 | S6-06.6 | ci | Given the released image, when it makes a backup, then PostgreSQL's own tool restores it |
+| S6-06.7 | integration | Given `SENTINEL_KEEP_CONNECTIONS=false`, as on the hosted site, when a backup is made, then it succeeds |
 
 ## Slice 7: command center
 
