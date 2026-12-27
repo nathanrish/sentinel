@@ -355,6 +355,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/quantum/exposure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Exposure
+         * @description Say which algorithms a quantum computer would break, judged from their names alone.
+         */
+        get: operations["get_exposure_api_v1_quantum_exposure_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/quantum/standards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Standards
+         * @description List the post-quantum standards and the deadlines for moving to them, with their sources.
+         */
+        get: operations["get_standards_api_v1_quantum_standards_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ready": {
         parameters: {
             query?: never;
@@ -827,6 +867,16 @@ export interface components {
          * @enum {string}
          */
         AlertCondition: "never_succeeded" | "stale" | "failing";
+        /** AlgorithmExposure */
+        AlgorithmExposure: {
+            exposure: components["schemas"]["Exposure"];
+            /** Name */
+            name: string;
+            /** Not Understood */
+            not_understood: string[];
+            /** Purposes */
+            purposes: components["schemas"]["Purpose"][];
+        };
         /** AmountRange */
         AmountRange: {
             /** High */
@@ -1422,6 +1472,11 @@ export interface components {
             /** Total */
             total: number;
         };
+        /**
+         * Exposure
+         * @enum {string}
+         */
+        Exposure: "vulnerable" | "hybrid" | "resistant" | "unstandardised" | "symmetric" | "weak_today" | "unknown";
         /** Forecast */
         Forecast: {
             /** Corrections */
@@ -1886,6 +1941,48 @@ export interface components {
              */
             type: string;
         };
+        /**
+         * Purpose
+         * @enum {string}
+         */
+        Purpose: "key_establishment" | "signature";
+        /** QuantumDeadline */
+        QuantumDeadline: {
+            /** Authority */
+            authority: string;
+            /** Binds */
+            binds: string;
+            /**
+             * By
+             * Format: date
+             */
+            by: string;
+            /** Id */
+            id: string;
+            /** Source */
+            source: string;
+            /** Statement */
+            statement: string;
+            /** Url */
+            url: string;
+        };
+        /** QuantumStandard */
+        QuantumStandard: {
+            /** Algorithm */
+            algorithm: string;
+            /** Authority */
+            authority: string;
+            /** Id */
+            id: string;
+            /** Published On */
+            published_on: string | null;
+            purpose: components["schemas"]["Purpose"];
+            status: components["schemas"]["Status"];
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
         /** RelatedCount */
         RelatedCount: {
             /** Count */
@@ -2090,6 +2187,23 @@ export interface components {
             /** Signs */
             signs: string;
         };
+        /** StandardsCatalogue */
+        StandardsCatalogue: {
+            /**
+             * Checked On
+             * Format: date
+             */
+            checked_on: string;
+            /** Deadlines */
+            deadlines: components["schemas"]["QuantumDeadline"][];
+            /** Standards */
+            standards: components["schemas"]["QuantumStandard"][];
+        };
+        /**
+         * Status
+         * @enum {string}
+         */
+        Status: "final" | "in_development";
         /** StatusChange */
         StatusChange: {
             /** At */
@@ -2975,6 +3089,58 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Overview"];
+                };
+            };
+        };
+    };
+    get_exposure_api_v1_quantum_exposure_get: {
+        parameters: {
+            query: {
+                /** @description Names of algorithms or cipher suites */
+                name: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlgorithmExposure"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_standards_api_v1_quantum_standards_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardsCatalogue"];
                 };
             };
         };

@@ -14,7 +14,7 @@ As a security architect, I want to import what cryptography we use, so that I kn
 | Q1-01.3 | integration | Given an asset with no authorisation record, when imported, then it is refused |
 
 ### Q2-01 Standards catalogue
-**Status:** Planned
+**Status:** In progress
 
 As a security architect, I want current standards tracked, so that advice has an authority.
 
@@ -22,9 +22,10 @@ As a security architect, I want current standards tracked, so that advice has an
 | --- | --- | --- |
 | Q2-01.1 | integration | Given FIPS 203, 204 and 205, when shown, then each links to NIST with its status and date |
 | Q2-01.2 | manual | Given a migration deadline, when added, then an authoritative source is attached |
+| Q2-01.3 | ui | Given the catalogue, when shown, then each deadline names whom it binds and links to its source |
 
 ### Q3-01 Exposure assessment
-**Status:** Planned
+**Status:** Done
 
 As a security architect, I want vulnerable public-key use identified, so that it can be planned for.
 
@@ -33,6 +34,7 @@ As a security architect, I want vulnerable public-key use identified, so that it
 | Q3-01.1 | unit | Given RSA, DH, ECDH and ECDSA, when classified, then all are quantum-vulnerable |
 | Q3-01.2 | unit | Given AES-256 or SHA-384, when classified, then it is not flagged for replacement |
 | Q3-01.3 | unit | Given an unknown algorithm, when classified, then it is unknown and not safe |
+| Q3-01.4 | unit | Given a hybrid, an algorithm without a finished standard or one that is weak today, when classified, then each is told apart |
 
 ### Q4-01 Lifetime planning
 **Status:** Planned
