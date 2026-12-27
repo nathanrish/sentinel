@@ -253,6 +253,39 @@
         "title": "AlertCondition",
         "type": "string"
       },
+      "AlgorithmExposure": {
+        "properties": {
+          "exposure": {
+            "$ref": "#/components/schemas/Exposure"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "not_understood": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Not Understood",
+            "type": "array"
+          },
+          "purposes": {
+            "items": {
+              "$ref": "#/components/schemas/Purpose"
+            },
+            "title": "Purposes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "exposure",
+          "purposes",
+          "not_understood"
+        ],
+        "title": "AlgorithmExposure",
+        "type": "object"
+      },
       "AmountRange": {
         "additionalProperties": false,
         "properties": {
@@ -1870,6 +1903,19 @@
         "title": "ExploitedVulnerabilityPage",
         "type": "object"
       },
+      "Exposure": {
+        "enum": [
+          "vulnerable",
+          "hybrid",
+          "resistant",
+          "unstandardised",
+          "symmetric",
+          "weak_today",
+          "unknown"
+        ],
+        "title": "Exposure",
+        "type": "string"
+      },
       "Forecast": {
         "properties": {
           "corrections": {
@@ -3073,6 +3119,112 @@
         "title": "Problem",
         "type": "object"
       },
+      "Purpose": {
+        "enum": [
+          "key_establishment",
+          "signature"
+        ],
+        "title": "Purpose",
+        "type": "string"
+      },
+      "QuantumDeadline": {
+        "properties": {
+          "authority": {
+            "title": "Authority",
+            "type": "string"
+          },
+          "binds": {
+            "title": "Binds",
+            "type": "string"
+          },
+          "by": {
+            "format": "date",
+            "title": "By",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "statement": {
+            "title": "Statement",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "by",
+          "statement",
+          "binds",
+          "authority",
+          "source",
+          "url"
+        ],
+        "title": "QuantumDeadline",
+        "type": "object"
+      },
+      "QuantumStandard": {
+        "properties": {
+          "algorithm": {
+            "title": "Algorithm",
+            "type": "string"
+          },
+          "authority": {
+            "title": "Authority",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "published_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published On"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/Purpose"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "algorithm",
+          "title",
+          "purpose",
+          "status",
+          "authority",
+          "url",
+          "published_on"
+        ],
+        "title": "QuantumStandard",
+        "type": "object"
+      },
       "RelatedCount": {
         "properties": {
           "count": {
@@ -3724,6 +3876,44 @@
         ],
         "title": "Stage",
         "type": "object"
+      },
+      "StandardsCatalogue": {
+        "properties": {
+          "checked_on": {
+            "format": "date",
+            "title": "Checked On",
+            "type": "string"
+          },
+          "deadlines": {
+            "items": {
+              "$ref": "#/components/schemas/QuantumDeadline"
+            },
+            "title": "Deadlines",
+            "type": "array"
+          },
+          "standards": {
+            "items": {
+              "$ref": "#/components/schemas/QuantumStandard"
+            },
+            "title": "Standards",
+            "type": "array"
+          }
+        },
+        "required": [
+          "checked_on",
+          "standards",
+          "deadlines"
+        ],
+        "title": "StandardsCatalogue",
+        "type": "object"
+      },
+      "Status": {
+        "enum": [
+          "final",
+          "in_development"
+        ],
+        "title": "Status",
+        "type": "string"
       },
       "StatusChange": {
         "properties": {
@@ -5573,6 +5763,82 @@
         "summary": "Get Overview",
         "tags": [
           "overview"
+        ]
+      }
+    },
+    "/api/v1/quantum/exposure": {
+      "get": {
+        "description": "Say which algorithms a quantum computer would break, judged from their names alone.",
+        "operationId": "get_exposure_api_v1_quantum_exposure_get",
+        "parameters": [
+          {
+            "description": "Names of algorithms or cipher suites",
+            "in": "query",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "description": "Names of algorithms or cipher suites",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 50,
+              "minItems": 1,
+              "title": "Name",
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AlgorithmExposure"
+                  },
+                  "title": "Response Get Exposure Api V1 Quantum Exposure Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Exposure",
+        "tags": [
+          "quantum"
+        ]
+      }
+    },
+    "/api/v1/quantum/standards": {
+      "get": {
+        "description": "List the post-quantum standards and the deadlines for moving to them, with their sources.",
+        "operationId": "get_standards_api_v1_quantum_standards_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardsCatalogue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Standards",
+        "tags": [
+          "quantum"
         ]
       }
     },

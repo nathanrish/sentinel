@@ -6,7 +6,7 @@ A new exercise needs the review in docs/security/tabletop-review.md.
 from sentinel.scenarios.domain import Assumption
 from sentinel.scenarios.tabletop import DayRange, Exercise, Stage, Timing
 
-_MADE_UP = "Made up for this exercise. Replace it with your own experience."
+_MADE_UP = "Made up for this exercise."
 
 
 def _timing(low: float, likely: float, high: float, assumption: str) -> Timing:

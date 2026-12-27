@@ -12,7 +12,7 @@ As an analyst, I want assumptions recorded, so that a scenario can be challenged
 | C1-01.1 | integration | Given a scenario without a causal graph or stated assumptions, when saved, then it is refused |
 | C1-01.2 | integration | Given a changed assumption, when saved, then a new scenario version is created |
 | C1-01.3 | integration | Given a saved version, when it is changed in the database, or saved again without a change or from an old version, then this is refused |
-| C1-01.4 | integration | Given a stranger, when scenarios are read, or a viewer, when one is saved, then this is refused |
+| C1-01.4 | integration | Given a stranger or a viewer, when scenarios are read or saved, then this is refused |
 
 ### C2-01 Effect estimation
 **Status:** Done
