@@ -2,11 +2,11 @@
 
 Gate: a candidate beats its baseline and EPSS on the metric declared in advance, or the negative result is written up.
 
-The metric, test period and models are declared in [the protocol](../research/kev-30-days-protocol.md). Training runs
-outside the application ([ADR-032](../adr/032-research-outside-the-application.md)).
+The metric, test period and models are declared in [the protocol](../research/kev-30-days-protocol.md). The logistic
+regression won it ([result](../research/kev-30-days-result.md)). Training runs outside the application ([ADR-032](../adr/032-research-outside-the-application.md)).
 
 ### P1-01 Per-CVE target
-**Status:** Planned
+**Status:** Done
 
 As a researcher, I want the probability that a CVE enters KEV within 30 days of publication, judged at the end of the day after it, so that forecasts support prioritisation.
 
@@ -14,34 +14,34 @@ As a researcher, I want the probability that a CVE enters KEV within 30 days of 
 | --- | --- | --- |
 | P1-01.1 | unit | Given a CVE published under 30 days ago and not in KEV, when labelled, then its outcome is pending and not negative |
 | P1-01.2 | unit | Given a CVE already in KEV at the cutoff, when the dataset is built, then it is excluded |
-| P1-01.3 | integration | Given a feature retrieved after the cutoff, when the dataset is built, then the build fails |
+| P1-01.3 | contract | Given a feature retrieved after the cutoff, when the dataset is built, then the build fails |
 | P1-01.4 | contract | Given a record that changed after the cutoff, when the dataset is built, then the version of the cutoff is used |
 | P1-01.5 | unit | Given a day without an archive, when the dataset is built, then its CVEs are left out and counted |
 | P1-01.6 | unit | Given the same archives, when built twice, then the dataset has the same SHA-256 |
 
 ### P2-01 EPSS comparison
-**Status:** Planned
+**Status:** Done
 
 As a researcher, I want EPSS as the benchmark, so that a new model must earn its place.
 
 | Case | Level | Given, when, then |
 | --- | --- | --- |
-| P2-01.1 | integration | Given a cutoff, when EPSS is read, then the score published on or before that date is used |
+| P2-01.1 | contract | Given a cutoff, when EPSS is read, then the score published on or before that date is used |
 | P2-01.2 | unit | Given a different EPSS horizon, when compared, then ranking and calibrated results are reported separately |
 | P2-01.3 | unit | Given an EPSS model change in the test period, when reported, then results are split at the change |
 
 ### P3-01 Statistical candidates
-**Status:** Planned
+**Status:** Done
 
 As a researcher, I want logistic and boosted-tree models, so that simple methods are tried first.
 
 | Case | Level | Given, when, then |
 | --- | --- | --- |
 | P3-01.1 | unit | Given a fixed seed and snapshot, when trained twice, then predictions are identical |
-| P3-01.2 | integration | Given a rolling test, when scored, then Brier, log loss, calibration and precision at k have 95% intervals |
-| P3-01.3 | integration | Given a source outage in the inputs, when scored, then performance under missing data is reported |
+| P3-01.2 | unit | Given a rolling test, when scored, then Brier, log loss, calibration and precision at k have 95% intervals |
+| P3-01.3 | unit | Given a source outage in the inputs, when scored, then performance under missing data is reported |
 | P3-01.4 | unit | Given a training month, when a model is fitted, then only CVEs whose outcome was known by its start are used |
-| P3-01.5 | integration | Given the test period, when candidates are compared, then the declared metric and interval decide, with and without SSVC |
+| P3-01.5 | unit | Given the test period, when candidates are compared, then the declared metric and interval decide, with and without SSVC |
 
 ### P4-01 Event-timing models
 **Status:** Planned

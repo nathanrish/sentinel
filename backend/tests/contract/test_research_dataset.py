@@ -81,7 +81,7 @@ def test_version_from_just_after_the_cutoff_is_not_used() -> None:
     assert without_earlier.left_out == {"no readable version from before the cutoff": 1}
 
 
-@pytest.mark.case("P1-01.4")
+@pytest.mark.case("P1-01.4", "P2-01.1")
 def test_record_is_the_version_of_the_cutoff() -> None:
     after_the_cutoff = record(CVE, "2025-03-10T09:00:00Z", "2025-03-20T09:00:00Z", exploitation="poc")
     source = Files(
