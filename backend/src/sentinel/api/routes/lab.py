@@ -42,6 +42,7 @@ class ExperimentRun(_View):
 
 class ExperimentSummary(_View):
     id: uuid.UUID
+    title: str
     author: ExperimentAuthor
     question: str
     metric: str
@@ -65,6 +66,7 @@ class ExperimentDetail(ExperimentSummary):
 def _summary(experiment: experiments.Experiment) -> dict[str, Any]:
     return {
         "id": experiment.id,
+        "title": experiment.title,
         "author": experiment.author,
         "question": experiment.protocol.question,
         "metric": experiment.protocol.metric,

@@ -1980,10 +1980,15 @@
             },
             "title": "Runs",
             "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
           }
         },
         "required": [
           "id",
+          "title",
           "author",
           "question",
           "metric",
@@ -2092,10 +2097,15 @@
             },
             "title": "Runs",
             "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
           }
         },
         "required": [
           "id",
+          "title",
           "author",
           "question",
           "metric",

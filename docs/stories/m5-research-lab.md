@@ -75,3 +75,4 @@ As a researcher, I want to compare experiments, so that I can decide what to try
 | L6-01.3 | integration | Given an analyst, when they ask for the experiments, then rejected and unfinished ones are among them |
 | L6-01.4 | integration | Given two experiments, when listed, then their comparison keys are equal only for one metric on the same outcomes |
 | L6-01.5 | integration | Given a viewer, when they ask for the experiments, then they are refused |
+| L6-01.6 | integration | Given a candidate, when it is submitted, then it has a short title that tells it from others |

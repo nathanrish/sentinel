@@ -1667,6 +1667,8 @@ export interface components {
             question: string;
             /** Runs */
             runs: components["schemas"]["ExperimentRun"][];
+            /** Title */
+            title: string;
         };
         /** ExperimentRun */
         ExperimentRun: {
@@ -1714,6 +1716,8 @@ export interface components {
             question: string;
             /** Runs */
             runs: components["schemas"]["ExperimentRun"][];
+            /** Title */
+            title: string;
         };
         /**
          * ExploitedCve

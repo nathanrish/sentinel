@@ -30,7 +30,9 @@ def submit(
 ) -> Experiment:
     declared = Protocol.model_validate(protocol(**changes))
     at = NOW + timedelta(hours=hour)
-    return laboratory.submit(Candidate(AGENT, declared, program), given or challenge(), at)
+    return laboratory.submit(
+        Candidate(f"Candidate {hour}", AGENT, declared, program), given or challenge(), at
+    )
 
 
 @pytest.mark.case("L6-01.3")
@@ -45,6 +47,11 @@ def test_every_experiment_is_listed(
 
     sign_in(Role.ANALYST)
     unfinished, second, first = secure_client.get(URL).json()
+    assert [item["title"] for item in (first, second, unfinished)] == [
+        "Candidate 0",
+        "Candidate 1",
+        "Candidate 2",
+    ]
     assert unfinished["runs"] == []
     assert [run["verdict"] for run in second["runs"]] == ["not_better"]
     assert [(run["verdict"], run["reproduced"]) for run in first["runs"]] == [
