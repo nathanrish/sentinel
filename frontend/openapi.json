@@ -3015,6 +3015,69 @@
         "title": "MigrationStep",
         "type": "object"
       },
+      "ModelPromotion": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "replaces": {
+            "title": "Replaces",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model_version",
+          "replaces",
+          "reason",
+          "author",
+          "at"
+        ],
+        "title": "ModelPromotion",
+        "type": "object"
+      },
+      "ModelRegistry": {
+        "properties": {
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/TrainedModel"
+            },
+            "title": "Models",
+            "type": "array"
+          },
+          "promotions": {
+            "items": {
+              "$ref": "#/components/schemas/ModelPromotion"
+            },
+            "title": "Promotions",
+            "type": "array"
+          },
+          "serving": {
+            "title": "Serving",
+            "type": "string"
+          }
+        },
+        "required": [
+          "serving",
+          "models",
+          "promotions"
+        ],
+        "title": "ModelRegistry",
+        "type": "object"
+      },
       "NameClaim": {
         "description": "A source's statement that a name belongs to one of its entries.",
         "properties": {
@@ -3514,6 +3577,31 @@
           "request_id"
         ],
         "title": "Problem",
+        "type": "object"
+      },
+      "PromotionRequest": {
+        "properties": {
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "replaces": {
+            "title": "Replaces",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model_version",
+          "replaces",
+          "reason"
+        ],
+        "title": "PromotionRequest",
         "type": "object"
       },
       "Purpose": {
@@ -4701,6 +4789,30 @@
           "small_sample"
         ],
         "title": "TrackRecord",
+        "type": "object"
+      },
+      "TrainedModel": {
+        "properties": {
+          "dataset_sha256": {
+            "title": "Dataset Sha256",
+            "type": "string"
+          },
+          "trained_until": {
+            "format": "date",
+            "title": "Trained Until",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "trained_until",
+          "dataset_sha256"
+        ],
+        "title": "TrainedModel",
         "type": "object"
       },
       "ValidationError": {
@@ -6318,6 +6430,120 @@
         "summary": "Get Health",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/models/kev-30-days": {
+      "get": {
+        "description": "The models that forecast which new CVEs enter KEV within 30 days.",
+        "operationId": "get_listing_models_api_v1_models_kev_30_days_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelRegistry"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "Get Listing Models",
+        "tags": [
+          "models"
+        ]
+      }
+    },
+    "/api/v1/models/kev-30-days/promotions": {
+      "post": {
+        "description": "Let a model make the next forecasts. To go back, promote the earlier one again.",
+        "operationId": "promote_listing_model_api_v1_models_kev_30_days_promotions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromotionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelRegistry"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Promote Listing Model",
+        "tags": [
+          "models"
         ]
       }
     },

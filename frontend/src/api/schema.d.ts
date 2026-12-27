@@ -335,6 +335,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/models/kev-30-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Listing Models
+         * @description The models that forecast which new CVEs enter KEV within 30 days.
+         */
+        get: operations["get_listing_models_api_v1_models_kev_30_days_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/models/kev-30-days/promotions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Promote Listing Model
+         * @description Let a model make the next forecasts. To go back, promote the earlier one again.
+         */
+        post: operations["promote_listing_model_api_v1_models_kev_30_days_promotions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/overview": {
         parameters: {
             query?: never;
@@ -1969,6 +2009,31 @@ export interface components {
             /** Wave */
             wave: number;
         };
+        /** ModelPromotion */
+        ModelPromotion: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Author */
+            author: string;
+            /** Model Version */
+            model_version: string;
+            /** Reason */
+            reason: string;
+            /** Replaces */
+            replaces: string;
+        };
+        /** ModelRegistry */
+        ModelRegistry: {
+            /** Models */
+            models: components["schemas"]["TrainedModel"][];
+            /** Promotions */
+            promotions: components["schemas"]["ModelPromotion"][];
+            /** Serving */
+            serving: string;
+        };
         /**
          * NameClaim
          * @description A source's statement that a name belongs to one of its entries.
@@ -2149,6 +2214,15 @@ export interface components {
              * @default about:blank
              */
             type: string;
+        };
+        /** PromotionRequest */
+        PromotionRequest: {
+            /** Model Version */
+            model_version: string;
+            /** Reason */
+            reason: string;
+            /** Replaces */
+            replaces: string;
         };
         /**
          * Purpose
@@ -2533,6 +2607,18 @@ export interface components {
             scored: number;
             /** Small Sample */
             small_sample: boolean;
+        };
+        /** TrainedModel */
+        TrainedModel: {
+            /** Dataset Sha256 */
+            dataset_sha256: string;
+            /**
+             * Trained Until
+             * Format: date
+             */
+            trained_until: string;
+            /** Version */
+            version: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -3340,6 +3426,104 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    get_listing_models_api_v1_models_kev_30_days_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelRegistry"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    promote_listing_model_api_v1_models_kev_30_days_promotions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromotionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelRegistry"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

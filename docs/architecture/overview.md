@@ -26,7 +26,7 @@ flowchart LR
 | `accounts` | People, roles, sessions, sign-in with Google, the audit log | M1 |
 | `ingestion` | HTTP fetching, source adapters, collection use cases | M0 |
 | `intelligence` | Vulnerabilities and their queries | M0 |
-| `forecasting` | Datasets, models, the prediction ledger, scoring | M0 |
+| `forecasting` | Datasets, models, [which model serves](../adr/043-model-registry.md), the prediction ledger, scoring | M0 |
 | `scenarios` | Defensive scenarios with stated assumptions, the planner ([ADR-034](../adr/034-scenarios.md)) and tabletop exercises ([ADR-036](../adr/036-tabletop-exercises.md)) | M3 |
 | `api` | HTTP routes and response contracts | M0 |
 | `worker` | Scheduling and the command line | M0 |

@@ -6,8 +6,8 @@ from datetime import date
 
 from sqlalchemy import select
 
-from sentinel.forecasting.listing import load_model
 from sentinel.forecasting.listing_service import ListingForecastService, ReadDay
+from sentinel.forecasting.registry import shipped_models
 from sentinel.ingestion.new_cves import ListedInKev, RemoteFiles, read_day
 from sentinel.intelligence.models import KevEntryRow
 from sentinel.intelligence.new_cves import NewCve
@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 
 def listing_forecasts(sessions: SessionFactory, fetch: Callable[[str], bytes]) -> ListingForecastService:
-    return ListingForecastService(sessions, load_model(), new_cve_reader(sessions, fetch))
+    return ListingForecastService(sessions, shipped_models(), new_cve_reader(sessions, fetch))
 
 
 def new_cve_reader(sessions: SessionFactory, fetch: Callable[[str], bytes]) -> ReadDay:

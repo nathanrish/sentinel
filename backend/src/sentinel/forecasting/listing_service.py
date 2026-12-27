@@ -2,17 +2,18 @@
 
 import logging
 import math
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import exists, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from sentinel.forecasting.domain import start_of
 from sentinel.forecasting.listing import ListingModel, Outcome, outcome, outcome_known_on
 from sentinel.forecasting.models import ListingForecastDay, ListingScore, WithheldListingForecast
+from sentinel.forecasting.registry import serving_version
 from sentinel.intelligence.domain import KEV_SOURCE_ID
 from sentinel.intelligence.models import KevEntryRow
 from sentinel.intelligence.new_cves import DAY, NewCve, cutoff
@@ -32,12 +33,12 @@ class ListingForecastService:
     def __init__(
         self,
         sessions: SessionFactory,
-        model: ListingModel,
+        models: Mapping[str, ListingModel],
         read_day: ReadDay,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         self._sessions = sessions
-        self._model = model
+        self._models = models
         self._read_day = read_day
         self._clock = clock
 
@@ -53,7 +54,9 @@ class ListingForecastService:
 
     def _issue(self, published_on: date, now: datetime) -> None:
         with self._sessions() as session:
-            done = session.get(ListingForecastDay, (published_on, self._model.version))
+            done = session.scalar(select(exists().where(ListingForecastDay.published_on == published_on)))
+            # The model that a person last promoted (ADR-043).
+            model = self._models[serving_version(session)]
             run_id = _kev_run_since(session, cutoff(published_on))
         if done or run_id is None:
             return
@@ -67,15 +70,15 @@ class ListingForecastService:
                 insert(ListingForecastDay)
                 .values(
                     published_on=published_on,
-                    model_version=self._model.version,
+                    model_version=model.version,
                     issued_at=now,
                     run_id=run_id,
                     epss_model=cves[0].epss_model,
-                    base_rate=self._model.base_rate,
+                    base_rate=model.base_rate,
                     forecasts={
                         cve.cve_id: [
-                            _rounded(self._model.probability(cve)),
-                            _rounded(self._model.benchmark(cve)),
+                            _rounded(model.probability(cve)),
+                            _rounded(model.benchmark(cve)),
                         ]
                         for cve in cves
                     },
@@ -85,21 +88,10 @@ class ListingForecastService:
         logger.info("new CVEs forecast", extra={"published_on": published_on, "cves": len(cves)})
 
     def _withhold_missed(self, last: date, now: datetime) -> None:
-        """Record each day up to this one that has no forecast, since the model's first."""
+        """Record each day up to this one that has no forecast of any model, since the first."""
         with self._sessions.begin() as session:
-            version = self._model.version
-            issued = set(
-                session.scalars(
-                    select(ListingForecastDay.published_on).where(ListingForecastDay.model_version == version)
-                )
-            )
-            recorded = set(
-                session.scalars(
-                    select(WithheldListingForecast.published_on).where(
-                        WithheldListingForecast.model_version == version
-                    )
-                )
-            )
+            issued = set(session.scalars(select(ListingForecastDay.published_on)))
+            recorded = set(session.scalars(select(WithheldListingForecast.published_on)))
             if not issued:
                 return
             first = min(issued)
@@ -119,7 +111,7 @@ class ListingForecastService:
         session.add(
             WithheldListingForecast(
                 published_on=published_on,
-                model_version=self._model.version,
+                model_version=serving_version(session),
                 recorded_at=now,
                 reason=reason,
             )

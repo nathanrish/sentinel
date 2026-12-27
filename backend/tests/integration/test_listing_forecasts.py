@@ -13,9 +13,10 @@ from tests.integration.conftest import Kev
 from tests.kev_data import catalogue, entries
 from tests.research_data import record
 
-from sentinel.forecasting.listing import load_model
+from sentinel.forecasting.listing import ListingModel
 from sentinel.forecasting.listing_service import ListingForecastService
 from sentinel.forecasting.models import ListingForecastDay, ListingScore, WithheldListingForecast
+from sentinel.forecasting.registry import FIRST_MODEL, shipped_models
 from sentinel.ingestion.adapters import cve_list, epss
 from sentinel.ingestion.domain import FetchError
 from sentinel.platform.db import SessionFactory
@@ -36,6 +37,19 @@ def day_of_changes(records: Mapping[str, bytes]) -> bytes:
     return content.getvalue()
 
 
+def new_cves(day: date) -> bytes:
+    published = f"{day}T10:00:00.000Z"
+    return day_of_changes(
+        {cve_id: record(cve_id, published, published) for cve_id in (RISKY, QUIET, ALREADY_LISTED)}
+    )
+
+
+def assessment(day: date) -> bytes:
+    """What CISA adds on the day after publication."""
+    changed = f"{day + timedelta(days=1)}T10:00:00.000Z"
+    return day_of_changes({RISKY: record(RISKY, f"{day}T10:00:00.000Z", changed, exploitation="active")})
+
+
 def scores(day: date, values: Mapping[str, float]) -> bytes:
     lines = [f"#model_version:v2025.03.14,score_date:{day}T00:00:00+0000", "cve,epss,percentile"]
     text = "\n".join([*lines, *(f"{cve_id},{value},0.5" for cve_id, value in values.items())])
@@ -49,19 +63,18 @@ def listed(cve_id: str, added: str) -> dict[str, object]:
 class Sources:
     """The daily files by address, and the time."""
 
-    def __init__(self, session_factory: SessionFactory) -> None:
-        published = f"{PUBLISHED}T10:00:00.000Z"
-        early = {cve_id: record(cve_id, published, published) for cve_id in (RISKY, QUIET, ALREADY_LISTED)}
-        assessed = record(RISKY, published, f"{DAY_AFTER}T10:00:00.000Z", exploitation="active")
+    def __init__(
+        self, session_factory: SessionFactory, models: Mapping[str, ListingModel] | None = None
+    ) -> None:
         self.files = {
-            cve_list.changes_url(PUBLISHED): day_of_changes(early),
-            cve_list.changes_url(DAY_AFTER): day_of_changes({RISKY: assessed}),
+            cve_list.changes_url(PUBLISHED): new_cves(PUBLISHED),
+            cve_list.changes_url(DAY_AFTER): assessment(PUBLISHED),
             epss.file_url(DAY_AFTER): scores(DAY_AFTER, {RISKY: 0.2, QUIET: 0.001, ALREADY_LISTED: 0.5}),
         }
         self.now = CUTOFF + timedelta(hours=4)
         self.service = ListingForecastService(
             session_factory,
-            load_model(),
+            models or shipped_models(),
             new_cve_reader(session_factory, self.fetch),
             clock=lambda: self.now,
         )
@@ -98,7 +111,7 @@ def issued(session_factory: SessionFactory, kev: Kev, sources: Sources) -> Listi
 @pytest.mark.case("P1-02.2")
 def test_each_new_cve_gets_one_forecast_from_the_cutoff(issued: ListingForecastDay) -> None:
     assert issued.published_on == PUBLISHED
-    assert issued.model_version == load_model().version
+    assert issued.model_version == FIRST_MODEL
     assert issued.epss_model == "v2025.03.14"
     # The third was in KEV before the cutoff.
     assert set(issued.forecasts) == {RISKY, QUIET}

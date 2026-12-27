@@ -1,18 +1,15 @@
 """Which new CVEs CISA will add to KEV by day 30: outcomes, and a trained model as plain numbers (ADR-033)."""
 
-import json
 import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date, timedelta
 from enum import StrEnum
-from importlib.resources import files
 
 from sentinel.intelligence.new_cves import DAY, NewCve, cutoff
 
 # Counted from the day of publication, which is day 0.
 HORIZON_DAYS = 30
-CURRENT_MODEL = "kev-30d-logistic-1.json"
 _SMALLEST_SCORE = 1e-5
 
 
@@ -96,8 +93,3 @@ class ListingModel:
 
 def _share(value: float) -> float:
     return 1 / (1 + math.exp(-value))
-
-
-def load_model(name: str = CURRENT_MODEL) -> ListingModel:
-    content = files("sentinel.forecasting").joinpath("trained", name).read_text(encoding="utf-8")
-    return ListingModel(**json.loads(content))
