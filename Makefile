@@ -1,4 +1,4 @@
-.PHONY: setup check backend frontend stories e2e api-types up
+.PHONY: setup check backend frontend stories e2e api-types up lab-image
 
 setup: ## Install everything from the lockfiles
 	cd backend && uv sync --locked
@@ -25,3 +25,6 @@ api-types: ## Regenerate the frontend's types after an API change
 
 up: ## Run the whole system in containers
 	docker compose up --build --wait
+
+lab-image: ## Build the image that programs in the research lab run in
+	docker build --file infra/docker/lab.Dockerfile --tag sentinel-lab backend

@@ -5,7 +5,7 @@ import hashlib
 import io
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from enum import StrEnum
 from random import Random
 from typing import Annotated, Literal
@@ -107,42 +107,11 @@ class Hashes:
 
 
 @dataclass(frozen=True, slots=True)
-class Challenge:
-    """Training cases with outcomes, and test cases whose outcomes stay with the evaluator."""
+class Round:
+    """What a candidate may learn from at one time, and what it has to forecast until the next."""
 
-    name: str
     train: tuple[Case, ...]
     test: tuple[Case, ...]
-
-    def __post_init__(self) -> None:
-        if not self.train or len({case.week for case in self.test}) < MIN_TEST_WEEKS:
-            raise ChallengeError(f"needs training cases, and test cases from {MIN_TEST_WEEKS} weeks or more")
-        names = self.inputs
-        if {ROW, OUTCOME} & set(names):
-            raise ChallengeError(f"{ROW} and {OUTCOME} cannot be names of inputs")
-        cases = (*self.train, *self.test)
-        if len({case.id for case in cases}) < len(cases):
-            raise ChallengeError("a case is there twice")
-        if any(set(case.inputs) != set(names) or set(case.known_on) != set(names) for case in cases):
-            raise ChallengeError("every case needs the same inputs, each with the day when it was known")
-
-    @property
-    def inputs(self) -> tuple[str, ...]:
-        return tuple(sorted(self.test[0].inputs))
-
-    def refuse_leakage(self) -> None:
-        """Inputs must be known at their forecast, and training outcomes before the first test forecast."""
-        late = {
-            name
-            for case in (*self.train, *self.test)
-            for name in self.inputs
-            if case.known_on[name] > case.cutoff
-        }
-        if late:
-            raise LeakageError(f"known only after the forecast: {', '.join(sorted(late))}")
-        first = min(case.cutoff for case in self.test)
-        if any(case.outcome_known_on > first for case in self.train):
-            raise LeakageError("outcomes of training cases became known only after the first test forecast")
 
     def files(self, seed: int) -> tuple[dict[str, bytes], tuple[Case, ...]]:
         """What the candidate gets, and the test cases in the order of their row numbers.
@@ -153,7 +122,7 @@ class Challenge:
         train, test = list(self.train), list(self.test)
         random.shuffle(train)
         random.shuffle(test)
-        columns = [ROW, *self.inputs]
+        columns = [ROW, *sorted(self.test[0].inputs)]
         return {
             "train.csv": _table(
                 [*columns, OUTCOME],
@@ -162,12 +131,64 @@ class Challenge:
             "test.csv": _table(columns, ({ROW: row, **case.inputs} for row, case in enumerate(test))),
         }, tuple(test)
 
+
+@dataclass(frozen=True, slots=True)
+class Challenge:
+    """Cases in time. The candidate starts anew on each day of `refits`, up to and including `last_day`."""
+
+    name: str
+    cases: tuple[Case, ...]
+    refits: tuple[date, ...]
+    last_day: date
+
+    def __post_init__(self) -> None:
+        if (
+            not self.refits
+            or list(self.refits) != sorted(set(self.refits))
+            or self.last_day < self.refits[-1]
+        ):
+            raise ChallengeError("the days of the refits must be in order")
+        rounds = self.rounds()
+        if any(not item.train or not item.test for item in rounds):
+            raise ChallengeError("every refit needs cases to learn from and cases to forecast")
+        if len({case.week for item in rounds for case in item.test}) < MIN_TEST_WEEKS:
+            raise ChallengeError(f"needs test cases from {MIN_TEST_WEEKS} weeks or more")
+        names = self.inputs
+        if {ROW, OUTCOME} & set(names):
+            raise ChallengeError(f"{ROW} and {OUTCOME} cannot be names of inputs")
+        if len({case.id for case in self.cases}) < len(self.cases):
+            raise ChallengeError("a case is there twice")
+        if any(set(case.inputs) != set(names) or set(case.known_on) != set(names) for case in self.cases):
+            raise ChallengeError("every case needs the same inputs, each with the day when it was known")
+
+    @property
+    def inputs(self) -> tuple[str, ...]:
+        return tuple(sorted(self.cases[0].inputs))
+
+    def rounds(self) -> tuple[Round, ...]:
+        """A candidate learns only from outcomes that were known before the day of the refit."""
+        ends = (*self.refits[1:], self.last_day + timedelta(days=1))
+        return tuple(
+            Round(
+                train=tuple(case for case in self.cases if case.outcome_known_on < start),
+                test=tuple(case for case in self.cases if start <= case.cutoff < end),
+            )
+            for start, end in zip(self.refits, ends, strict=True)
+        )
+
+    def refuse_leakage(self) -> None:
+        """Every input must have been known at its forecast."""
+        late = {name for case in self.cases for name in self.inputs if case.known_on[name] > case.cutoff}
+        if late:
+            raise LeakageError(f"known only after the forecast: {', '.join(sorted(late))}")
+
     def hashes(self, seed: int) -> Hashes:
-        files, _ = self.files(seed)
-        outcomes = sorted((case.id, int(case.outcome)) for case in self.test)
+        rounds = self.rounds()
+        files = [item.files(seed)[0] for item in rounds]
+        outcomes = sorted((case.id, int(case.outcome)) for item in rounds for case in item.test)
         return Hashes(
-            train=_sha256(files["train.csv"]),
-            test=_sha256(files["test.csv"]),
+            train=_sha256(*(content["train.csv"] for content in files)),
+            test=_sha256(*(content["test.csv"] for content in files)),
             # Without the seed, so that every experiment on the same outcomes is found.
             outcomes=_sha256(repr(outcomes).encode()),
         )
@@ -181,5 +202,8 @@ def _table(columns: Sequence[str], rows: Iterable[Mapping[str, object]]) -> byte
     return text.getvalue().encode()
 
 
-def _sha256(content: bytes) -> str:
-    return hashlib.sha256(content).hexdigest()
+def _sha256(*contents: bytes) -> str:
+    """Of one file, or of the hashes of several."""
+    if len(contents) == 1:
+        return hashlib.sha256(contents[0]).hexdigest()
+    return _sha256("\n".join(_sha256(content) for content in contents).encode())

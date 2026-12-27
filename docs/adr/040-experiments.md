@@ -18,7 +18,9 @@ the only way.
   score is calculated outside.
 - Rows are shuffled and numbered. A CVE number would let a program look up what its author remembers.
 - **Leakage is refused before the program runs**: each input of each case carries the day when it was known, which must not
-  be after the forecast. Training outcomes must have been known before the first test forecast.
+  be after the forecast.
+- **The evaluator chooses the training cases**: those whose outcome was known before the day of the training. A challenge can
+  have several such days, and the candidate then starts anew on each of them.
 - The candidate passes only if the whole interval of its gain over the baseline lies above the declared minimum. The interval
   comes from a bootstrap over weeks, since cases of one week share causes.
 - **Every experiment on the same test outcomes counts.** The allowed chance of a lucky win is divided by the number of
@@ -43,4 +45,5 @@ the only way.
 
 ## Alternatives
 - MLflow or a similar tracker. Its records can be edited, and it judges nothing.
+- One training for the whole test. It made a good model look useless in the [first trial of the lab](../research/lab-known-result.md).
 - A second secret test set for the final check. It halves the few positive cases, and wears out as well.

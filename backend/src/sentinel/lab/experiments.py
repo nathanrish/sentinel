@@ -13,6 +13,7 @@ from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from sentinel.lab.domain import Author, Challenge, Hashes, Protocol
 from sentinel.lab.evaluation import Evaluation, Runner, Verdict, baseline_forecasts, evaluate
+from sentinel.lab.sandbox import Run
 from sentinel.platform.db import Base, SessionFactory
 
 MAX_PROGRAM_CHARACTERS = 200_000
@@ -54,8 +55,8 @@ class ExperimentRunRow(Base):
     verdict: Mapped[str]
     reason: Mapped[str]
     metrics: Mapped[dict[str, float]] = mapped_column(JSONB)
-    # How the program ended, in which image and within which limits. None if it never ran.
-    run: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    # How the program ended after each refit, in which image and within which limits. Empty if it never ran.
+    rounds: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
     # Whether a repetition agrees with the first run within the tolerance. None for the first.
     reproduced: Mapped[bool | None]
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
@@ -67,7 +68,7 @@ class Recorded:
     verdict: Verdict
     reason: str
     metrics: dict[str, float]
-    run: dict[str, Any] | None
+    rounds: list[dict[str, Any]]
     reproduced: bool | None
     at: datetime
 
@@ -103,7 +104,8 @@ class Laboratory:
         if not candidate.program.strip() or len(candidate.program) > MAX_PROGRAM_CHARACTERS:
             raise ExperimentError(f"A program needs 1 to {MAX_PROGRAM_CHARACTERS} characters.")
         # Before anything is recorded, because it says nothing about the candidate.
-        baseline_forecasts(challenge, candidate.protocol, challenge.test)
+        for given in challenge.rounds():
+            baseline_forecasts(given, candidate.protocol, given.test)
         hashes = challenge.hashes(candidate.protocol.seed)
         experiment_id = uuid.uuid4()
         with self._sessions.begin() as session:
@@ -161,7 +163,7 @@ class Laboratory:
                     verdict=found.verdict.value,
                     reason=found.reason,
                     metrics=dict(found.metrics),
-                    run=_kept(found),
+                    rounds=[_kept(run) for run in found.runs],
                     reproduced=reproduced,
                     at=now,
                 )
@@ -184,15 +186,13 @@ def find(session: Session, experiment_id: uuid.UUID) -> Experiment | None:
     return _experiment(session, row) if row else None
 
 
-def _kept(found: Evaluation) -> dict[str, Any] | None:
+def _kept(run: Run) -> dict[str, Any]:
     """The output itself is too large. Its hash shows whether a repetition said exactly the same."""
-    if found.run is None:
-        return None
-    kept = asdict(found.run)
+    kept = asdict(run)
     output = kept.pop("output")
     return kept | {
         "output_sha256": hashlib.sha256(output.encode()).hexdigest(),
-        "errors": found.run.errors[-_KEPT_ERRORS:],
+        "errors": run.errors[-_KEPT_ERRORS:],
     }
 
 
@@ -217,7 +217,7 @@ def _experiment(session: Session, row: ExperimentRow) -> Experiment:
                 verdict=Verdict(run.verdict),
                 reason=run.reason,
                 metrics=run.metrics,
-                run=run.run,
+                rounds=run.rounds,
                 reproduced=run.reproduced,
                 at=run.at,
             )

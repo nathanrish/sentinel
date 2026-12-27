@@ -3,16 +3,30 @@
 import csv
 import io
 import math
+import os
 from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from enum import StrEnum
 from random import Random
 from typing import Protocol as Interface
 
-from sentinel.lab.domain import ROW, BaseRate, Case, Challenge, ChallengeError, LeakageError, Metric, Protocol
+from sentinel.lab.domain import (
+    ROW,
+    BaseRate,
+    Case,
+    Challenge,
+    ChallengeError,
+    LeakageError,
+    Metric,
+    Protocol,
+    Round,
+)
 from sentinel.lab.sandbox import Ending, Limits, Run
 
 LIMITS = Limits(seconds=600, memory_mb=2048, output_kb=16 * 1024)
+# Containers at the same time. Each may use one core.
+_PARALLEL = min(4, os.cpu_count() or 1)
 _SAMPLES = 10_000
 # A forecast of exactly 0 or 1 that fails would cost infinitely much.
 _SMALLEST = 1e-6
@@ -35,8 +49,8 @@ class Evaluation:
     reason: str
     # Empty unless the candidate answered.
     metrics: Mapping[str, float]
-    # None if the candidate was refused before it ran.
-    run: Run | None
+    # One for each refit. Empty if the candidate was refused before it ran.
+    runs: tuple[Run, ...]
 
 
 class Runner(Interface):
@@ -59,33 +73,65 @@ def evaluate(
     try:
         challenge.refuse_leakage()
     except LeakageError as error:
-        return Evaluation(Verdict.LEAKAGE, str(error), {}, None)
-    files, cases = challenge.files(protocol.seed)
+        return Evaluation(Verdict.LEAKAGE, str(error), {}, ())
+    rounds = challenge.rounds()
+    # The first alone, because a broken program fails there already.
+    first = _forecast(runner, program, rounds[0], protocol.seed)
+    if isinstance(first, Evaluation):
+        return first
+    with ThreadPoolExecutor(_PARALLEL) as pool:
+        others = pool.map(lambda item: _forecast(runner, program, item, protocol.seed), rounds[1:])
+        found = [first]
+        for other in others:
+            if isinstance(other, Evaluation):
+                return other
+            found.append(other)
+    runs = tuple(item.run for item in found)
+    baseline = [
+        value
+        for item, given in zip(found, rounds, strict=True)
+        for value in baseline_forecasts(given, protocol, item.cases)
+    ]
+    metrics = _compare(
+        [case for item in found for case in item.cases],
+        [value for item in found for value in item.values],
+        baseline,
+        protocol,
+        attempt,
+    )
+    if metrics["gain_lower"] > protocol.failure_criterion.minimum_gain:
+        reason = "The whole interval of the gain lies above the minimum."
+        return Evaluation(Verdict.ACCEPTED, reason, metrics, runs)
+    reason = "The interval of the gain reaches down to the minimum or below."
+    return Evaluation(Verdict.NOT_BETTER, reason, metrics, runs)
+
+
+@dataclass(frozen=True, slots=True)
+class _Forecasts:
+    run: Run
+    cases: tuple[Case, ...]
+    values: list[float]
+
+
+def _forecast(runner: Runner, program: str, given: Round, seed: int) -> _Forecasts | Evaluation:
+    """The forecasts of one round, or the verdict if there are none."""
+    files, cases = given.files(seed)
     run = runner.run(program, files, LIMITS)
     if run.ending is not Ending.FINISHED:
-        return Evaluation(Verdict.BROKEN, f"{run.ending}: {run.errors[-_SHOWN_ERRORS:]}", {}, run)
+        return Evaluation(Verdict.BROKEN, f"{run.ending}: {run.errors[-_SHOWN_ERRORS:]}", {}, (run,))
     try:
-        forecasts = _answer(run.output, len(cases))
+        return _Forecasts(run, cases, _answer(run.output, len(cases)))
     except _AnswerError as error:
-        return Evaluation(Verdict.BROKEN, str(error), {}, run)
-    metrics = _compare(cases, forecasts, baseline_forecasts(challenge, protocol, cases), protocol, attempt)
-    minimum = protocol.failure_criterion.minimum_gain
-    if metrics["gain_lower"] > minimum:
-        return Evaluation(
-            Verdict.ACCEPTED, "The whole interval of the gain lies above the minimum.", metrics, run
-        )
-    return Evaluation(
-        Verdict.NOT_BETTER, "The interval of the gain reaches down to the minimum or below.", metrics, run
-    )
+        return Evaluation(Verdict.BROKEN, str(error), {}, (run,))
 
 
-def baseline_forecasts(challenge: Challenge, protocol: Protocol, cases: Sequence[Case]) -> list[float]:
+def baseline_forecasts(given: Round, protocol: Protocol, cases: Sequence[Case]) -> list[float]:
     """What the baseline says about these cases."""
     declared = protocol.baseline
     if isinstance(declared, BaseRate):
-        rate = sum(case.outcome for case in challenge.train) / len(challenge.train)
+        rate = sum(case.outcome for case in given.train) / len(given.train)
         return [rate] * len(cases)
-    if declared.name not in challenge.inputs:
+    if declared.name not in cases[0].inputs:
         raise ChallengeError(f"the baseline {declared.name} is not among the inputs")
     try:
         return [_probability(case.inputs[declared.name]) for case in cases]

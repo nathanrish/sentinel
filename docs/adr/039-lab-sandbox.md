@@ -17,6 +17,7 @@ follow instructions hidden in the data that its author read. It must reach neith
 - **Limits** on time, memory, processes, processor, disk and output. A program that breaks the limit on time, memory or
   output is stopped, and the record says which. A process too many is refused.
 - The record holds the exact image, so that a run can be repeated.
+- The image `sentinel-lab` holds NumPy, SciPy and scikit-learn in the versions of the lockfile, and nothing of SENTINEL.
 - **A sandbox that fails is an error and never a result.**
 
 ## Consequences

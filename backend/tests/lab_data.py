@@ -9,6 +9,8 @@ from sentinel.lab.domain import Case, Challenge, Protocol
 
 FIRST_TEST_DAY = date(2026, 1, 5)
 TEST_DAYS = 7 * 20
+SECOND_REFIT = date(2026, 3, 30)
+LAST_TEST_DAY = FIRST_TEST_DAY + timedelta(days=TEST_DAYS - 1)
 PER_DAY = 5
 
 
@@ -51,8 +53,12 @@ def cases(
 def challenge(change: Callable[[dict[str, Any]], None] | None = None) -> Challenge:
     return Challenge(
         name="signal/1",
-        train=cases(date(2025, 1, 6), 60, seed=1, change=change),
-        test=cases(FIRST_TEST_DAY, TEST_DAYS, seed=2, change=change),
+        cases=(
+            *cases(date(2025, 1, 6), 60, seed=1, change=change),
+            *cases(FIRST_TEST_DAY, TEST_DAYS, seed=2, change=change),
+        ),
+        refits=(FIRST_TEST_DAY, SECOND_REFIT),
+        last_day=LAST_TEST_DAY,
     )
 
 

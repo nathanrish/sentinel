@@ -43,7 +43,7 @@ def upgrade() -> None:
         sa.Column("verdict", sa.String(), nullable=False),
         sa.Column("reason", sa.String(), nullable=False),
         sa.Column("metrics", postgresql.JSONB(), nullable=False),
-        sa.Column("run", postgresql.JSONB(none_as_null=True), nullable=True),
+        sa.Column("rounds", postgresql.JSONB(), nullable=False),
         sa.Column("reproduced", sa.Boolean(), nullable=True),
         sa.Column("at", sa.DateTime(timezone=True), nullable=False),
         sa.CheckConstraint("number >= 1", name=op.f("ck_experiment_runs_number")),

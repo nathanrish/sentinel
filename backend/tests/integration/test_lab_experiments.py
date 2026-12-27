@@ -4,9 +4,9 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
-from tests.lab_data import GOOD, PROTOCOL, WEAK, cases, challenge, protocol
+from tests.lab_data import GOOD, PROTOCOL, WEAK, challenge, protocol
 
-from sentinel.lab.domain import Author, AuthorKind, Challenge, ChallengeError, Protocol
+from sentinel.lab.domain import Author, AuthorKind, ChallengeError, Protocol
 from sentinel.lab.evaluation import Verdict
 from sentinel.lab.experiments import Candidate, ExperimentError, Laboratory, find, list_all
 from sentinel.lab.sandbox import Sandbox
@@ -34,13 +34,13 @@ def test_a_repeated_experiment_gives_the_same_metrics(
     repeated = laboratory.repeat(first.id, challenge(), NOW + timedelta(hours=1))
     one, two = repeated.runs
     assert (one.reproduced, two.reproduced, two.metrics) == (None, True, one.metrics)
-    assert one.run
-    assert two.run
-    assert one.run["output_sha256"] == two.run["output_sha256"]
-    assert one.run["image"].startswith("sha256:")
-    assert "output" not in one.run
+    assert len(one.rounds) == len(two.rounds) == 2
+    for before, after in zip(one.rounds, two.rounds, strict=True):
+        assert before["output_sha256"] == after["output_sha256"]
+        assert before["image"].startswith("sha256:")
+        assert "output" not in before
 
-    other = Challenge("other", challenge().train, cases(challenge().test[0].cutoff, 140, seed=9))
+    other = challenge(lambda case: case.update(outcome=False))
     with pytest.raises(ExperimentError, match="not the data"):
         laboratory.repeat(first.id, other, NOW)
     with session_factory() as session:
@@ -85,7 +85,7 @@ def test_a_leaking_model_is_rejected_and_recorded(
 
     # This program would forecast every outcome without an error.
     leaking = laboratory.submit(candidate(GOOD.replace("signal", "listed")), challenge(late), NOW)
-    assert (leaking.runs[0].verdict, leaking.runs[0].run) == (Verdict.LEAKAGE, None)
+    assert (leaking.runs[0].verdict, leaking.runs[0].rounds) == (Verdict.LEAKAGE, [])
     with session_factory() as session:
         assert find(session, leaking.id) == leaking
 

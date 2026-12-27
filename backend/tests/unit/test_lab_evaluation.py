@@ -7,9 +7,9 @@ from typing import Any
 
 import pytest
 from pydantic import ValidationError
-from tests.lab_data import FIRST_TEST_DAY, PROTOCOL, cases, challenge, protocol
+from tests.lab_data import FIRST_TEST_DAY, PROTOCOL, SECOND_REFIT, challenge, protocol
 
-from sentinel.lab.domain import Challenge, ChallengeError, Protocol
+from sentinel.lab.domain import ChallengeError, Protocol
 from sentinel.lab.evaluation import Verdict, evaluate
 from sentinel.lab.sandbox import Ending, Limits, Run
 
@@ -20,14 +20,15 @@ class Answers:
     def __init__(
         self, column: str = "signal", output: str | None = None, ending: Ending = Ending.FINISHED
     ) -> None:
-        self.files: Mapping[str, bytes] = {}
+        self.files: list[Mapping[str, bytes]] = []
         self._column, self._output, self._ending = column, output, ending
 
     def run(
         self, program: str, files: Mapping[str, bytes] | None = None, limits: Limits | None = None
     ) -> Run:
-        self.files = files or {}
-        rows = csv.DictReader(io.StringIO(self.files["test.csv"].decode()))
+        given = files or {}
+        self.files.append(given)
+        rows = csv.DictReader(io.StringIO(given["test.csv"].decode()))
         output = "row,probability\n" + "".join(f"{row['row']},{row[self._column]}\n" for row in rows)
         return Run(self._ending, 0, 1.0, self._output or output, "Oh no", "sha256:1", limits or Limits())
 
@@ -67,13 +68,17 @@ def test_the_candidate_gets_neither_outcomes_nor_identifiers() -> None:
     runner = Answers()
     given = challenge()
     evaluate(runner, "x", given, PROTOCOL)
-    assert set(runner.files) == {"train.csv", "test.csv"}
-    train, test = (list(csv.DictReader(io.StringIO(content.decode()))) for content in runner.files.values())
+    first, second = sorted(runner.files, key=lambda files: len(files["train.csv"]))
+    assert set(first) == {"train.csv", "test.csv"}
+    train, test = (list(csv.DictReader(io.StringIO(content.decode()))) for content in first.values())
     assert set(train[0]) == {"row", "signal", "noise", "outcome"}
     assert set(test[0]) == {"row", "signal", "noise"}
-    assert b"CVE-" not in b"".join(runner.files.values())
+    assert b"CVE-" not in b"".join((*first.values(), *second.values()))
     # The order is not that of the dates either.
-    assert [row["noise"] for row in test] != [case.inputs["noise"] for case in given.test]
+    in_order = [case.inputs["noise"] for case in given.rounds()[0].test]
+    given_order = [row["noise"] for row in test]
+    assert given_order != in_order
+    assert sorted(given_order) == sorted(in_order)
 
 
 def late_input(case: dict[str, Any]) -> None:
@@ -84,16 +89,21 @@ def late_input(case: dict[str, Any]) -> None:
 @pytest.mark.case("L4-01.2")
 def test_an_input_from_the_future_is_refused_before_the_program_runs() -> None:
     found = evaluate(Answers("listed"), "x", challenge(late_input), PROTOCOL)
-    assert (found.verdict, found.run, found.metrics) == (Verdict.LEAKAGE, None, {})
+    assert (found.verdict, found.runs, found.metrics) == (Verdict.LEAKAGE, (), {})
     assert found.reason == "known only after the forecast: listed"
 
 
 @pytest.mark.case("L4-01.2")
-def test_training_outcomes_from_the_test_period_are_refused() -> None:
-    given = challenge()
-    overlapping = cases(FIRST_TEST_DAY - timedelta(days=10), 5, seed=3)
-    found = evaluate(Answers(), "x", replace(given, train=overlapping), PROTOCOL)
-    assert (found.verdict, "training cases" in found.reason) == (Verdict.LEAKAGE, True)
+def test_a_refit_learns_only_from_outcomes_known_before_it() -> None:
+    first, second = challenge().rounds()
+    assert max(case.outcome_known_on for case in first.train) < FIRST_TEST_DAY
+    # The second also learns from the first test cases, but not from those of its last month.
+    assert (
+        SECOND_REFIT - timedelta(days=3) < max(case.outcome_known_on for case in second.train) < SECOND_REFIT
+    )
+    assert {case.id for case in second.train} & {case.id for case in first.test}
+    assert not {case.id for case in second.train} & {case.id for case in second.test}
+    assert max(case.cutoff for case in first.test) < SECOND_REFIT <= min(case.cutoff for case in second.test)
 
 
 @pytest.mark.case("L4-01.3")
@@ -129,13 +139,16 @@ def test_an_incomplete_protocol_is_refused(missing: str) -> None:
 @pytest.mark.case("L4-01.1")
 def test_unusable_cases_are_refused() -> None:
     given = challenge()
-    with pytest.raises(ChallengeError, match="10 weeks"):
-        Challenge("short", given.train, given.test[:100])
-    with pytest.raises(ChallengeError, match="there twice"):
-        Challenge("double", given.test, given.test)
-    odd = replace(given.test[0], known_on={"signal": date(2026, 1, 1)})
-    with pytest.raises(ChallengeError, match="same inputs"):
-        Challenge("odd", given.train, (odd, *given.test[1:]))
+    for changes, problem in (
+        ({"refits": (FIRST_TEST_DAY,), "last_day": FIRST_TEST_DAY + timedelta(days=30)}, "10 weeks"),
+        ({"refits": ()}, "in order"),
+        ({"refits": given.refits[::-1]}, "in order"),
+        ({"refits": (date(2025, 1, 6),)}, "to learn from"),
+        ({"cases": (*given.cases, given.cases[-1])}, "there twice"),
+        ({"cases": (replace(given.cases[0], known_on={}), *given.cases[1:])}, "same inputs"),
+    ):
+        with pytest.raises(ChallengeError, match=problem):
+            replace(given, **changes)
     unknown = Protocol.model_validate(protocol(baseline={"kind": "input", "name": "epss"}))
     with pytest.raises(ChallengeError, match="not among the inputs"):
         evaluate(Answers(), "x", given, unknown)
