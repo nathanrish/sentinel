@@ -11,6 +11,8 @@ import type {
   AttackRelease,
   EpssHistoryPoint,
   EvidenceEntry,
+  ExerciseRun,
+  ExerciseSummary,
   ExploitedCve,
   Forecast,
   ForecastOverview,
@@ -23,6 +25,7 @@ import type {
   VulnerabilityDetail,
   VulnerabilityPage,
 } from "../api/client";
+import exerciseJson from "./exercise-run.json";
 import scenarioJson from "./scenario-example.json";
 
 export const source: SourceStatus = {
@@ -185,6 +188,20 @@ export const forecastOverview: ForecastOverview = {
 
 /** What the server answers for its made-up example. */
 export const scenarioExample = scenarioJson as unknown as ScenarioExample;
+
+/** What the server answers for one exercise and seed 1. */
+export const exerciseRun = exerciseJson as unknown as ExerciseRun;
+export const EXERCISE_PATH = `/api/v1/exercises/${exerciseRun.exercise.id}`;
+
+const exercises: ExerciseSummary[] = [
+  exerciseRun.exercise,
+  {
+    id: "disruption",
+    title: "Systems held to ransom",
+    situation: "An intruder prepares to make systems unusable.",
+    goal: "Central systems stand still",
+  },
+];
 
 export const attackRelease: AttackRelease = {
   version: "20.2",
@@ -395,6 +412,8 @@ export function stubApi(overrides: Record<string, Handler> = {}): URL[] {
     "/api/v1/sources/cisa-kev/runs": [],
     "/api/v1/forecasts/kev-weekly": forecastOverview,
     "/api/v1/scenarios/example": scenarioExample,
+    "/api/v1/exercises": exercises,
+    [EXERCISE_PATH]: exerciseRun,
     "/api/v1/attack/releases": [attackRelease, { ...attackRelease, version: "20.1" }],
     "/api/v1/overview": overview,
     "/api/v1/attack/matrix": attackMatrix,

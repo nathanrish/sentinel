@@ -3,6 +3,7 @@ import { Layout } from "./components/Layout";
 import { AttackObjectPage } from "./pages/AttackObjectPage";
 import { AttackPage } from "./pages/AttackPage";
 import { CertificatesPage } from "./pages/CertificatesPage";
+import { ExercisesPage } from "./pages/ExercisesPage";
 import { ForecastPage } from "./pages/ForecastPage";
 import { GraphPage } from "./pages/GraphPage";
 import { GraphStartPage } from "./pages/GraphStartPage";
@@ -27,6 +28,7 @@ export function App() {
         <Route path="certificates" element={<CertificatesPage />} />
         <Route path="forecast" element={<ForecastPage />} />
         <Route path="scenarios" element={<ScenariosPage />} />
+        <Route path="exercises/:exerciseId?" element={<ExercisesPage />} />
         <Route path="sources" element={<SourcesPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

@@ -14,6 +14,8 @@ const PAGES = [
   ["/graph/vulnerability/CVE-2024-34102?open=technique:T1059", "CVE-2024-34102"],
   ["/certificates", "Certificates"],
   ["/forecast", "KEV forecast"],
+  ["/scenarios", "Defence scenarios"],
+  ["/exercises", "Tabletop exercises"],
   ["/sources", "Sources"],
 ] as const;
 
@@ -29,6 +31,8 @@ test("[S7-02.6] a user selects a vendor and opens one of its CVEs", async ({ pag
   await expect(page.getByRole("heading", { name: "Command center" })).toBeVisible();
   await page.getByRole("button", { name: /^Microsoft/ }).click();
   await expect(page).toHaveURL(/vendor=Microsoft/);
+  // The address changes a moment before the page does.
+  await expect(page.getByRole("button", { name: "Remove the filter Microsoft" })).toBeVisible();
   const newest = page.getByRole("region", { name: "Newest in KEV" });
   const link = newest.getByRole("link", { name: /^CVE-/ }).first();
   const id = await link.innerText();

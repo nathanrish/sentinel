@@ -41,7 +41,7 @@ As a defender, I want to compare patching, segmentation and monitoring, so that 
 | C3-01.7 | ui | Given the example, when shown, then it says that its numbers are made up |
 
 ### C4-01 Abstract tabletop simulator
-**Status:** In progress
+**Status:** Done
 
 As a defender, I want abstract simulations, so that I can plan without attack instructions.
 
@@ -49,3 +49,7 @@ As a defender, I want abstract simulations, so that I can plan without attack in
 | --- | --- | --- |
 | C4-01.1 | unit | Given a fixed seed, when run twice, then results match |
 | C4-01.2 | manual | Given every scenario template, when reviewed, then none contains operational attack steps |
+| C4-01.3 | ui | Given an exercise, when shown, then it is labelled a scenario with made-up numbers and not a forecast |
+| C4-01.4 | ui | Given one run, when played, then its events appear one by one, each new stage with its signs and questions |
+| C4-01.5 | ui | Given an exercise, when shown, then every assumption is listed with the share of runs stopped in time at both ends of its range |
+| C4-01.6 | ui | Given another course of events, when chosen, then its seed is in the address, so that a team can open the same one |

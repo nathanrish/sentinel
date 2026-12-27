@@ -7,6 +7,7 @@ import {
   Radar,
   Scale,
   Search,
+  Users,
   Waypoints,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -23,6 +24,7 @@ export const LINKS = [
   { to: "/certificates", label: "Certificates", icon: FileKey },
   { to: "/forecast", label: "KEV forecast", icon: ChartSpline },
   { to: "/scenarios", label: "Defence scenarios", icon: Scale },
+  { to: "/exercises", label: "Tabletop exercises", icon: Users },
   { to: "/sources", label: "Sources", icon: DatabaseZap },
 ];
 

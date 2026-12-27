@@ -1,0 +1,169 @@
+{
+  "kind": "scenario",
+  "exercise": {
+    "id": "stolen-account",
+    "title": "A stolen account",
+    "situation": "Somebody signs in with the account of an employee who is on holiday.",
+    "goal": "Personal data leaves the organisation",
+    "assumptions": [
+      {
+        "id": "pace",
+        "statement": "The intruder needs 2 to 15 days for each stage.",
+        "basis": "Made up for this exercise. Replace it with your own experience."
+      },
+      {
+        "id": "sign-in-checks",
+        "statement": "Unusual sign-ins are noticed after 3 to 60 days.",
+        "basis": "Made up for this exercise. Replace it with your own experience."
+      },
+      {
+        "id": "data-checks",
+        "statement": "Unusual access to data is noticed after 3 to 45 days.",
+        "basis": "Made up for this exercise. Replace it with your own experience."
+      },
+      {
+        "id": "response",
+        "statement": "From noticing to ending the intrusion takes the team 1 to 10 days.",
+        "basis": "Made up for this exercise. Replace it with your own experience."
+      }
+    ],
+    "stages": [
+      {
+        "id": "access",
+        "name": "Access to one account",
+        "signs": "Sign-ins at unusual hours or from an unusual country.",
+        "questions": [
+          "Who sees unusual sign-ins, and how soon?",
+          "Who may lock an account at the weekend?"
+        ],
+        "lasts": { "days": { "low": 2.0, "likely": 6.0, "high": 15.0 }, "assumption": "pace" },
+        "noticed_after": {
+          "days": { "low": 3.0, "likely": 20.0, "high": 60.0 },
+          "assumption": "sign-in-checks"
+        }
+      },
+      {
+        "id": "spread",
+        "name": "Access to more accounts",
+        "signs": "One person's account uses systems that this person never used before.",
+        "questions": [
+          "Which accounts can reach personal data?",
+          "How would you find all accounts that are affected?"
+        ],
+        "lasts": { "days": { "low": 2.0, "likely": 6.0, "high": 15.0 }, "assumption": "pace" },
+        "noticed_after": {
+          "days": { "low": 3.0, "likely": 20.0, "high": 60.0 },
+          "assumption": "sign-in-checks"
+        }
+      },
+      {
+        "id": "collection",
+        "name": "Collection of data",
+        "signs": "Many records are read in a short time, or large amounts of data are moved.",
+        "questions": [
+          "What amount of data leaving would you notice?",
+          "Whom do you have to inform about a loss of personal data, and by when?"
+        ],
+        "lasts": { "days": { "low": 2.0, "likely": 6.0, "high": 15.0 }, "assumption": "pace" },
+        "noticed_after": {
+          "days": { "low": 3.0, "likely": 12.0, "high": 45.0 },
+          "assumption": "data-checks"
+        }
+      }
+    ],
+    "response": { "days": { "low": 1.0, "likely": 3.0, "high": 10.0 }, "assumption": "response" }
+  },
+  "model_assumptions": [
+    "The stages follow each other in the stated order, and the intruder never gives up or goes back.",
+    "How long a stage lasts and how soon it is noticed are independent, with the same chance every day.",
+    "Once the team has noticed the intrusion, it always finds and ends it after the response time."
+  ],
+  "seed": 1,
+  "runs": 1000,
+  "outcome": {
+    "stopped": 0.522,
+    "noticed": { "access": 0.243, "spread": 0.168, "collection": 0.209 },
+    "median_days": 10.0
+  },
+  "shifts": [
+    {
+      "assumption": "pace",
+      "end": "low",
+      "outcome": {
+        "stopped": 0.169,
+        "noticed": { "access": 0.087, "spread": 0.088, "collection": 0.126 },
+        "median_days": 5.0
+      }
+    },
+    {
+      "assumption": "pace",
+      "end": "high",
+      "outcome": {
+        "stopped": 0.835,
+        "noticed": { "access": 0.435, "spread": 0.237, "collection": 0.202 },
+        "median_days": 14.0
+      }
+    },
+    {
+      "assumption": "sign-in-checks",
+      "end": "low",
+      "outcome": {
+        "stopped": 0.92,
+        "noticed": { "access": 0.736, "spread": 0.204, "collection": 0.024 },
+        "median_days": 5.0
+      }
+    },
+    {
+      "assumption": "sign-in-checks",
+      "end": "high",
+      "outcome": {
+        "stopped": 0.354,
+        "noticed": { "access": 0.091, "spread": 0.088, "collection": 0.282 },
+        "median_days": 14.0
+      }
+    },
+    {
+      "assumption": "data-checks",
+      "end": "low",
+      "outcome": {
+        "stopped": 0.699,
+        "noticed": { "access": 0.243, "spread": 0.168, "collection": 0.463 },
+        "median_days": 10.0
+      }
+    },
+    {
+      "assumption": "data-checks",
+      "end": "high",
+      "outcome": {
+        "stopped": 0.443,
+        "noticed": { "access": 0.243, "spread": 0.168, "collection": 0.071 },
+        "median_days": 9.0
+      }
+    },
+    {
+      "assumption": "response",
+      "end": "low",
+      "outcome": {
+        "stopped": 0.582,
+        "noticed": { "access": 0.243, "spread": 0.168, "collection": 0.209 },
+        "median_days": 8.0
+      }
+    },
+    {
+      "assumption": "response",
+      "end": "high",
+      "outcome": {
+        "stopped": 0.362,
+        "noticed": { "access": 0.243, "spread": 0.168, "collection": 0.209 },
+        "median_days": 13.0
+      }
+    }
+  ],
+  "timeline": [
+    { "day": 0, "kind": "entered", "stage": "access" },
+    { "day": 1, "kind": "entered", "stage": "spread" },
+    { "day": 12, "kind": "entered", "stage": "collection" },
+    { "day": 19, "kind": "noticed", "stage": "collection" },
+    { "day": 20, "kind": "goal_reached", "stage": "collection" }
+  ]
+}
