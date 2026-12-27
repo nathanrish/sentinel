@@ -116,6 +116,8 @@ As an analyst, I want links over time, so that I can see what was known on a dat
 | G3-01.1 | integration | Given a past date, when the graph is requested, then only links known by then are returned |
 | G3-01.2 | integration | Given a source that withdraws a link, when it is collected, then the link closes and its history stays |
 | G3-01.3 | integration | Given a record that is missing, when links are read again, then none is withdrawn, because nobody knows |
+| G3-01.4 | ui | Given a past date, when it is chosen in the explorer, then the map says which day it shows, and each step from it keeps that day |
+| G3-01.5 | ui | Given a day before SENTINEL knew the start node or any of its links, when it is chosen, then the page says so and another day can be chosen |
 
 ### G4-01 Neighbours in the graph
 **Status:** Done
@@ -142,7 +144,7 @@ As an analyst, I want to see and explore the graph, so that I can find connectio
 | G4-02.4 | ui | Given a list that was cut, when drawn, then the number of missing links is shown |
 
 ### G5-01 Analyst notes and disputes
-**Status:** In progress
+**Status:** Done
 
 As an analyst, I want to mark links supported or disputed, so that judgement is recorded.
 
@@ -152,6 +154,8 @@ As an analyst, I want to mark links supported or disputed, so that judgement is 
 | G5-01.2 | ui | Given a disputed link, when drawn, then the dispute is visible |
 | G5-01.3 | integration | Given two analysts who disagree, when one changes or withdraws a verdict, then the other's stands and the old one stays on record |
 | G5-01.4 | integration | Given a link that no source states, or a verdict without a reason, when it is sent, then it is refused |
+| G5-01.5 | ui | Given an analyst, when they save a verdict on a link, then it shows with their name and reason, and they can withdraw it |
+| G5-01.6 | ui | Given a visitor, a viewer or a past date, when a link is shown, then its verdicts are visible and none can be given |
 
 ### G6-01 Second-tier sources
 **Status:** Planned

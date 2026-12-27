@@ -26,6 +26,8 @@ export type NodeType = components["schemas"]["NodeType"];
 export type GraphNode = components["schemas"]["GraphNode"];
 export type GraphLink = components["schemas"]["GraphLink"];
 export type GraphStatement = components["schemas"]["GraphStatement"];
+export type GraphReview = components["schemas"]["GraphReview"];
+export type NewReview = components["schemas"]["NewReview"];
 export type GraphNeighbours = components["schemas"]["GraphNeighbours"];
 export type AttackMatrix = components["schemas"]["AttackMatrix"];
 export type Overview = components["schemas"]["Overview"];
@@ -154,13 +156,18 @@ export const api = {
         signal,
       }),
     ),
-  graph: (type: NodeType, key: string, limit: number, signal: AbortSignal) =>
+  graph: (
+    { type, key }: Pick<GraphNode, "type" | "key">,
+    query: { limit: number; on?: string },
+    signal: AbortSignal,
+  ) =>
     unwrap(
       client.GET("/api/v1/graph/{node_type}/{key}", {
-        params: { path: { node_type: type, key }, query: { limit } },
+        params: { path: { node_type: type, key }, query },
         signal,
       }),
     ),
+  reviewLink: (review: NewReview) => unwrap(client.POST("/api/v1/graph/reviews", { body: review })),
   vendors: (search: string, limit: number, signal: AbortSignal) =>
     unwrap(
       client.GET("/api/v1/vendors", { params: { query: { search, limit, offset: 0 } }, signal }),
