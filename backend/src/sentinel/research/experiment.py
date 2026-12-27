@@ -3,10 +3,11 @@
 Protocol: docs/research/kev-30-days-protocol.md
 """
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, replace
 from datetime import date
+from functools import partial
 from itertools import groupby
 from multiprocessing import get_context
 from typing import Any
@@ -75,6 +76,7 @@ def run(
     first: date = FIRST_TEST_DAY,
     last: date = LAST_TEST_DAY,
     processes: int | None = None,
+    names: Collection[str] = tuple(MODELS),
 ) -> Forecasts:
     tested = [item for item in examples if first <= item.published_on <= last]
     if any(item.outcome is Outcome.PENDING for item in tested):
@@ -87,20 +89,22 @@ def run(
     ]
     # A forked process can wait forever for the threads that scikit-learn started in this one.
     with ProcessPoolExecutor(processes, get_context("spawn")) as pool:
-        parts = list(pool.map(_forecast_month, *zip(*months, strict=True)))
+        parts = list(pool.map(partial(_forecast_month, names), *zip(*months, strict=True)))
     return Forecasts(
         tuple(tested),
         {
-            outage: {name: np.concatenate([part[outage][name] for part in parts]) for name in MODELS}
+            outage: {name: np.concatenate([part[outage][name] for part in parts]) for name in names}
             for outage in OUTAGES
         },
     )
 
 
-def _forecast_month(train: Sequence[Example], month: Sequence[Example]) -> dict[str, dict[str, Vector]]:
+def _forecast_month(
+    names: Collection[str], train: Sequence[Example], month: Sequence[Example]
+) -> dict[str, dict[str, Vector]]:
     # The months already use every core.
     with threadpool_limits(1):
-        fitted = {name: fit(train, SEED) for name, fit in MODELS.items()}
+        fitted = {name: MODELS[name](train, SEED) for name in names}
     return {
         outage: {
             name: predict([replace(item, **changes) for item in month]) for name, predict in fitted.items()

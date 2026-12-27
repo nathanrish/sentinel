@@ -20,6 +20,7 @@ from sentinel.research import dataset, experiment, lab
 from sentinel.research.archives import Archives
 from sentinel.research.hawkes_trial import run_trial
 from sentinel.research.models import complete_days, export_logistic
+from sentinel.research.past_warnings import past_warnings
 from sentinel.research.stacking import run_stacking_trial
 
 FIRST_DAY = date(2023, 7, 1)
@@ -41,6 +42,8 @@ def main(arguments: Sequence[str] | None = None) -> int:
     build.add_argument("dataset", type=Path, help="the file to write, compressed CSV")
     test = commands.add_parser("test", help="run the declared test and print every figure as JSON")
     test.add_argument("dataset", type=Path)
+    warn = commands.add_parser("warnings", help="count the past warnings at each threshold")
+    warn.add_argument("dataset", type=Path)
     export = commands.add_parser("export", help="train the logistic regression for the application")
     export.add_argument("dataset", type=Path)
     export.add_argument("version", help="a new name, such as kev-30d-logistic/2")
@@ -57,6 +60,9 @@ def main(arguments: Sequence[str] | None = None) -> int:
             _print(_build(options.archives, options.first, options.last, options.dataset))
         case "export":
             _print(_export(options.dataset, options.version))
+        case "warnings":
+            examples, sha256 = dataset.read(options.dataset)
+            _print({"dataset sha256": sha256} | past_warnings(examples))
         case "lab":
             _print(lab.run_command(options))
         case "hawkes" | "stacking":

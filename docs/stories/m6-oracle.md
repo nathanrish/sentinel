@@ -29,7 +29,10 @@ As an analyst, I want disagreement surfaced, so that I know when to look closer.
 | O2-01.2 | ui | Given a flagged forecast, when opened, then each member forecast is shown |
 
 ### O3-01 Early warnings
-**Status:** Planned
+**Status:** In progress
+
+The [past record](../research/kev-warnings-result.md) says that 98 of 100 warnings or more would have been wrong, so none are sent. O3-01.2
+waits for a model whose warnings are worth acting on.
 
 As a security team, I want few and useful alerts, so that they are acted on.
 
