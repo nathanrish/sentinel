@@ -375,6 +375,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/quantum/inventories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Inventories
+         * @description List the imported inventories, newest first.
+         */
+        get: operations["list_inventories_api_v1_quantum_inventories_get"];
+        put?: never;
+        /**
+         * Import Inventory
+         * @description Import a CycloneDX bill of materials of a system whose owner allowed it.
+         */
+        post: operations["import_inventory_api_v1_quantum_inventories_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/quantum/inventories/{inventory_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Inventory
+         * @description Show an inventory: every system, the cryptography it uses and what is unknown.
+         */
+        get: operations["get_inventory_api_v1_quantum_inventories__inventory_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/quantum/inventories/{inventory_id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan Migration
+         * @description Order the systems that have to move, under the given assumptions. Nothing is saved.
+         */
+        post: operations["plan_migration_api_v1_quantum_inventories__inventory_id__plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/quantum/standards": {
         parameters: {
             query?: never;
@@ -886,6 +950,11 @@ export interface components {
             /** Low */
             low: number;
         };
+        /**
+         * AssetKind
+         * @enum {string}
+         */
+        AssetKind: "algorithm" | "certificate" | "protocol" | "key_material";
         /** Assumption */
         Assumption: {
             /** Basis */
@@ -1057,6 +1126,23 @@ export interface components {
             tactics: string[];
         };
         /**
+         * Authorisation
+         * @description Who allowed the inventory of this system, and when.
+         */
+        Authorisation: {
+            /** Given By */
+            given_by: string;
+            /**
+             * Given On
+             * Format: date
+             */
+            given_on: string;
+            /** Scope */
+            scope: string;
+            /** Valid Until */
+            valid_until?: string | null;
+        };
+        /**
          * Calibration
          * @description Whether the forecasts say as much as they claim. A good forecast fills the bins evenly.
          */
@@ -1159,6 +1245,44 @@ export interface components {
             kev_count: number;
             /** Name */
             name: string;
+        };
+        /** CryptoAsset */
+        CryptoAsset: {
+            exposure: components["schemas"]["Exposure"];
+            /** Facts */
+            facts: {
+                [key: string]: string | null;
+            };
+            kind: components["schemas"]["AssetKind"];
+            /** Name */
+            name: string;
+            /** Purposes */
+            purposes: components["schemas"]["Purpose"][];
+            /** Ref */
+            ref: string;
+            /** Refers To */
+            refers_to: string[];
+        };
+        /** CryptoInventory */
+        CryptoInventory: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Author */
+            author: string;
+            authorisation: components["schemas"]["Authorisation"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            inventory: components["schemas"]["Inventory"];
+            /** Name */
+            name: string;
+            /** Owner */
+            owner: string;
         };
         /** CurrentSession */
         CurrentSession: {
@@ -1590,7 +1714,7 @@ export interface components {
             author: string;
             /** Reason */
             reason: string;
-            verdict: components["schemas"]["Verdict"];
+            verdict: components["schemas"]["sentinel__intelligence__link_reviews__Verdict"];
         };
         /**
          * GraphSection
@@ -1643,6 +1767,42 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** Inventory */
+        Inventory: {
+            /** Assets */
+            assets: components["schemas"]["CryptoAsset"][];
+            /** Completeness */
+            completeness: number | null;
+            /** Spec Version */
+            spec_version: string;
+            /** Systems */
+            systems: components["schemas"]["System"][];
+        };
+        /** InventorySummary */
+        InventorySummary: {
+            /** Assets */
+            assets: number;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Author */
+            author: string;
+            /** Completeness */
+            completeness: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Owner */
+            owner: string;
+            /** Systems */
+            systems: number;
         };
         /** KevDetail */
         KevDetail: {
@@ -1796,6 +1956,19 @@ export interface components {
          * @enum {string}
          */
         MergeMethod: "spelling" | "review";
+        /** MigrationStep */
+        MigrationStep: {
+            /** After */
+            after: string[];
+            margin: components["schemas"]["YearMargin"] | null;
+            /** Purposes */
+            purposes: components["schemas"]["Purpose"][];
+            /** System */
+            system: string;
+            verdict: components["schemas"]["sentinel__quantum__planning__Verdict"];
+            /** Wave */
+            wave: number;
+        };
         /**
          * NameClaim
          * @description A source's statement that a name belongs to one of its entries.
@@ -1815,6 +1988,31 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * Need
+         * @description What is known about one system. None where nobody knows it.
+         */
+        Need: {
+            move_takes?: components["schemas"]["YearRange"] | null;
+            secret_for?: components["schemas"]["YearRange"] | null;
+            /** System */
+            system: string;
+        };
+        /** NewInventory */
+        NewInventory: {
+            authorisation: components["schemas"]["Authorisation"];
+            /**
+             * Bill
+             * @description A CycloneDX 1.6 or 1.7 bill of materials in JSON
+             */
+            bill: {
+                [key: string]: unknown;
+            };
+            /** Name */
+            name: string;
+            /** Owner */
+            owner: string;
+        };
         /** NewReview */
         NewReview: {
             end: components["schemas"]["LinkEnd"];
@@ -1822,7 +2020,7 @@ export interface components {
             reason: string;
             relation: components["schemas"]["Relation"];
             start: components["schemas"]["LinkEnd"];
-            verdict: components["schemas"]["Verdict"];
+            verdict: components["schemas"]["Verdict-Input"];
         };
         /** NewScenario */
         NewScenario: {
@@ -1925,6 +2123,17 @@ export interface components {
             /** Severities */
             severities: components["schemas"]["SeverityCount"][];
         };
+        /** PlanningAssumptions */
+        PlanningAssumptions: {
+            horizon: components["schemas"]["YearRange"];
+            /** Horizon Basis */
+            horizon_basis: string;
+            /**
+             * Needs
+             * @default []
+             */
+            needs: components["schemas"]["Need"][];
+        };
         /** Problem */
         Problem: {
             /** Detail */
@@ -1965,6 +2174,22 @@ export interface components {
             statement: string;
             /** Url */
             url: string;
+        };
+        /** QuantumMigrationPlan */
+        QuantumMigrationPlan: {
+            assumptions: components["schemas"]["PlanningAssumptions"];
+            /** Cycle */
+            cycle: string[];
+            /** Model Assumptions */
+            model_assumptions: string[];
+            /** Steps */
+            steps: components["schemas"]["MigrationStep"][];
+            /** To Clarify */
+            to_clarify: string[];
+            /** Unplaced */
+            unplaced: string[];
+            /** Weak Today */
+            weak_today: string[];
         };
         /** QuantumStandard */
         QuantumStandard: {
@@ -2212,6 +2437,25 @@ export interface components {
             status: string;
         };
         /**
+         * System
+         * @description Software, a device or a service that uses cryptography.
+         */
+        System: {
+            exposure: components["schemas"]["Exposure"];
+            /** Name */
+            name: string;
+            /** Needs */
+            needs: string[];
+            /** Purposes */
+            purposes: components["schemas"]["Purpose"][];
+            /** Ref */
+            ref: string;
+            /** Uses */
+            uses: string[];
+            /** Version */
+            version: string | null;
+        };
+        /**
          * TechniqueClaim
          * @description What a source says about a vulnerability and a technique.
          */
@@ -2329,7 +2573,7 @@ export interface components {
          * Verdict
          * @enum {string}
          */
-        Verdict: "supported" | "disputed" | "withdrawn";
+        "Verdict-Input": "supported" | "disputed" | "withdrawn";
         /** VulnerabilityDetail */
         VulnerabilityDetail: {
             /** Cve Id */
@@ -2390,6 +2634,33 @@ export interface components {
              */
             recorded_at: string;
         };
+        /**
+         * YearMargin
+         * @description The years left to start the move. Negative if it should have started already.
+         */
+        YearMargin: {
+            /** High */
+            high: number;
+            /** Low */
+            low: number;
+        };
+        /** YearRange */
+        YearRange: {
+            /** High */
+            high: number;
+            /** Low */
+            low: number;
+        };
+        /**
+         * Verdict
+         * @enum {string}
+         */
+        sentinel__intelligence__link_reviews__Verdict: "supported" | "disputed" | "withdrawn";
+        /**
+         * Verdict
+         * @enum {string}
+         */
+        sentinel__quantum__planning__Verdict: "too_late" | "depends" | "unknown" | "in_time";
     };
     responses: never;
     parameters: never;
@@ -3112,6 +3383,215 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AlgorithmExposure"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_inventories_api_v1_quantum_inventories_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventorySummary"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    import_inventory_api_v1_quantum_inventories_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewInventory"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CryptoInventory"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_inventory_api_v1_quantum_inventories__inventory_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inventory_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CryptoInventory"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_migration_api_v1_quantum_inventories__inventory_id__plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inventory_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanningAssumptions"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuantumMigrationPlan"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
             /** @description Validation Error */
