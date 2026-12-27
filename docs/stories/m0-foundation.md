@@ -436,7 +436,7 @@ As an operator, I want a proven restore, so that data loss is recoverable.
 Evidence for S6-02.1: the [drill of 24 December 2026](../operations/runbook.md#drill-of-24-december-2026).
 
 ### S6-03 Security review
-**Status:** In progress. One high risk is open until the hosted database has its first automatic backup
+**Status:** Done
 
 As a maintainer, I want security checked before release, so that a public project is safe to run.
 
@@ -469,7 +469,7 @@ As a user, I want to work by keyboard and screen reader, so that the app is usab
 | S6-05.2 | e2e | Given only a keyboard, when a user searches and opens evidence, then every step is possible with visible focus |
 
 ### S6-06 Daily backup
-**Status:** In progress. Done once the hosted site has stored a backup
+**Status:** Done
 
 As an operator, I want a daily copy kept outside the database, so that losing the database does not lose the record
 of forecasts and first sightings.

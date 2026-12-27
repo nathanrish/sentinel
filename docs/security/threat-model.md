@@ -31,7 +31,7 @@ All data is public. There are no accounts and no personal data.
 | A stolen password of the database | High | Kept in Vercel only, never logged, and scanned for in every commit | Controlled |
 | A vulnerable or malicious package | High | Lockfiles with hashes, a check of known vulnerabilities on every push and each week, few packages | Controlled for known ones |
 | A bad change reaches production | High | CI on every push. But a push to `main` deploys without waiting for it, and `main` is not protected | Accepted for M0: changes go through pull requests with passing CI |
-| Loss of the hosted database | High | A daily backup outside Supabase, read back after each upload, with an alert if it is missing, and a tested restore | Controlled once the first hosted backup has succeeded |
+| Loss of the hosted database | High | A daily backup outside Supabase, read back after each upload, with an alert if it is missing, and a tested restore | Controlled. The first hosted backup was stored on 27 December 2026 |
 | Loss or takeover of the Vercel account, which holds the site and the backups | Medium | Supabase still has the live data. The API and the worker hold a token that can delete backups | Accepted: chosen by the product owner over a second place with the database password |
 | Someone reads the hosted site without permission | Medium | Vercel Authentication. The data is public | Controlled |
 | Too many or expensive requests | Medium | Limits on pages and query lengths, a statement timeout of 30 seconds, and no public access. There is no rate limit | Accepted while access is private |
