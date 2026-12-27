@@ -17,7 +17,7 @@ The first load of the CVE List downloads 700 MB and takes several minutes. The d
 700 MB. NVD limits how fast it may be read, so its first load takes 25 minutes.
 
 Set `SENTINEL_ATTACK_ENABLED`, `SENTINEL_MAPPINGS_ENABLED`, `SENTINEL_ACTORS_ENABLED`, `SENTINEL_CVE_ENABLED`,
-`SENTINEL_EPSS_ENABLED` and `SENTINEL_NVD_ENABLED` to `false` to work with KEV alone, or `SENTINEL_CVE_DETAIL_DAYS=90` for a database half that size.
+`SENTINEL_EPSS_ENABLED`, `SENTINEL_NVD_ENABLED` and `SENTINEL_NEW_CVE_FORECASTS_ENABLED` to `false` to work with KEV alone, or `SENTINEL_CVE_DETAIL_DAYS=90` for a database half that size.
 
 ## Develop
 
@@ -75,6 +75,7 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | `download <directory> --last <day>` | Gets the daily archives since July 2023, about 4.5 GB, and the KEV catalogue |
 | `build <directory> <dataset> --last <day>` | Builds the dataset of KEV within 30 days. Takes a few minutes |
 | `test <dataset>` | Runs the declared test and prints every figure as JSON. Takes about 20 minutes |
+| `export <dataset> <version>` | Trains the logistic regression on every finished day and prints it as JSON for `forecasting/trained`. A new model needs a new version |
 
 ## Settings
 
@@ -102,6 +103,7 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | `SENTINEL_EPSS_ENABLED` | `true` | Whether `run` and `update` collect EPSS |
 | `SENTINEL_EPSS_BACKFILL_DAYS` | `90` | Days of EPSS history that the first collection reads |
 | `SENTINEL_NVD_ENABLED` | `true` | Whether `run` and `update` collect NVD |
+| `SENTINEL_NEW_CVE_FORECASTS_ENABLED` | `true` | Whether `run` and `update` forecast which new CVEs enter KEV within 30 days. Nothing shows these forecasts yet ([ADR-033](../adr/033-forecasts-for-new-cves.md)) |
 | `SENTINEL_LOG_LEVEL` | `INFO` | Log level |
 | `SENTINEL_GOOGLE_CLIENT_ID`, `SENTINEL_GOOGLE_CLIENT_SECRET` | none | The app at Google that people sign in with. Without them there is no sign-in |
 | `SENTINEL_PUBLIC_URL` | none | Where people open the site, without a slash at the end. Needed for sign-in |

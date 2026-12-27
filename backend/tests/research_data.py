@@ -2,15 +2,15 @@
 
 import json
 from collections.abc import Mapping
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from typing import Any
 
 import numpy as np
 
+from sentinel.forecasting.listing import Outcome
 from sentinel.ingestion.adapters.epss import ScoreFile
-from sentinel.intelligence.domain import KevEntry
-from sentinel.research.archives import Archives
-from sentinel.research.dataset import Example, Outcome
+from sentinel.ingestion.new_cves import ListedInKev
+from sentinel.research.dataset import Example
 
 
 def record(cve_id: str, published: str, updated: str, exploitation: str = "none", **cna: Any) -> bytes:
@@ -59,12 +59,9 @@ class Files:
             return None
         return ScoreFile(day, "v4", {key: (value, 0.5) for key, value in self._scores[day].items()}, ())
 
-    def available_from(self, day: date) -> datetime:
-        return Archives.available_from(day)
 
-
-def kev(cve_id: str, added: date, vendor: str = "Acme") -> KevEntry:
-    return KevEntry(cve_id, vendor, "Router", "Flaw", "A flaw.", "Update.", added, None, None, (), "")
+def kev(cve_id: str, added: date, vendor: str = "Acme") -> ListedInKev:
+    return ListedInKev(cve_id, vendor, added)
 
 
 def simulate(first: date, days: int, per_day: int, informative: bool, seed: int = 1) -> list[Example]:

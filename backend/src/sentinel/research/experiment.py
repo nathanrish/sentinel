@@ -14,8 +14,9 @@ from typing import Any
 import numpy as np
 from threadpoolctl import threadpool_limits
 
+from sentinel.forecasting.listing import Outcome
 from sentinel.research import evaluation
-from sentinel.research.dataset import Example, Outcome
+from sentinel.research.dataset import Example
 from sentinel.research.evaluation import Ranking, Vector, Weeks
 from sentinel.research.models import (
     Fit,

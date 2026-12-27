@@ -6,16 +6,19 @@ import sys
 from collections import Counter
 from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import asdict
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 from sentinel.ingestion.adapters.kev import parse_kev
 from sentinel.ingestion.fetching import Fetcher, build_http_client
-from sentinel.intelligence.domain import KevEntry
+from sentinel.ingestion.new_cves import ListedInKev
+from sentinel.intelligence.new_cves import DAY
 from sentinel.platform.config import KEV_FEED_URL
 from sentinel.research import dataset, experiment
-from sentinel.research.archives import DAY, Archives
+from sentinel.research.archives import Archives
+from sentinel.research.models import complete_days, export_logistic
 
 FIRST_DAY = date(2023, 7, 1)
 _CATALOGUES = "kev-*.json"
@@ -36,12 +39,17 @@ def main(arguments: Sequence[str] | None = None) -> int:
     build.add_argument("dataset", type=Path, help="the file to write, compressed CSV")
     test = commands.add_parser("test", help="run the declared test and print every figure as JSON")
     test.add_argument("dataset", type=Path)
+    export = commands.add_parser("export", help="train the logistic regression for the application")
+    export.add_argument("dataset", type=Path)
+    export.add_argument("version", help="a new name, such as kev-30d-logistic/2")
     options = parser.parse_args(arguments)
     match options.command:
         case "download":
             _download(options.archives, options.first, options.last)
         case "build":
             _print(_build(options.archives, options.first, options.last, options.dataset))
+        case "export":
+            _print(_export(options.dataset, options.version))
         case _:
             _print(_test(options.dataset))
     return 0
@@ -68,7 +76,8 @@ def _build(directory: Path, first: date, last: date, target: Path) -> dict[str, 
     catalogue = max(directory.glob(_CATALOGUES))
     known_until = date.fromisoformat(catalogue.stem.removeprefix("kev-"))
     payload = parse_kev(catalogue.read_bytes())
-    kev = [record.value for record in payload.records]
+    entries = [record.value for record in payload.records]
+    kev = [ListedInKev(entry.cve_id, entry.vendor, entry.date_added) for entry in entries]
     starts = [first + number * DAY for number in range(0, (last - first).days + 1, _DAYS_PER_PART)]
     ends = [min(start + timedelta(days=_DAYS_PER_PART - 1), last) for start in starts]
     with ProcessPoolExecutor() as pool:
@@ -93,7 +102,7 @@ def _build(directory: Path, first: date, last: date, target: Path) -> dict[str, 
 
 
 def _build_part(
-    directory: Path, kev: Sequence[KevEntry], known_until: date, first: date, last: date
+    directory: Path, kev: Sequence[ListedInKev], known_until: date, first: date, last: date
 ) -> dataset.Dataset:
     return dataset.build(Archives(directory), kev, known_until, first, last)
 
@@ -107,6 +116,11 @@ def _test(path: Path) -> dict[str, Any]:
         "wins": {name: experiment.wins(result, name) for name in experiment.MODELS},
         "results": result,
     }
+
+
+def _export(path: Path, version: str) -> dict[str, Any]:
+    examples, sha256 = dataset.read(path)
+    return asdict(export_logistic(complete_days(examples), version, sha256))
 
 
 if __name__ == "__main__":

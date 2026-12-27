@@ -20,7 +20,7 @@ As a researcher, I want the probability that a CVE enters KEV within 30 days of 
 | P1-01.6 | unit | Given the same archives, when built twice, then the dataset has the same SHA-256 |
 
 ### P1-02 Forecasts for new CVEs
-**Status:** In progress
+**Status:** Done
 
 As a researcher, I want the winning model to forecast each day's new CVEs before their outcome, so that its numbers are tested on data that nobody has seen. No screen or API shows them until they have proved themselves.
 

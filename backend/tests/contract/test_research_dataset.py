@@ -10,12 +10,13 @@ from pathlib import Path
 import pytest
 from tests.research_data import Files, kev, record
 
+from sentinel.forecasting.listing import Outcome, outcome
 from sentinel.ingestion.adapters import cve_list, epss
 from sentinel.ingestion.adapters.epss import ScoreFile
 from sentinel.ingestion.domain import FetchError, MalformedPayloadError
+from sentinel.ingestion.new_cves import LeakageError
 from sentinel.research import dataset
 from sentinel.research.archives import Archives
-from sentinel.research.dataset import LeakageError, Outcome, outcome
 
 DAY_0, DAY_1, DAY_2 = date(2025, 3, 10), date(2025, 3, 11), date(2025, 3, 12)
 LATER = date(2025, 6, 1)

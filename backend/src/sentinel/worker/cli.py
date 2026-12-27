@@ -39,6 +39,7 @@ from sentinel.provenance.integrity import check_integrity
 from sentinel.provenance.queries import list_alerts
 from sentinel.provenance.snapshots import DatabaseSnapshotStore, FileSnapshotStore, SnapshotStore
 from sentinel.worker.backtest_report import backtest_report
+from sentinel.worker.new_cves import listing_forecasts
 from sentinel.worker.scheduler import HEARTBEAT_INTERVAL, Job, schedule_jobs, stop
 
 SOURCES = ["kev", "attack", "mappings", "actors", "certificates", "cve", "epss", "nvd"]
@@ -129,6 +130,9 @@ def _collect(
         # The first overview counts when the host cuts off a long collection (ADR-021).
         refresh = partial(refresh_overview, build_session_factory(engine))
         steps: list[Callable[[], CollectionResult | None]] = [collectors["kev"], forecasts.update, refresh]
+        # These are due 12 hours after the end of a day, and belong in the backup.
+        if settings.new_cve_forecasts_enabled:
+            steps.append(listing_forecasts(build_session_factory(engine), fetcher.fetch).update)
         # Before the long collections, for the same reason.
         backup_store = _backup_store(settings)
         if backup_store is not None:
