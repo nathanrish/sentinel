@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import type { Forecast } from "../api/client";
+import type { Calibration, Forecast } from "../api/client";
 import { forecast, forecastOverview, renderApp, stubApi } from "../test/app";
 
 const PATH = "/api/v1/forecasts/kev-weekly";
@@ -78,6 +78,63 @@ describe("KEV forecast", () => {
     renderApp("/forecast");
     expect(await screen.findByText("86%")).toBeVisible();
     expect(screen.queryByText("Small sample:")).not.toBeInTheDocument();
+  });
+
+  const calibration = (changes: Partial<Calibration>, weeks: number[]) => ({
+    ...forecastOverview,
+    calibration: {
+      ...forecastOverview.calibration,
+      bins: forecastOverview.calibration.bins.map((bin, index) => ({
+        ...bin,
+        weeks: weeks[index] ?? 0,
+      })),
+      ...changes,
+    },
+  });
+
+  it("[P5-01.2] gives the sample size of each part of the reliability chart", async () => {
+    const overview = calibration({ status: "good", weeks: 26, coverage: 0.81 }, [5, 6, 1, 0, 18]);
+    stubApi({ [PATH]: overview });
+    renderApp("/forecast");
+    const panel = within(await screen.findByRole("region", { name: "Reliability" }));
+    expect(panel.getAllByTestId("bin").map((bin) => bin.textContent)).toEqual([
+      "0–20%5 weeks",
+      "20–40%6 weeks",
+      "40–60%1 week",
+      "60–80%0 weeks",
+      "80–100%18 weeks",
+    ]);
+    expect(panel.getByText("An even spread, 6.0 weeks in each part")).toBeVisible();
+    expect(panel.getByText(/^81% of the last 26 results were inside their range/)).toBeVisible();
+    expect(screen.queryByText("Less reliable than it claims:")).not.toBeInTheDocument();
+    await userEvent.click(panel.getByRole("button", { name: /^Show table/ }));
+    expect(panel.getByRole("row", { name: "80–100% 18 weeks" })).toBeVisible();
+  });
+
+  it("[P5-01.5] warns beside the range of a degraded forecast", async () => {
+    const overview = calibration(
+      { status: "degraded", weeks: 26, coverage: 0.62 },
+      [1, 2, 3, 6, 14],
+    );
+    stubApi({ [PATH]: overview });
+    renderApp("/forecast");
+    const next = within(await screen.findByRole("region", { name: "Next week" }));
+    expect(next.getByText("Less reliable than it claims:").parentElement).toHaveTextContent(
+      "only 62% of the last 26 results were inside their range.",
+    );
+    expect(screen.getByText(/That is under the limit of 70%/)).toBeVisible();
+  });
+
+  it.each([
+    [0, [], /It takes 26 scored weeks to judge the model/],
+    [3, [1, 1, 1], /Only 3 of the 26 weeks needed to judge the model are scored/],
+  ])("[P5-01.6] does not judge the model after %i scored weeks", async (weeks, bins, text) => {
+    stubApi({ [PATH]: calibration({ weeks, coverage: weeks ? 1 : null }, bins) });
+    renderApp("/forecast");
+    const panel = within(await screen.findByRole("region", { name: "Reliability" }));
+    expect(panel.getByText(text)).toBeVisible();
+    expect(panel.queryAllByTestId("bin")).toHaveLength(weeks ? 5 : 0);
+    expect(screen.queryByText(/inside their range/)).not.toBeInTheDocument();
   });
 
   it("shows earlier results, open weeks and corrections", async () => {
