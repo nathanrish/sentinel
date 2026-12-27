@@ -5,6 +5,7 @@ import {
   FileKey,
   Grid3x3,
   Radar,
+  Scale,
   Search,
   Waypoints,
 } from "lucide-react";
@@ -21,6 +22,7 @@ export const LINKS = [
   { to: "/graph", label: "Graph", icon: Waypoints },
   { to: "/certificates", label: "Certificates", icon: FileKey },
   { to: "/forecast", label: "KEV forecast", icon: ChartSpline },
+  { to: "/scenarios", label: "Defence scenarios", icon: Scale },
   { to: "/sources", label: "Sources", icon: DatabaseZap },
 ];
 

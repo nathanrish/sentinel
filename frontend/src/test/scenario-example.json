@@ -1,0 +1,299 @@
+{
+  "scenario": {
+    "title": "Example: where should next year's security budget go?",
+    "question": "Which of three measures leaves the least expected loss for 120 thousand euros a year?",
+    "loss_unit": "thousand euros a year",
+    "cost_unit": "thousand euros a year",
+    "assumptions": [
+      {
+        "id": "losses",
+        "statement": "Without new measures, intrusions through exposed systems cost 200 to 700 thousand euros a year, and stolen passwords 100 to 400 thousand.",
+        "basis": "Made up for this example."
+      },
+      {
+        "id": "patching-works",
+        "statement": "Patching within a week prevents 40 to 75% of the loss from exposed systems.",
+        "basis": "Made up for this example."
+      },
+      {
+        "id": "segments-hold",
+        "statement": "Separate network segments limit how far an intruder gets, whichever way in was used.",
+        "basis": "Made up for this example."
+      },
+      {
+        "id": "alerts-are-read",
+        "statement": "Somebody reads the alerts of the monitoring and acts on the same day.",
+        "basis": "Made up for this example."
+      }
+    ],
+    "threats": [
+      {
+        "id": "exposed-systems",
+        "name": "Intrusion through exposed systems",
+        "loss": { "low": 200.0, "likely": 400.0, "high": 700.0 },
+        "assumption": "losses",
+        "least_reduction": null
+      },
+      {
+        "id": "stolen-passwords",
+        "name": "Use of stolen passwords",
+        "loss": { "low": 100.0, "likely": 250.0, "high": 400.0 },
+        "assumption": "losses",
+        "least_reduction": null
+      }
+    ],
+    "measures": [
+      { "id": "fast-patching", "name": "Patch within a week", "kind": "patching", "cost": 60.0 },
+      { "id": "segments", "name": "Separate the network", "kind": "segmentation", "cost": 80.0 },
+      {
+        "id": "monitoring",
+        "name": "Monitor sign-ins and hosts",
+        "kind": "monitoring",
+        "cost": 50.0
+      }
+    ],
+    "effects": [
+      {
+        "measure": "fast-patching",
+        "threat": "exposed-systems",
+        "reduction": { "low": 0.4, "likely": 0.6, "high": 0.75 },
+        "assumption": "patching-works"
+      },
+      {
+        "measure": "segments",
+        "threat": "exposed-systems",
+        "reduction": { "low": 0.1, "likely": 0.35, "high": 0.6 },
+        "assumption": "segments-hold"
+      },
+      {
+        "measure": "segments",
+        "threat": "stolen-passwords",
+        "reduction": { "low": 0.1, "likely": 0.3, "high": 0.6 },
+        "assumption": "segments-hold"
+      },
+      {
+        "measure": "monitoring",
+        "threat": "exposed-systems",
+        "reduction": { "low": 0.0, "likely": 0.2, "high": 0.35 },
+        "assumption": "alerts-are-read"
+      },
+      {
+        "measure": "monitoring",
+        "threat": "stolen-passwords",
+        "reduction": { "low": 0.0, "likely": 0.45, "high": 0.65 },
+        "assumption": "alerts-are-read"
+      }
+    ],
+    "limits": { "budget": 120.0, "required": [], "exclusive": [] }
+  },
+  "result": {
+    "kind": "scenario",
+    "assumptions": [
+      {
+        "id": "losses",
+        "statement": "Without new measures, intrusions through exposed systems cost 200 to 700 thousand euros a year, and stolen passwords 100 to 400 thousand.",
+        "basis": "Made up for this example."
+      },
+      {
+        "id": "patching-works",
+        "statement": "Patching within a week prevents 40 to 75% of the loss from exposed systems.",
+        "basis": "Made up for this example."
+      },
+      {
+        "id": "segments-hold",
+        "statement": "Separate network segments limit how far an intruder gets, whichever way in was used.",
+        "basis": "Made up for this example."
+      },
+      {
+        "id": "alerts-are-read",
+        "statement": "Somebody reads the alerts of the monitoring and acts on the same day.",
+        "basis": "Made up for this example."
+      }
+    ],
+    "model_assumptions": [
+      "Measures against the same threat work independently: two that each halve its loss leave a quarter.",
+      "Threats are independent, so their expected losses add up.",
+      "A measure has no effect other than those stated, and does not create a new threat.",
+      "Costs are known exactly. Only losses and effects have ranges."
+    ],
+    "without_measures": {
+      "measures": [],
+      "cost": 0.0,
+      "loss": 650.0,
+      "loss_by_threat": { "exposed-systems": 400.0, "stolen-passwords": 250.0 }
+    },
+    "alone": [
+      {
+        "measures": ["fast-patching"],
+        "cost": 60.0,
+        "loss": 410.0,
+        "loss_by_threat": { "exposed-systems": 160.0, "stolen-passwords": 250.0 }
+      },
+      {
+        "measures": ["segments"],
+        "cost": 80.0,
+        "loss": 435.0,
+        "loss_by_threat": { "exposed-systems": 260.0, "stolen-passwords": 175.0 }
+      },
+      {
+        "measures": ["monitoring"],
+        "cost": 50.0,
+        "loss": 457.5,
+        "loss_by_threat": { "exposed-systems": 320.0, "stolen-passwords": 137.5 }
+      }
+    ],
+    "best": {
+      "measures": ["fast-patching", "monitoring"],
+      "cost": 110.0,
+      "loss": 265.5,
+      "loss_by_threat": { "exposed-systems": 128.0, "stolen-passwords": 137.5 }
+    },
+    "conflict": [],
+    "shifts": [
+      {
+        "assumption": "losses",
+        "end": "low",
+        "kept": {
+          "measures": ["fast-patching", "monitoring"],
+          "cost": 110.0,
+          "loss": 119.0,
+          "loss_by_threat": { "exposed-systems": 64.0, "stolen-passwords": 55.00000000000001 }
+        },
+        "kept_breaks": [],
+        "best": {
+          "measures": ["fast-patching", "monitoring"],
+          "cost": 110.0,
+          "loss": 119.0,
+          "loss_by_threat": { "exposed-systems": 64.0, "stolen-passwords": 55.00000000000001 }
+        },
+        "regret": 0.0
+      },
+      {
+        "assumption": "losses",
+        "end": "high",
+        "kept": {
+          "measures": ["fast-patching", "monitoring"],
+          "cost": 110.0,
+          "loss": 444.0,
+          "loss_by_threat": { "exposed-systems": 224.0, "stolen-passwords": 220.00000000000003 }
+        },
+        "kept_breaks": [],
+        "best": {
+          "measures": ["fast-patching", "monitoring"],
+          "cost": 110.0,
+          "loss": 444.0,
+          "loss_by_threat": { "exposed-systems": 224.0, "stolen-passwords": 220.00000000000003 }
+        },
+        "regret": 0.0
+      },
+      {
+        "assumption": "patching-works",
+        "end": "low",
+        "kept": {
+          "measures": ["fast-patching", "monitoring"],
+          "cost": 110.0,
+          "loss": 329.5,
+          "loss_by_threat": { "exposed-systems": 192.0, "stolen-passwords": 137.5 }
+        },
+        "kept_breaks": [],
+        "best": {
+          "measures": ["fast-patching", "monitoring"],
+          "cost": 110.0,
+          "loss": 329.5,
+          "loss_by_threat": { "exposed-systems": 192.0, "stolen-passwords": 137.5 }
+        },
+        "regret": 0.0
+      },
+      {
+        "assumption": "patching-works",
+        "end": "high",
+        "kept": {
+          "measures": ["fast-patching", "monitoring"],
+          "cost": 110.0,
+          "loss": 217.5,
+          "loss_by_threat": { "exposed-systems": 80.0, "stolen-passwords": 137.5 }
+        },
+        "kept_breaks": [],
+        "best": {
+          "measures": ["fast-patching", "monitoring"],
+          "cost": 110.0,
+          "loss": 217.5,
+          "loss_by_threat": { "exposed-systems": 80.0, "stolen-passwords": 137.5 }
+        },
+        "regret": 0.0
+      },
+      {
+        "assumption": "segments-hold",
+        "end": "low",
+        "kept": {
+          "measures": ["fast-patching", "monitoring"],
+          "cost": 110.0,
+          "loss": 265.5,
+          "loss_by_threat": { "exposed-systems": 128.0, "stolen-passwords": 137.5 }
+        },
+        "kept_breaks": [],
+        "best": {
+          "measures": ["fast-patching", "monitoring"],
+          "cost": 110.0,
+          "loss": 265.5,
+          "loss_by_threat": { "exposed-systems": 128.0, "stolen-passwords": 137.5 }
+        },
+        "regret": 0.0
+      },
+      {
+        "assumption": "segments-hold",
+        "end": "high",
+        "kept": {
+          "measures": ["fast-patching", "monitoring"],
+          "cost": 110.0,
+          "loss": 265.5,
+          "loss_by_threat": { "exposed-systems": 128.0, "stolen-passwords": 137.5 }
+        },
+        "kept_breaks": [],
+        "best": {
+          "measures": ["segments"],
+          "cost": 80.0,
+          "loss": 260.0,
+          "loss_by_threat": { "exposed-systems": 160.0, "stolen-passwords": 100.0 }
+        },
+        "regret": 5.5
+      },
+      {
+        "assumption": "alerts-are-read",
+        "end": "low",
+        "kept": {
+          "measures": ["fast-patching", "monitoring"],
+          "cost": 110.0,
+          "loss": 410.0,
+          "loss_by_threat": { "exposed-systems": 160.0, "stolen-passwords": 250.0 }
+        },
+        "kept_breaks": [],
+        "best": {
+          "measures": ["fast-patching"],
+          "cost": 60.0,
+          "loss": 410.0,
+          "loss_by_threat": { "exposed-systems": 160.0, "stolen-passwords": 250.0 }
+        },
+        "regret": 0.0
+      },
+      {
+        "assumption": "alerts-are-read",
+        "end": "high",
+        "kept": {
+          "measures": ["fast-patching", "monitoring"],
+          "cost": 110.0,
+          "loss": 191.5,
+          "loss_by_threat": { "exposed-systems": 104.0, "stolen-passwords": 87.5 }
+        },
+        "kept_breaks": [],
+        "best": {
+          "measures": ["fast-patching", "monitoring"],
+          "cost": 110.0,
+          "loss": 191.5,
+          "loss_by_threat": { "exposed-systems": 104.0, "stolen-passwords": 87.5 }
+        },
+        "regret": 0.0
+      }
+    ]
+  }
+}

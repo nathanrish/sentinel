@@ -17,11 +17,13 @@ import type {
   GraphNeighbours,
   LandscapeWeek,
   Overview,
+  ScenarioExample,
   SourceStatus,
   TechniqueClaim,
   VulnerabilityDetail,
   VulnerabilityPage,
 } from "../api/client";
+import scenarioJson from "./scenario-example.json";
 
 export const source: SourceStatus = {
   id: "cisa-kev",
@@ -180,6 +182,9 @@ export const forecastOverview: ForecastOverview = {
   },
   earlier: [],
 };
+
+/** What the server answers for its made-up example. */
+export const scenarioExample = scenarioJson as unknown as ScenarioExample;
 
 export const attackRelease: AttackRelease = {
   version: "20.2",
@@ -389,6 +394,7 @@ export function stubApi(overrides: Record<string, Handler> = {}): URL[] {
     "/api/v1/sources": [source],
     "/api/v1/sources/cisa-kev/runs": [],
     "/api/v1/forecasts/kev-weekly": forecastOverview,
+    "/api/v1/scenarios/example": scenarioExample,
     "/api/v1/attack/releases": [attackRelease, { ...attackRelease, version: "20.1" }],
     "/api/v1/overview": overview,
     "/api/v1/attack/matrix": attackMatrix,
