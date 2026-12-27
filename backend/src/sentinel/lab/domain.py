@@ -8,9 +8,9 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from enum import StrEnum
 from random import Random
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 
@@ -78,6 +78,14 @@ class AuthorKind(StrEnum):
 class Author(_Declared):
     name: Text
     kind: AuthorKind
+    # For an agent: the last day that its training data may cover.
+    knows_until: date | None = None
+
+    @model_validator(mode="after")
+    def _agents_say_what_they_know(self) -> Self:
+        if self.kind is AuthorKind.AGENT and self.knows_until is None:
+            raise ValueError("an agent has to state until when its knowledge reaches")
+        return self
 
 
 @dataclass(frozen=True, slots=True)

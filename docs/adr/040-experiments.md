@@ -36,8 +36,8 @@ the only way.
 - The days on which inputs were known are claims of whoever builds the data. The evaluator checks them, but cannot verify
   them.
 - A language model may have read about the outcomes of the test period, and a rare combination of inputs can be as telling as
-  an identifier. Only cases that are younger than the model that wrote the program are safe from this. L3-01 has to
-  respect that.
+  an identifier. Only cases that are younger than the model that wrote the program are safe from this. Experiments of
+  agents are therefore [marked](042-research-agents.md).
 - The division by attempts is strict, so a test set wears out. New cases arrive every day.
 - The data themselves are not stored in the database, only their hashes. Whoever wants to repeat an experiment has to build
   the same data again.

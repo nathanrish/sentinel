@@ -32,7 +32,7 @@ flowchart LR
 | `worker` | Scheduling and the command line | M0 |
 | `research` | Training and testing models from public archives, apart from the running application ([ADR-032](../adr/032-research-outside-the-application.md)) | M2 |
 | `quantum` | SENTINEL Q: standards, deadlines and exposed algorithms ([ADR-037](../adr/037-quantum-exposure.md)) | M4 |
-| `lab` | The research lab: the sandbox for untrusted code ([ADR-039](../adr/039-lab-sandbox.md)), the evaluator and the experiment records ([ADR-040](../adr/040-experiments.md)) | M5 |
+| `lab` | The research lab: the sandbox for untrusted code ([ADR-039](../adr/039-lab-sandbox.md)), the evaluator and the experiment records ([ADR-040](../adr/040-experiments.md)), and agents that propose candidates ([ADR-042](../adr/042-research-agents.md)) | M5 |
 
 ## Dependency rules
 

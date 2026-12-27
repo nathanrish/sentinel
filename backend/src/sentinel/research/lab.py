@@ -9,10 +9,14 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
+import httpx2
+
 from sentinel.forecasting.listing import Outcome, outcome_known_on
 from sentinel.intelligence.new_cves import DAY
+from sentinel.lab.agents import Agent, Budget
 from sentinel.lab.domain import Author, AuthorKind, Case, Challenge, Protocol
 from sentinel.lab.experiments import Candidate, Experiment, Laboratory, list_all
+from sentinel.lab.providers import OpenAiCompatible
 from sentinel.lab.sandbox import Sandbox
 from sentinel.platform.config import Settings
 from sentinel.platform.db import build_engine, build_session_factory
@@ -21,6 +25,9 @@ from sentinel.research.dataset import Example
 
 # Built by `make lab-image`.
 IMAGE = "sentinel-lab"
+# Runs open-weight models on the same computer.
+OLLAMA = "http://localhost:11434/v1"
+_ANSWER_SECONDS = 600
 _NO_INPUTS = {"cve_id", "published_on", "outcome"}
 
 
@@ -63,9 +70,19 @@ def add_commands(parser: argparse.ArgumentParser) -> None:
     submit.add_argument("program", type=Path, help="a Python file that runs alone")
     submit.add_argument("protocol", type=Path, help="the declaration, as JSON")
     submit.add_argument("--author", required=True)
+    agent = commands.add_parser("agent", help="let a language model propose candidates within a budget")
+    agent.add_argument("protocol", type=Path, help="the declaration, as JSON")
+    agent.add_argument("--model", required=True, help="its name at the server")
+    agent.add_argument("--address", default=OLLAMA, help="a server with an OpenAI-compatible interface")
+    agent.add_argument(
+        "--knows-until", type=date.fromisoformat, required=True, help="the last day of its training data"
+    )
+    agent.add_argument("--tokens", type=int, required=True, help="the budget for questions and answers")
+    agent.add_argument("--tries", type=int, required=True, help="how often it is asked at most")
+    agent.add_argument("--notes", type=Path, nargs="*", default=[], help="texts that may give it ideas")
     repeat = commands.add_parser("repeat", help="run an experiment again and compare")
     repeat.add_argument("experiment", type=uuid.UUID)
-    for command in (submit, repeat):
+    for command in (submit, agent, repeat):
         command.add_argument("dataset", type=Path, help="as written by `sentinel-research build`")
         command.add_argument("--first", type=date.fromisoformat, required=True, help="the first test day")
         command.add_argument("--last", type=date.fromisoformat, required=True, help="the last test day")
@@ -74,7 +91,8 @@ def add_commands(parser: argparse.ArgumentParser) -> None:
 
 
 def run_command(options: argparse.Namespace, settings: Settings | None = None) -> Any:
-    engine = build_engine(settings or Settings())
+    settings = settings or Settings()
+    engine = build_engine(settings)
     sessions = build_session_factory(engine)
     try:
         if options.lab_command == "list":
@@ -86,14 +104,36 @@ def run_command(options: argparse.Namespace, settings: Settings | None = None) -
         now = datetime.now(UTC)
         if options.lab_command == "repeat":
             return _shown(laboratory.repeat(options.experiment, challenge, now))
+        protocol = Protocol.model_validate_json(options.protocol.read_bytes())
+        if options.lab_command == "agent":
+            return _let_agent_work(options, settings, laboratory, challenge, protocol)
         candidate = Candidate(
             Author(name=options.author, kind=AuthorKind.PERSON),
-            Protocol.model_validate_json(options.protocol.read_bytes()),
+            protocol,
             options.program.read_text(encoding="utf-8"),
         )
         return _shown(laboratory.submit(candidate, challenge, now))
     finally:
         engine.dispose()
+
+
+def _let_agent_work(
+    options: argparse.Namespace,
+    settings: Settings,
+    laboratory: Laboratory,
+    challenge: Challenge,
+    protocol: Protocol,
+) -> dict[str, Any]:
+    with httpx2.Client(timeout=_ANSWER_SECONDS) as http:
+        model = OpenAiCompatible(options.address, options.model, http, settings.lab_model_key)
+        report = Agent(model, options.knows_until, laboratory).work(
+            challenge,
+            protocol,
+            Budget(tokens=options.tokens, tries=options.tries),
+            lambda: datetime.now(UTC),
+            tuple(path.read_text(encoding="utf-8") for path in options.notes),
+        )
+    return asdict(report) | {"experiments": [_shown(item) for item in report.experiments]}
 
 
 def _shown(experiment: Experiment) -> dict[str, Any]:
