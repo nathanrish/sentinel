@@ -7,6 +7,7 @@ import sentinel.forecasting.models
 import sentinel.intelligence.link_reviews
 import sentinel.intelligence.models
 import sentinel.intelligence.overview
+import sentinel.lab.experiments
 import sentinel.provenance.models
 import sentinel.quantum.store
 import sentinel.scenarios.store  # noqa: F401

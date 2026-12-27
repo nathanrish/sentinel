@@ -162,8 +162,9 @@ def _watch(
 
 
 def _read(stream: IO[bytes], limits: Limits) -> str:
+    """The start of the text. PostgreSQL stores no zero characters."""
     stream.seek(0)
-    return stream.read(limits.output_kb * 1024).decode(errors="replace")
+    return stream.read(limits.output_kb * 1024).decode(errors="replace").replace("\0", "\ufffd")
 
 
 def _write(directory: Path, files: Mapping[str, bytes]) -> None:

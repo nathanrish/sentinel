@@ -1,39 +1,14 @@
-"""Runs real containers. Where there is no Docker, the tests are skipped, but never in CI."""
+"""Runs real containers."""
 
 import json
-import os
-import subprocess
 import time
 from pathlib import Path
 
 import pytest
+from tests.integration.conftest import SANDBOX_IMAGE as IMAGE
+from tests.integration.conftest import docker
 
 from sentinel.lab.sandbox import Ending, Limits, Run, Sandbox, SandboxError
-
-IMAGE = "python:3.13-slim-trixie"
-
-
-def docker(*arguments: str) -> str:
-    done = subprocess.run(  # noqa: S603
-        ["docker", *arguments],  # noqa: S607
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=300,
-    )
-    return done.stdout
-
-
-@pytest.fixture(scope="module")
-def sandbox() -> Sandbox:
-    try:
-        if not docker("images", "--quiet", IMAGE):
-            docker("pull", "--quiet", IMAGE)
-    except (OSError, subprocess.SubprocessError):
-        if os.environ.get("CI"):
-            raise
-        pytest.skip("Docker is not running")
-    return Sandbox(IMAGE)
 
 
 def containers() -> list[str]:
