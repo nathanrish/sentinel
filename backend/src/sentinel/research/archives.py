@@ -1,18 +1,15 @@
 """The daily files of the CVE List and EPSS, kept on disk once downloaded."""
 
-import io
-import zipfile
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timedelta
-from http import HTTPStatus
-from pathlib import Path, PurePosixPath
+from datetime import date
+from pathlib import Path
 
-from sentinel.forecasting.domain import start_of
 from sentinel.ingestion.adapters import cve_list, epss
-from sentinel.ingestion.domain import FetchError, MalformedPayloadError
+from sentinel.ingestion.domain import FetchError
+from sentinel.ingestion.new_cves import MISSING, read_changes
+from sentinel.intelligence.new_cves import DAY
 
-DAY = timedelta(days=1)
 _DOWNLOADS_AT_ONCE = 4
 
 
@@ -38,8 +35,7 @@ class Archives:
             try:
                 content = fetch(url)
             except FetchError as error:
-                # EPSS answers with "forbidden" for a day that it does not have.
-                if error.status in {HTTPStatus.NOT_FOUND, HTTPStatus.FORBIDDEN}:
+                if error.status in MISSING:
                     return url
                 raise
             # A file under its final name is always complete.
@@ -55,24 +51,8 @@ class Archives:
     def records(self, day: date) -> dict[str, bytes] | None:
         """The records that changed on this day, as they were at its end. None if there is no archive."""
         path = self.records_path(day)
-        return dict(_read_changes(path.read_bytes())) if path.exists() else None
+        return read_changes(path.read_bytes()) if path.exists() else None
 
     def scores(self, day: date) -> epss.ScoreFile | None:
         path = self.scores_path(day)
         return epss.parse_file(path.read_bytes()) if path.exists() else None
-
-    @staticmethod
-    def available_from(day: date) -> datetime:
-        """Both files of a day can be read when it has ended."""
-        return start_of(day + DAY)
-
-
-def _read_changes(content: bytes) -> Iterator[tuple[str, bytes]]:
-    try:
-        with zipfile.ZipFile(io.BytesIO(content)) as archive:
-            for name in archive.namelist():
-                cve_id = PurePosixPath(name).stem
-                if cve_list.is_cve_id(cve_id):
-                    yield cve_id, archive.read(name)
-    except zipfile.BadZipFile as error:
-        raise MalformedPayloadError("The payload is not a daily archive of changed CVE records.") from error

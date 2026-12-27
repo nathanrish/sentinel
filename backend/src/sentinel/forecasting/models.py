@@ -2,10 +2,22 @@
 
 import uuid
 from datetime import date, datetime
+from typing import Any
 
-from sqlalchemy import BigInteger, CheckConstraint, Date, DateTime, ForeignKey, Identity, UniqueConstraint
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Identity,
+    UniqueConstraint,
+)
+from sqlalchemy.dialects.postgresql import ARRAY, TEXT
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from sentinel.intelligence.models import CompressedJson
 from sentinel.platform.db import Base
 from sentinel.provenance.models import SourceRun
 
@@ -78,4 +90,62 @@ class WithheldForecast(Base):
     model_version: Mapped[str]
     recorded_at: Mapped[datetime] = mapped_column(_Timestamp)
     reason_code: Mapped[str]
+    reason: Mapped[str]
+
+
+class ListingForecastDay(Base):
+    """What a model said about every CVE published on one day (ADR-033)."""
+
+    __tablename__ = "listing_forecast_days"
+    __table_args__ = (
+        CheckConstraint(
+            "issued_at >= ((published_on + 2)::timestamp AT TIME ZONE 'UTC')"
+            " AND issued_at < ((published_on + 2)::timestamp AT TIME ZONE 'UTC') + interval '12 hours'",
+            name="issued_in_time",
+        ),
+    )
+
+    published_on: Mapped[date] = mapped_column(Date, primary_key=True)
+    model_version: Mapped[str] = mapped_column(primary_key=True)
+    issued_at: Mapped[datetime] = mapped_column(_Timestamp)
+    # The collection of KEV that told which CVEs were already listed.
+    run_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("source_runs.id"))
+    epss_model: Mapped[str]
+    base_rate: Mapped[float]
+    # By CVE ID, the probability of the model and of the benchmark.
+    forecasts: Mapped[dict[str, Any]] = mapped_column(CompressedJson)
+
+
+class ListingScore(Base):
+    """How a day's forecasts turned out. The losses are sums over its CVEs, so that days can be added up."""
+
+    __tablename__ = "listing_scores"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["published_on", "model_version"],
+            ["listing_forecast_days.published_on", "listing_forecast_days.model_version"],
+        ),
+    )
+
+    published_on: Mapped[date] = mapped_column(Date, primary_key=True)
+    model_version: Mapped[str] = mapped_column(primary_key=True)
+    # The collection of KEV that showed the result.
+    run_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("source_runs.id"))
+    scored_at: Mapped[datetime] = mapped_column(_Timestamp)
+    cves: Mapped[int]
+    listed: Mapped[list[str]] = mapped_column(ARRAY(TEXT))
+    expected: Mapped[float]
+    log_loss: Mapped[float]
+    benchmark_log_loss: Mapped[float]
+    base_rate_log_loss: Mapped[float]
+
+
+class WithheldListingForecast(Base):
+    """A day that was not forecast in time, and never will be."""
+
+    __tablename__ = "withheld_listing_forecasts"
+
+    published_on: Mapped[date] = mapped_column(Date, primary_key=True)
+    model_version: Mapped[str] = mapped_column(primary_key=True)
+    recorded_at: Mapped[datetime] = mapped_column(_Timestamp)
     reason: Mapped[str]

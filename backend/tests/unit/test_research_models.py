@@ -8,12 +8,15 @@ import numpy as np
 import pytest
 from tests.research_data import simulate
 
+from sentinel.forecasting.listing import Outcome, outcome_known_on
 from sentinel.research import experiment
-from sentinel.research.dataset import Example, Outcome, outcome_known_on
+from sentinel.research.dataset import Example
 from sentinel.research.evaluation import Ranking, Weeks, log_losses, reliability
 from sentinel.research.models import (
     boosted_trees,
     calibrated_epss,
+    complete_days,
+    export_logistic,
     known_before,
     logistic,
     outcomes,
@@ -176,3 +179,29 @@ def test_log_loss_and_reliability() -> None:
 
 def test_simulation_has_both_outcomes(examples: list[Example]) -> None:
     assert 0 < outcomes(examples).sum() < len(examples)
+
+
+@pytest.mark.case("P1-02.1")
+def test_exported_model_gives_the_same_probabilities(examples: list[Example]) -> None:
+    train, test = examples[:6000], [*examples[6000:6300], replace(examples[6300], epss=None, issuer="new")]
+
+    model = export_logistic(train, "test/1", "0" * 64)
+
+    assert [model.probability(item) for item in test] == pytest.approx(logistic(train, 7)(test), rel=1e-9)
+    assert [model.benchmark(item) for item in test] == pytest.approx(
+        calibrated_epss(train, 7)(test), rel=1e-9
+    )
+    assert model.base_rate == outcomes(train).mean()
+
+
+def test_days_with_open_outcomes_are_not_trained_on(examples: list[Example]) -> None:
+    """A listed CVE of such a day has its outcome early, and its neighbours do not."""
+    listed, pending = examples[100], examples[101]
+    assert listed.published_on == pending.published_on
+    early = [
+        *examples[:60],
+        replace(listed, outcome=Outcome.LISTED),
+        replace(pending, outcome=Outcome.PENDING),
+    ]
+
+    assert complete_days(early) == examples[:60]

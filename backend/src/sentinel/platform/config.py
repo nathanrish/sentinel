@@ -69,6 +69,9 @@ class Settings(BaseSettings):
 
     nvd_enabled: bool = True
 
+    # Nothing shows these forecasts: they build up a record of the model on CVEs that it has not seen.
+    new_cve_forecasts_enabled: bool = True
+
     epss_enabled: bool = True
     # How far back the first collection reads. Older files have another format.
     epss_backfill_days: int = Field(default=90, ge=0, le=1000)
