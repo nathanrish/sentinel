@@ -26,7 +26,7 @@ As a researcher, I want identified effects only, so that correlation is not sold
 | C2-01.3 | unit | Given an estimate, when reported, then a sensitivity analysis for hidden confounding is included |
 
 ### C3-01 Defensive planner
-**Status:** In progress
+**Status:** Done
 
 As a defender, I want to compare patching, segmentation and monitoring, so that effort goes where it helps.
 
@@ -36,6 +36,9 @@ As a defender, I want to compare patching, segmentation and monitoring, so that 
 | C3-01.2 | unit | Given constraints that cannot be met, when solved, then it says so and names them |
 | C3-01.3 | ui | Given a result, when shown, then it is labelled a scenario and not a forecast |
 | C3-01.4 | unit | Given a result, when an assumption goes to either end of its range, then the result says which plan is best then and what keeping the first one costs |
+| C3-01.5 | ui | Given a result, when shown, then every assumption is listed with what changes at both ends of its range |
+| C3-01.6 | ui | Given limits that no combination meets, when shown, then the limits that clash are named and no plan is shown |
+| C3-01.7 | ui | Given the example, when shown, then it says that its numbers are made up |
 
 ### C4-01 Abstract tabletop simulator
 **Status:** In progress

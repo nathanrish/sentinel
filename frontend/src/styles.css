@@ -16,6 +16,7 @@
   --color-volume: #8f7bff;
   --color-exploited: #f0529c;
   --color-forecast: #22a7d0;
+  --color-scenario: #4ca64a;
 
   /* Warm colours are kept for severity and for things that need attention. */
   --color-warning: #f5b84c;

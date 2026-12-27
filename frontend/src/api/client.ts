@@ -40,6 +40,12 @@ export type LandscapeWeek = components["schemas"]["LandscapeWeek"];
 export type EpssSummary = components["schemas"]["EpssSummary"];
 export type Certificate = components["schemas"]["Certificate"];
 export type CurrentSession = components["schemas"]["CurrentSession"];
+export type Scenario = components["schemas"]["Scenario"];
+export type ScenarioExample = components["schemas"]["ScenarioExample"];
+export type ScenarioResult = components["schemas"]["ScenarioResult"];
+export type ScenarioLimit = components["schemas"]["ScenarioLimit"];
+export type DefencePlan = components["schemas"]["DefencePlan"];
+export type AssumptionShift = components["schemas"]["AssumptionShift"];
 export type Run = components["schemas"]["Run"];
 
 export class ApiError extends Error {
@@ -212,6 +218,8 @@ export const api = {
   certificates: (query: CertificateQuery, signal: AbortSignal) =>
     unwrap(client.GET("/api/v1/certificates", { params: { query }, signal })),
   forecast: (signal: AbortSignal) => unwrap(client.GET("/api/v1/forecasts/kev-weekly", { signal })),
+  scenarioExample: (signal: AbortSignal) =>
+    unwrap(client.GET("/api/v1/scenarios/example", { signal })),
   sources: (signal: AbortSignal) => unwrap(client.GET("/api/v1/sources", { signal })),
   runs: (sourceId: string, signal: AbortSignal) =>
     unwrap(
