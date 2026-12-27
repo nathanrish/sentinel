@@ -6,7 +6,7 @@ import { failure, page, renderApp, stubApi } from "./test/app";
 describe("application shell", () => {
   it("[S0-05.1] lists only features that work", async () => {
     stubApi();
-    renderApp("/");
+    renderApp("/command-center");
     const links = within(screen.getByRole("navigation", { name: "Main" })).getAllByRole("link");
     expect(links.map((link) => link.textContent)).toEqual([
       "Command center",
@@ -47,7 +47,7 @@ describe("application shell", () => {
 
   it("[S3-02.8] carries the notice that NVD's terms require", () => {
     stubApi();
-    renderApp("/");
+    renderApp("/command-center");
     expect(
       screen.getByText(
         "This product uses data from the NVD API but is not endorsed or certified by the NVD.",

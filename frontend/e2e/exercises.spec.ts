@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("[C4-01.6] a team plays an exercise and shares its course of events", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/command-center");
   await page.getByRole("link", { name: "Tabletop exercises", exact: true }).click();
   await page.getByRole("link", { name: /^Systems held to ransom/ }).click();
   await expect(page.getByText("This is a scenario, not a forecast.")).toBeVisible();

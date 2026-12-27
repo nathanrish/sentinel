@@ -8,6 +8,7 @@ export const COLOURS = {
   volume: "#8f7bff",
   exploited: "#f0529c",
   forecast: "#22a7d0",
+  scenario: "#4ca64a",
 } as const;
 
 type Rgb = [number, number, number];
