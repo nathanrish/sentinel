@@ -366,7 +366,7 @@ export const attackMatrix: AttackMatrix = {
 const TECHNIQUE_PATH = "/api/v1/attack/objects/technique/T1059.001";
 
 type Reply = { status: number; body: unknown };
-type Handler = unknown | ((url: URL) => unknown);
+type Handler = unknown | ((url: URL, request: Request) => unknown);
 
 export const failure = (status: number, detail: string): Reply => ({ status, body: { detail } });
 
@@ -401,7 +401,7 @@ export function stubApi(overrides: Record<string, Handler> = {}): URL[] {
     const url = new URL(request.url);
     requests.push(url);
     const handler = handlers[url.pathname] ?? failure(404, "Not found.");
-    const result = typeof handler === "function" ? handler(url) : handler;
+    const result = typeof handler === "function" ? await handler(url, request) : handler;
     const { status, body } = isReply(result) ? result : { status: 200, body: result };
     return Response.json(body, { status });
   });

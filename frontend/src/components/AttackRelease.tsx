@@ -57,12 +57,14 @@ export function AttackNotice({ release }: { release: AttackRelease }) {
   );
 }
 
-/** For pages that show ATT&CK data without a release of their own. */
-export function NewestAttackNotice() {
+/** For pages without a release of their own. They show the newest one, or the newest known at a past time. */
+export function NewestAttackNotice({ knownAt }: { knownAt?: string | null }) {
   const { data } = useQuery({
     queryKey: ["attack-releases"],
     queryFn: ({ signal }) => api.attackReleases(signal),
   });
-  const newest = data?.[0];
+  const newest = data?.find(
+    ({ retrieved_at }) => !knownAt || Date.parse(retrieved_at) <= Date.parse(knownAt),
+  );
   return newest ? <AttackNotice release={newest} /> : null;
 }
