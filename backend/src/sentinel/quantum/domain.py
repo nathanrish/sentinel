@@ -52,11 +52,14 @@ _WORDS: tuple[tuple[Exposure | None, frozenset[Purpose], str], ...] = (
     (Exposure.RESISTANT, _SIGN, r"SLH DSA( (SHA2|SHAKE))?( (128|192|256) ?[SF]?)?|LMS|HSS|XMSS( ?MT)?"),
     (Exposure.UNSTANDARDISED, _KEY, r"KYBER( ?\d+)?( ?DRAFT\d*)?|HQC|FRODO ?KEM|CLASSIC MC ?ELIECE|BIKE"),
     (Exposure.UNSTANDARDISED, _KEY, r"SNTRUP\d+|NTRU"),
-    (Exposure.UNSTANDARDISED, _SIGN, r"DILITHIUM( ?\d+)?|FALCON|FN DSA|SPHINCS ?(PLUS|\+)?"),
+    (Exposure.UNSTANDARDISED, _SIGN, r"DILITHIUM( ?\d+)?|FALCON|FN DSA"),
+    (Exposure.UNSTANDARDISED, _SIGN, r"SPHINCS ?(PLUS|\+)?( (SHA2|SHAKE))?( (128|192|256) ?[SF]?)?"),
     (Exposure.VULNERABLE, _KEY, r"(EC|FF)?DHE?( ?ANON)?( GROUP ?\d+)?|DIFFIE HELLMAN( GROUP ?\d+)?"),
-    (Exposure.VULNERABLE, _KEY, r"FFDHE\d+|X25519|X448|(EC)?MQV|ECIES|X3DH|EL ?GAMAL|RSAES|RSA OAEP"),
+    (Exposure.VULNERABLE, _KEY, r"FFDHE\d+|[XR]25519|X448|(EC)?MQV|ECIES|X3DH|EL ?GAMAL|RSAES|RSA OAEP"),
     (Exposure.VULNERABLE, _KEY, r"SRP|J PAKE|SPAKE2"),
     (Exposure.VULNERABLE, _SIGN, r"ED25519|ED448|EDDSA|ECDSA|DSA|DSS|RSASSA|RSA PSS"),
+    # Names of JSON Web Algorithms, such as RS256.
+    (Exposure.VULNERABLE, _SIGN, r"(RS|PS)(256|384|512)|ES(256K?|384|512)"),
     (Exposure.VULNERABLE, _BOTH, r"RSA|ECC|SM2|SECP ?\d+[RK]1|PRIME256V1|(NIST ?)?P (256|384|521)"),
     (Exposure.VULNERABLE, _BOTH, r"BRAINPOOL ?P?\d+[RT]1|CURVE ?25519"),
     (
@@ -70,10 +73,11 @@ _WORDS: tuple[tuple[Exposure | None, frozenset[Purpose], str], ...] = (
     (Exposure.SYMMETRIC, _NONE, r"SHAKE ?(128|256)|POLY ?1305|[HCGK]MAC|BLAKE ?[23][BS]?|HKDF"),
     (Exposure.SYMMETRIC, _NONE, r"ARGON2(ID|I|D)?|PBKDF2|SCRYPT|BCRYPT"),
     # Words that say nothing on their own: modes, paddings and sizes.
-    (None, _NONE, r"TLS|WITH|AND|ENCRYPTION|GCM|CCM|CBC|CTR|CFB|OFB|ECB|SIV|XTS|MGF ?1|PSS|OAEP"),
+    (None, _NONE, r"TLS|WITH|AND|ENCRYPTION|GCM|CCM|CBC|CTR|CFB|OFB|ECB|SIV|XTS|KWP?|MGF ?1|PSS|OAEP"),
+    (None, _NONE, r"KEM|HYBRID|COMBINER"),
     (None, _NONE, r"PKCS ?1( ?V ?1 5)?|\d+( BITS?)?"),
 )
-_SEPARATORS = r"[-_ /.,:()]"
+_SEPARATORS = r"[-_ /.,:()+]"
 _PATTERNS = tuple(
     ((exposure, purposes), re.compile("(?:" + pattern.replace(" ", _SEPARATORS + "?") + ")"))
     for exposure, purposes, pattern in _WORDS
