@@ -3,7 +3,11 @@
 Gate: the combined forecast beats its best single model on at least 26 weeks of live results.
 
 ### O1-01 Combined forecasts
-**Status:** Planned
+**Status:** In progress
+
+A combination of four models lost its [declared test](../research/kev-stacking-result.md), so none is in the application.
+O1-01.2 and the stories on disagreement (O2-01) wait until a combination wins, and so does the gate above. That needs a member
+that knows something else than past counts.
 
 As an analyst, I want models combined, so that forecasts are more reliable than any one model.
 
@@ -11,6 +15,8 @@ As an analyst, I want models combined, so that forecasts are more reliable than 
 | --- | --- | --- |
 | O1-01.1 | unit | Given stacking weights, when learned, then only out-of-fold, time-ordered predictions are used |
 | O1-01.2 | integration | Given an unavailable member model, when a forecast is due, then the fallback is used and recorded |
+| O1-01.3 | integration | Given the weekly target, when a combination is tested, then the baseline's weeks and metric are used |
+| O1-01.4 | manual | Given a combination that does not win, when the trial ends, then its negative result is published |
 
 ### O2-01 Model disagreement
 **Status:** Planned
