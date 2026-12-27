@@ -4,6 +4,7 @@ import { MemoryRouter, useLocation } from "react-router";
 import { vi } from "vitest";
 import { App } from "../App";
 import type {
+  AlgorithmExposure,
   AttackDetail,
   AttackMatrix,
   AttackPage,
@@ -21,11 +22,13 @@ import type {
   Overview,
   ScenarioExample,
   SourceStatus,
+  StandardsCatalogue,
   TechniqueClaim,
   VulnerabilityDetail,
   VulnerabilityPage,
 } from "../api/client";
 import exerciseJson from "./exercise-run.json";
+import standardsJson from "./quantum-standards.json";
 import scenarioJson from "./scenario-example.json";
 
 export const source: SourceStatus = {
@@ -192,6 +195,26 @@ export const scenarioExample = scenarioJson as unknown as ScenarioExample;
 /** What the server answers for one exercise and seed 1. */
 export const exerciseRun = exerciseJson as unknown as ExerciseRun;
 export const EXERCISE_PATH = `/api/v1/exercises/${exerciseRun.exercise.id}`;
+
+export const quantumStandards = standardsJson as StandardsCatalogue;
+
+/** Answers of the server for a few names. It does not know any other. */
+const EXPOSURES: Record<string, Partial<AlgorithmExposure>> = {
+  "RSA-2048": { exposure: "vulnerable", purposes: ["key_establishment", "signature"] },
+  X25519MLKEM768: { exposure: "hybrid", purposes: ["key_establishment"] },
+  "ML-KEM-768": { exposure: "resistant", purposes: ["key_establishment"] },
+  "AES-256": { exposure: "symmetric" },
+  MD5: { exposure: "weak_today" },
+  "Falcon-512": { exposure: "unstandardised", purposes: ["signature"] },
+};
+
+const exposureOf = (name: string): AlgorithmExposure => ({
+  name,
+  exposure: "unknown",
+  purposes: [],
+  not_understood: name in EXPOSURES ? [] : [name],
+  ...EXPOSURES[name],
+});
 
 const exercises: ExerciseSummary[] = [
   exerciseRun.exercise,
@@ -412,6 +435,8 @@ export function stubApi(overrides: Record<string, Handler> = {}): URL[] {
     "/api/v1/sources/cisa-kev/runs": [],
     "/api/v1/forecasts/kev-weekly": forecastOverview,
     "/api/v1/scenarios/example": scenarioExample,
+    "/api/v1/quantum/standards": quantumStandards,
+    "/api/v1/quantum/exposure": (url: URL) => url.searchParams.getAll("name").map(exposureOf),
     "/api/v1/exercises": exercises,
     [EXERCISE_PATH]: exerciseRun,
     "/api/v1/attack/releases": [attackRelease, { ...attackRelease, version: "20.1" }],

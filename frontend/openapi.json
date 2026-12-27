@@ -316,6 +316,16 @@
         "title": "AmountRange",
         "type": "object"
       },
+      "AssetKind": {
+        "enum": [
+          "algorithm",
+          "certificate",
+          "protocol",
+          "key_material"
+        ],
+        "title": "AssetKind",
+        "type": "string"
+      },
       "Assumption": {
         "additionalProperties": false,
         "properties": {
@@ -804,6 +814,48 @@
         "title": "AttackSummary",
         "type": "object"
       },
+      "Authorisation": {
+        "additionalProperties": false,
+        "description": "Who allowed the inventory of this system, and when.",
+        "properties": {
+          "given_by": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Given By",
+            "type": "string"
+          },
+          "given_on": {
+            "format": "date",
+            "title": "Given On",
+            "type": "string"
+          },
+          "scope": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          }
+        },
+        "required": [
+          "given_by",
+          "scope",
+          "given_on"
+        ],
+        "title": "Authorisation",
+        "type": "object"
+      },
       "Calibration": {
         "description": "Whether the forecasts say as much as they claim. A good forecast fills the bins evenly.",
         "properties": {
@@ -1056,6 +1108,106 @@
           "kev_count"
         ],
         "title": "CountedEntity",
+        "type": "object"
+      },
+      "CryptoAsset": {
+        "properties": {
+          "exposure": {
+            "$ref": "#/components/schemas/Exposure"
+          },
+          "facts": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Facts",
+            "type": "object"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AssetKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "purposes": {
+            "items": {
+              "$ref": "#/components/schemas/Purpose"
+            },
+            "title": "Purposes",
+            "type": "array"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "refers_to": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Refers To",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ref",
+          "name",
+          "kind",
+          "exposure",
+          "purposes",
+          "facts",
+          "refers_to"
+        ],
+        "title": "CryptoAsset",
+        "type": "object"
+      },
+      "CryptoInventory": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "authorisation": {
+            "$ref": "#/components/schemas/Authorisation"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "inventory": {
+            "$ref": "#/components/schemas/Inventory"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "owner",
+          "authorisation",
+          "author",
+          "at",
+          "inventory"
+        ],
+        "title": "CryptoInventory",
         "type": "object"
       },
       "CurrentSession": {
@@ -2198,7 +2350,7 @@
             "type": "string"
           },
           "verdict": {
-            "$ref": "#/components/schemas/Verdict"
+            "$ref": "#/components/schemas/sentinel__intelligence__link_reviews__Verdict"
           }
         },
         "required": [
@@ -2325,6 +2477,104 @@
           }
         },
         "title": "Health",
+        "type": "object"
+      },
+      "Inventory": {
+        "properties": {
+          "assets": {
+            "items": {
+              "$ref": "#/components/schemas/CryptoAsset"
+            },
+            "title": "Assets",
+            "type": "array"
+          },
+          "completeness": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completeness"
+          },
+          "spec_version": {
+            "title": "Spec Version",
+            "type": "string"
+          },
+          "systems": {
+            "items": {
+              "$ref": "#/components/schemas/System"
+            },
+            "title": "Systems",
+            "type": "array"
+          }
+        },
+        "required": [
+          "spec_version",
+          "assets",
+          "systems",
+          "completeness"
+        ],
+        "title": "Inventory",
+        "type": "object"
+      },
+      "InventorySummary": {
+        "properties": {
+          "assets": {
+            "title": "Assets",
+            "type": "integer"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "completeness": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completeness"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "string"
+          },
+          "systems": {
+            "title": "Systems",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "owner",
+          "author",
+          "at",
+          "systems",
+          "assets",
+          "completeness"
+        ],
+        "title": "InventorySummary",
         "type": "object"
       },
       "KevDetail": {
@@ -2716,6 +2966,55 @@
         "title": "MergeMethod",
         "type": "string"
       },
+      "MigrationStep": {
+        "properties": {
+          "after": {
+            "items": {
+              "type": "string"
+            },
+            "title": "After",
+            "type": "array"
+          },
+          "margin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/YearMargin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "purposes": {
+            "items": {
+              "$ref": "#/components/schemas/Purpose"
+            },
+            "title": "Purposes",
+            "type": "array"
+          },
+          "system": {
+            "title": "System",
+            "type": "string"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/sentinel__quantum__planning__Verdict"
+          },
+          "wave": {
+            "title": "Wave",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "system",
+          "purposes",
+          "margin",
+          "verdict",
+          "after",
+          "wave"
+        ],
+        "title": "MigrationStep",
+        "type": "object"
+      },
       "NameClaim": {
         "description": "A source's statement that a name belongs to one of its entries.",
         "properties": {
@@ -2765,6 +3064,75 @@
         "title": "NamedEntity",
         "type": "object"
       },
+      "Need": {
+        "additionalProperties": false,
+        "description": "What is known about one system. None where nobody knows it.",
+        "properties": {
+          "move_takes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/YearRange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "secret_for": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/YearRange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "system": {
+            "maxLength": 1000,
+            "title": "System",
+            "type": "string"
+          }
+        },
+        "required": [
+          "system"
+        ],
+        "title": "Need",
+        "type": "object"
+      },
+      "NewInventory": {
+        "properties": {
+          "authorisation": {
+            "$ref": "#/components/schemas/Authorisation"
+          },
+          "bill": {
+            "additionalProperties": true,
+            "description": "A CycloneDX 1.6 or 1.7 bill of materials in JSON",
+            "title": "Bill",
+            "type": "object"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Owner",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "owner",
+          "authorisation",
+          "bill"
+        ],
+        "title": "NewInventory",
+        "type": "object"
+      },
       "NewReview": {
         "properties": {
           "end": {
@@ -2783,7 +3151,7 @@
             "$ref": "#/components/schemas/LinkEnd"
           },
           "verdict": {
-            "$ref": "#/components/schemas/Verdict"
+            "$ref": "#/components/schemas/Verdict-Input"
           }
         },
         "required": [
@@ -3086,6 +3454,35 @@
         "title": "Overview",
         "type": "object"
       },
+      "PlanningAssumptions": {
+        "additionalProperties": false,
+        "properties": {
+          "horizon": {
+            "$ref": "#/components/schemas/YearRange"
+          },
+          "horizon_basis": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Horizon Basis",
+            "type": "string"
+          },
+          "needs": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Need"
+            },
+            "maxItems": 5000,
+            "title": "Needs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "horizon",
+          "horizon_basis"
+        ],
+        "title": "PlanningAssumptions",
+        "type": "object"
+      },
       "Problem": {
         "properties": {
           "detail": {
@@ -3169,6 +3566,66 @@
           "url"
         ],
         "title": "QuantumDeadline",
+        "type": "object"
+      },
+      "QuantumMigrationPlan": {
+        "properties": {
+          "assumptions": {
+            "$ref": "#/components/schemas/PlanningAssumptions"
+          },
+          "cycle": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cycle",
+            "type": "array"
+          },
+          "model_assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Model Assumptions",
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/MigrationStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "to_clarify": {
+            "items": {
+              "type": "string"
+            },
+            "title": "To Clarify",
+            "type": "array"
+          },
+          "unplaced": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unplaced",
+            "type": "array"
+          },
+          "weak_today": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Weak Today",
+            "type": "array"
+          }
+        },
+        "required": [
+          "assumptions",
+          "model_assumptions",
+          "steps",
+          "cycle",
+          "weak_today",
+          "to_clarify",
+          "unplaced"
+        ],
+        "title": "QuantumMigrationPlan",
         "type": "object"
       },
       "QuantumStandard": {
@@ -3933,6 +4390,65 @@
         "title": "StatusChange",
         "type": "object"
       },
+      "System": {
+        "description": "Software, a device or a service that uses cryptography.",
+        "properties": {
+          "exposure": {
+            "$ref": "#/components/schemas/Exposure"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "needs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Needs",
+            "type": "array"
+          },
+          "purposes": {
+            "items": {
+              "$ref": "#/components/schemas/Purpose"
+            },
+            "title": "Purposes",
+            "type": "array"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "uses": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Uses",
+            "type": "array"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "ref",
+          "name",
+          "version",
+          "uses",
+          "needs",
+          "exposure",
+          "purposes"
+        ],
+        "title": "System",
+        "type": "object"
+      },
       "TechniqueClaim": {
         "description": "What a source says about a vulnerability and a technique.",
         "properties": {
@@ -4292,7 +4808,7 @@
         "title": "VendorPage",
         "type": "object"
       },
-      "Verdict": {
+      "Verdict-Input": {
         "enum": [
           "supported",
           "disputed",
@@ -4554,6 +5070,67 @@
         ],
         "title": "Withheld",
         "type": "object"
+      },
+      "YearMargin": {
+        "description": "The years left to start the move. Negative if it should have started already.",
+        "properties": {
+          "high": {
+            "title": "High",
+            "type": "number"
+          },
+          "low": {
+            "title": "Low",
+            "type": "number"
+          }
+        },
+        "required": [
+          "low",
+          "high"
+        ],
+        "title": "YearMargin",
+        "type": "object"
+      },
+      "YearRange": {
+        "additionalProperties": false,
+        "properties": {
+          "high": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "High",
+            "type": "number"
+          },
+          "low": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Low",
+            "type": "number"
+          }
+        },
+        "required": [
+          "low",
+          "high"
+        ],
+        "title": "YearRange",
+        "type": "object"
+      },
+      "sentinel__intelligence__link_reviews__Verdict": {
+        "enum": [
+          "supported",
+          "disputed",
+          "withdrawn"
+        ],
+        "title": "Verdict",
+        "type": "string"
+      },
+      "sentinel__quantum__planning__Verdict": {
+        "enum": [
+          "too_late",
+          "depends",
+          "unknown",
+          "in_time"
+        ],
+        "title": "Verdict",
+        "type": "string"
       }
     }
   },
@@ -5815,6 +6392,270 @@
           }
         },
         "summary": "Get Exposure",
+        "tags": [
+          "quantum"
+        ]
+      }
+    },
+    "/api/v1/quantum/inventories": {
+      "get": {
+        "description": "List the imported inventories, newest first.",
+        "operationId": "list_inventories_api_v1_quantum_inventories_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InventorySummary"
+                  },
+                  "title": "Response List Inventories Api V1 Quantum Inventories Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "List Inventories",
+        "tags": [
+          "quantum"
+        ]
+      },
+      "post": {
+        "description": "Import a CycloneDX bill of materials of a system whose owner allowed it.",
+        "operationId": "import_inventory_api_v1_quantum_inventories_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewInventory"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CryptoInventory"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Inventory",
+        "tags": [
+          "quantum"
+        ]
+      }
+    },
+    "/api/v1/quantum/inventories/{inventory_id}": {
+      "get": {
+        "description": "Show an inventory: every system, the cryptography it uses and what is unknown.",
+        "operationId": "get_inventory_api_v1_quantum_inventories__inventory_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inventory_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Inventory Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CryptoInventory"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Inventory",
+        "tags": [
+          "quantum"
+        ]
+      }
+    },
+    "/api/v1/quantum/inventories/{inventory_id}/plan": {
+      "post": {
+        "description": "Order the systems that have to move, under the given assumptions. Nothing is saved.",
+        "operationId": "plan_migration_api_v1_quantum_inventories__inventory_id__plan_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inventory_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Inventory Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanningAssumptions"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuantumMigrationPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plan Migration",
         "tags": [
           "quantum"
         ]

@@ -1,4 +1,5 @@
 import {
+  Atom,
   BookOpenText,
   ChartSpline,
   Crosshair,
@@ -26,6 +27,7 @@ export const LINKS = [
   { to: "/forecast", label: "KEV forecast", icon: ChartSpline },
   { to: "/scenarios", label: "Defence scenarios", icon: Scale },
   { to: "/exercises", label: "Tabletop exercises", icon: Users },
+  { to: "/quantum", label: "Quantum readiness", icon: Atom },
   { to: "/blog", label: "Blog", icon: BookOpenText },
   { to: "/sources", label: "Sources", icon: DatabaseZap },
 ];

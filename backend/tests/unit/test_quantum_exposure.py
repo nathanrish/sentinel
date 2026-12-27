@@ -28,6 +28,9 @@ from sentinel.quantum.domain import Exposure, Purpose, classify
         "RSAES-OAEP",
         "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
         "ecdh-sha2-nistp256",
+        "RS256",
+        "PS512",
+        "ES256K",
         "RSA with something new",
     ],
 )
@@ -42,6 +45,7 @@ def test_factoring_and_discrete_logarithms_are_vulnerable(name: str) -> None:
         "AES-256",
         "AES-256-GCM",
         "AES128",
+        "AES-256-KWP",
         "SHA-384",
         "SHA-256",
         "sha512",
@@ -61,7 +65,21 @@ def test_symmetric_algorithms_are_not_flagged(name: str) -> None:
 
 @pytest.mark.case("Q3-01.3")
 @pytest.mark.parametrize(
-    "name", ["", "  ", "-", "FooCipher", "AES-Foo", "ML-KEM-9000X", "DHCP", "design", "256", "GCM", "MODES"]
+    "name",
+    [
+        "",
+        "  ",
+        "-",
+        "FooCipher",
+        "AES-Foo",
+        "ML-KEM-9000X",
+        "DHCP",
+        "design",
+        "256",
+        "GCM",
+        "MODES",
+        "hybrid KEM",
+    ],
 )
 def test_what_is_not_understood_is_unknown(name: str) -> None:
     assert classify(name).exposure is Exposure.UNKNOWN
@@ -83,6 +101,8 @@ def test_the_part_that_is_not_understood_is_named() -> None:
         ("SLH-DSA-SHAKE-256f", Exposure.RESISTANT),
         ("X25519MLKEM768", Exposure.HYBRID),
         ("SecP256r1MLKEM768", Exposure.HYBRID),
+        ("P256+ML-KEM-768 Hybrid KEM", Exposure.HYBRID),
+        ("SPHINCS+-SHA2-128f", Exposure.UNSTANDARDISED),
         ("ML-DSA-65-RSA3072-PSS", Exposure.HYBRID),
         # The key exchange is safe, but the signature is not.
         ("ML-KEM-768 with ECDSA", Exposure.VULNERABLE),

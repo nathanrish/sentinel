@@ -17,6 +17,7 @@ describe("application shell", () => {
       "KEV forecast",
       "Defence scenarios",
       "Tabletop exercises",
+      "Quantum readiness",
       "Blog",
       "Sources",
     ]);

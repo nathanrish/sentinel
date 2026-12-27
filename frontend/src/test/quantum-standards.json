@@ -1,0 +1,120 @@
+{
+  "checked_on": "2026-12-27",
+  "standards": [
+    {
+      "id": "FIPS 203",
+      "algorithm": "ML-KEM",
+      "title": "Module-Lattice-Based Key-Encapsulation Mechanism Standard",
+      "purpose": "key_establishment",
+      "status": "final",
+      "authority": "NIST",
+      "url": "https://csrc.nist.gov/pubs/fips/203/final",
+      "published_on": "2024-08-13"
+    },
+    {
+      "id": "FIPS 204",
+      "algorithm": "ML-DSA",
+      "title": "Module-Lattice-Based Digital Signature Standard",
+      "purpose": "signature",
+      "status": "final",
+      "authority": "NIST",
+      "url": "https://csrc.nist.gov/pubs/fips/204/final",
+      "published_on": "2024-08-13"
+    },
+    {
+      "id": "FIPS 205",
+      "algorithm": "SLH-DSA",
+      "title": "Stateless Hash-Based Digital Signature Standard",
+      "purpose": "signature",
+      "status": "final",
+      "authority": "NIST",
+      "url": "https://csrc.nist.gov/pubs/fips/205/final",
+      "published_on": "2024-08-13"
+    },
+    {
+      "id": "FIPS 206",
+      "algorithm": "FN-DSA",
+      "title": "A signature standard derived from FALCON",
+      "purpose": "signature",
+      "status": "in_development",
+      "authority": "NIST",
+      "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+      "published_on": null
+    },
+    {
+      "id": "HQC",
+      "algorithm": "HQC",
+      "title": "A second way to establish keys, as an alternative to ML-KEM",
+      "purpose": "key_establishment",
+      "status": "in_development",
+      "authority": "NIST",
+      "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+      "published_on": null
+    }
+  ],
+  "deadlines": [
+    {
+      "id": "eu-start",
+      "by": "2026-12-31",
+      "statement": "All member states should have started their transition.",
+      "binds": "EU member states, as a recommendation",
+      "authority": "European Commission",
+      "source": "Coordinated implementation roadmap of the NIS Cooperation Group",
+      "url": "https://digital-strategy.ec.europa.eu/en/news/eu-reinforces-its-cybersecurity-post-quantum-cryptography"
+    },
+    {
+      "id": "us-nss-new",
+      "by": "2027-01-01",
+      "statement": "New acquisitions must support the algorithms of CNSA 2.0, unless otherwise noted.",
+      "binds": "Owners and suppliers of US national security systems",
+      "authority": "NSA",
+      "source": "CNSA 2.0 and Quantum Computing FAQ, version 2.1",
+      "url": "https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF"
+    },
+    {
+      "id": "nist-deprecated",
+      "by": "2030-12-31",
+      "statement": "RSA, ECDSA, EdDSA, Diffie-Hellman and ECDH are deprecated after 2030: whoever still uses them accepts a risk.",
+      "binds": "US federal agencies, and everyone who follows NIST's standards",
+      "authority": "NIST",
+      "source": "IR 8547",
+      "url": "https://csrc.nist.gov/pubs/ir/8547/final"
+    },
+    {
+      "id": "eu-critical",
+      "by": "2030-12-31",
+      "statement": "Critical infrastructures should have moved as soon as possible, and by the end of 2030 at the latest.",
+      "binds": "Critical infrastructures in the EU, as a recommendation",
+      "authority": "European Commission",
+      "source": "Coordinated implementation roadmap of the NIS Cooperation Group",
+      "url": "https://digital-strategy.ec.europa.eu/en/news/eu-reinforces-its-cybersecurity-post-quantum-cryptography"
+    },
+    {
+      "id": "us-key-establishment",
+      "by": "2030-12-31",
+      "statement": "Key establishment uses post-quantum cryptography.",
+      "binds": "US federal agencies, for high value assets and high impact systems",
+      "authority": "President of the United States",
+      "source": "Executive Order 14412, section 4(b)",
+      "url": "https://www.federalregister.gov/documents/2026/06/25/2026-12909/securing-the-nation-against-advanced-cryptographic-attacks"
+    },
+    {
+      "id": "us-signatures",
+      "by": "2031-12-31",
+      "statement": "Digital signatures use post-quantum cryptography.",
+      "binds": "US federal agencies, for high value assets and high impact systems",
+      "authority": "President of the United States",
+      "source": "Executive Order 14412, section 4(b)",
+      "url": "https://www.federalregister.gov/documents/2026/06/25/2026-12909/securing-the-nation-against-advanced-cryptographic-attacks"
+    },
+    {
+      "id": "nist-disallowed",
+      "by": "2035-12-31",
+      "statement": "RSA, ECDSA, EdDSA, Diffie-Hellman and ECDH are disallowed after 2035.",
+      "binds": "US federal agencies, and everyone who follows NIST's standards",
+      "authority": "NIST",
+      "source": "IR 8547",
+      "url": "https://csrc.nist.gov/pubs/ir/8547/final"
+    }
+  ]
+}

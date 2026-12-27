@@ -3,7 +3,7 @@
 Gate: one real inventory yields a prioritised plan, with unknowns shown as unknown.
 
 ### Q1-01 Cryptographic inventory
-**Status:** Planned
+**Status:** Done
 
 As a security architect, I want to import what cryptography we use, so that I know our exposure.
 
@@ -12,9 +12,11 @@ As a security architect, I want to import what cryptography we use, so that I kn
 | Q1-01.1 | contract | Given a CycloneDX cryptographic bill of materials, when imported, then algorithms, protocols and certificates map correctly |
 | Q1-01.2 | integration | Given a field that is absent, when saved, then it is unknown and lowers completeness |
 | Q1-01.3 | integration | Given an asset with no authorisation record, when imported, then it is refused |
+| Q1-01.4 | integration | Given an imported inventory, when a viewer or a stranger asks for it or for its plan, then it is refused |
+| Q1-01.5 | integration | Given an imported inventory, when anything tries to change or delete it, then the database refuses |
 
 ### Q2-01 Standards catalogue
-**Status:** In progress
+**Status:** Done
 
 As a security architect, I want current standards tracked, so that advice has an authority.
 
@@ -35,9 +37,11 @@ As a security architect, I want vulnerable public-key use identified, so that it
 | Q3-01.2 | unit | Given AES-256 or SHA-384, when classified, then it is not flagged for replacement |
 | Q3-01.3 | unit | Given an unknown algorithm, when classified, then it is unknown and not safe |
 | Q3-01.4 | unit | Given a hybrid, an algorithm without a finished standard or one that is weak today, when classified, then each is told apart |
+| Q3-01.5 | ui | Given names that a user enters, when shown, then each says what it means, and none is called safe |
+| Q3-01.6 | ui | Given names in the address, when it opens, then the same names are shown |
 
 ### Q4-01 Lifetime planning
-**Status:** Planned
+**Status:** In progress
 
 As a security architect, I want data lifetime weighed against migration time, so that long-lived data goes first.
 
@@ -47,7 +51,7 @@ As a security architect, I want data lifetime weighed against migration time, so
 | Q4-01.2 | ui | Given a result, when shown, then its assumptions can be edited and it says it does not predict quantum computers |
 
 ### Q5-01 Migration plan
-**Status:** Planned
+**Status:** Done
 
 As a security architect, I want ordered workstreams, so that dependencies do not block us.
 
@@ -55,3 +59,5 @@ As a security architect, I want ordered workstreams, so that dependencies do not
 | --- | --- | --- |
 | Q5-01.1 | unit | Given dependent components, when planned, then no step comes before one it needs |
 | Q5-01.2 | unit | Given a dependency cycle, when planned, then the cycle is reported |
+| Q5-01.3 | integration | Given an inventory with systems that say nothing about their cryptography, when planned, then they are listed as unknown beside the steps |
+| Q5-01.4 | unit | Given an exposed algorithm that the inventory ties to no system, when planned, then it is listed as not covered by a step |
