@@ -65,6 +65,17 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | `verify` | Checks that every stored payload is there and intact |
 | `backtest <file>` | Tests the model on a KEV catalogue file |
 
+## Research
+
+`uv run sentinel-research <command>` trains and tests models outside the application, without a database
+([ADR-032](../adr/032-research-outside-the-application.md)):
+
+| Command | Does |
+| --- | --- |
+| `download <directory> --last <day>` | Gets the daily archives since July 2023, about 4.5 GB, and the KEV catalogue |
+| `build <directory> <dataset> --last <day>` | Builds the dataset of KEV within 30 days. Takes a few minutes |
+| `test <dataset>` | Runs the declared test and prints every figure as JSON. Takes about 20 minutes |
+
 ## Settings
 
 | Variable | Default | Meaning |

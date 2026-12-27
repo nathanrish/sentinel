@@ -46,3 +46,12 @@ def test_impossible_score_is_rejected_and_reported(value: str) -> None:
 def test_other_content_is_refused(content: bytes, error: type[Exception]) -> None:
     with pytest.raises(error):
         parse_file(content)
+
+
+def test_file_in_two_gzip_members_is_read_whole() -> None:
+    """The files of 2023 were written this way."""
+    header, rest = RECORDED.read_bytes().split(b"\n", 1)
+
+    file = parse_file(gzip.compress(header + b"\n") + gzip.compress(rest))
+
+    assert file == parse_file(gzip.compress(RECORDED.read_bytes()))
