@@ -2,6 +2,8 @@ import { Route, Routes } from "react-router";
 import { Layout } from "./components/Layout";
 import { AttackObjectPage } from "./pages/AttackObjectPage";
 import { AttackPage } from "./pages/AttackPage";
+import { BlogPage } from "./pages/BlogPage";
+import { BlogPostPage } from "./pages/BlogPostPage";
 import { CertificatesPage } from "./pages/CertificatesPage";
 import { ExercisesPage } from "./pages/ExercisesPage";
 import { ForecastPage } from "./pages/ForecastPage";
@@ -37,6 +39,8 @@ export function App() {
         <Route path="quantum" element={<QuantumPage />} />
         <Route path="quantum/inventories" element={<InventoriesPage />} />
         <Route path="quantum/inventories/:inventoryId" element={<InventoryPage />} />
+        <Route path="blog" element={<BlogPage />} />
+        <Route path="blog/:slug" element={<BlogPostPage />} />
         <Route path="sources" element={<SourcesPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
