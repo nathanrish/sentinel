@@ -30,7 +30,7 @@ export interface TableData {
 
 interface ChartPanelProps extends Omit<PanelProps, "action"> {
   /** What is counted, over which period, in which unit, and who says so. */
-  basis: string;
+  basis: ReactNode;
   table: TableData;
   /** Why there is nothing to draw, if there is nothing. */
   empty?: string | false;

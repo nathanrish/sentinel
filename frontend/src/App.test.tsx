@@ -18,6 +18,7 @@ describe("application shell", () => {
       "Defence scenarios",
       "Tabletop exercises",
       "Quantum readiness",
+      "Blog",
       "Sources",
     ]);
     for (const link of links) {
