@@ -3,7 +3,7 @@
 Gate: each result lists its assumptions and shows how far it moves when they change.
 
 ### C1-01 Assumption register
-**Status:** In progress
+**Status:** Done
 
 As an analyst, I want assumptions recorded, so that a scenario can be challenged.
 

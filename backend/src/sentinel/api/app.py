@@ -17,6 +17,7 @@ from sentinel.api.routes import (
     graph,
     health,
     overview,
+    scenarios,
     sign_in,
     sources,
     vendors,
@@ -82,6 +83,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         graph,
         certificates,
         forecasts,
+        scenarios,
     ):
         app.include_router(module.router, prefix=API_PREFIX)
     return app

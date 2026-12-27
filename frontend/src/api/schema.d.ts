@@ -335,6 +335,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/scenarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Scenarios
+         * @description List the latest version of each scenario, newest first.
+         */
+        get: operations["list_scenarios_api_v1_scenarios_get"];
+        put?: never;
+        /**
+         * Save Scenario
+         * @description Save a new scenario as version 1.
+         */
+        post: operations["save_scenario_api_v1_scenarios_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scenarios/example": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Example
+         * @description Show a made-up scenario and its result. It describes no real organisation.
+         */
+        get: operations["get_example_api_v1_scenarios_example_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scenarios/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan Draft
+         * @description Find the best measures for a scenario without saving it.
+         */
+        post: operations["plan_draft_api_v1_scenarios_plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scenarios/{scenario_id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Versions
+         * @description List every version of a scenario, newest first.
+         */
+        get: operations["list_versions_api_v1_scenarios__scenario_id__versions_get"];
+        put?: never;
+        /**
+         * Save Version
+         * @description Save a changed scenario as its next version. Earlier versions stay as they are.
+         */
+        post: operations["save_version_api_v1_scenarios__scenario_id__versions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/session": {
         parameters: {
             query?: never;
@@ -699,6 +787,39 @@ export interface components {
          * @enum {string}
          */
         AlertCondition: "never_succeeded" | "stale" | "failing";
+        /** AmountRange */
+        AmountRange: {
+            /** High */
+            high: number;
+            /** Likely */
+            likely: number;
+            /** Low */
+            low: number;
+        };
+        /** Assumption */
+        Assumption: {
+            /** Basis */
+            basis: string;
+            /** Id */
+            id: string;
+            /** Statement */
+            statement: string;
+        };
+        /**
+         * AssumptionShift
+         * @description What happens if everything that rests on one assumption is at one end of its range.
+         */
+        AssumptionShift: {
+            /** Assumption */
+            assumption: string;
+            best: components["schemas"]["DefencePlan"] | null;
+            end: components["schemas"]["End"];
+            kept: components["schemas"]["DefencePlan"];
+            /** Kept Breaks */
+            kept_breaks: components["schemas"]["ScenarioLimit"][];
+            /** Regret */
+            regret: number | null;
+        };
         /** AttackDetail */
         AttackDetail: {
             /** Aliases */
@@ -989,6 +1110,37 @@ export interface components {
             /** Weaknesses */
             weaknesses: components["schemas"]["WeaknessClaim"][];
         };
+        /** DefencePlan */
+        DefencePlan: {
+            /** Cost */
+            cost: number;
+            /** Loss */
+            loss: number;
+            /** Loss By Threat */
+            loss_by_threat: {
+                [key: string]: number;
+            };
+            /** Measures */
+            measures: string[];
+        };
+        /**
+         * Effect
+         * @description An arrow of the causal graph: the measure takes this share off the loss of the threat.
+         */
+        Effect: {
+            /** Assumption */
+            assumption: string;
+            /** Measure */
+            measure: string;
+            reduction: components["schemas"]["ShareRange"];
+            /** Threat */
+            threat: string;
+        };
+        /**
+         * End
+         * @enum {string}
+         */
+        End: "low" | "likely" | "high";
         /**
          * EpssEstimate
          * @description FIRST's estimate of the probability that a CVE is exploited within 30 days.
@@ -1371,6 +1523,26 @@ export interface components {
              */
             week_start: string;
         };
+        /**
+         * LimitKind
+         * @enum {string}
+         */
+        LimitKind: "budget" | "required" | "exclusive" | "least_reduction";
+        /** Limits */
+        Limits: {
+            /** Budget */
+            budget?: number | null;
+            /**
+             * Exclusive
+             * @default []
+             */
+            exclusive: string[][];
+            /**
+             * Required
+             * @default []
+             */
+            required: string[];
+        };
         /** LinkEnd */
         LinkEnd: {
             /** Key */
@@ -1401,6 +1573,21 @@ export interface components {
             /** Tactics */
             tactics: string[];
         };
+        /** Measure */
+        Measure: {
+            /** Cost */
+            cost: number;
+            /** Id */
+            id: string;
+            kind: components["schemas"]["MeasureKind"];
+            /** Name */
+            name: string;
+        };
+        /**
+         * MeasureKind
+         * @enum {string}
+         */
+        MeasureKind: "patching" | "segmentation" | "monitoring" | "other";
         /** MemberOut */
         MemberOut: {
             /** Email */
@@ -1446,6 +1633,20 @@ export interface components {
             relation: components["schemas"]["Relation"];
             start: components["schemas"]["LinkEnd"];
             verdict: components["schemas"]["Verdict"];
+        };
+        /** NewScenario */
+        NewScenario: {
+            /** Reason */
+            reason: string;
+            scenario: components["schemas"]["Scenario"];
+        };
+        /** NewScenarioVersion */
+        NewScenarioVersion: {
+            /** Based On */
+            based_on: number;
+            /** Reason */
+            reason: string;
+            scenario: components["schemas"]["Scenario"];
         };
         /**
          * NodeType
@@ -1608,6 +1809,84 @@ export interface components {
          * @enum {string}
          */
         RunStatus: "running" | "succeeded" | "failed";
+        /** Scenario */
+        Scenario: {
+            /** Assumptions */
+            assumptions: components["schemas"]["Assumption"][];
+            /** Cost Unit */
+            cost_unit: string;
+            /** Effects */
+            effects: components["schemas"]["Effect"][];
+            /**
+             * @default {
+             *       "exclusive": [],
+             *       "required": []
+             *     }
+             */
+            limits: components["schemas"]["Limits"];
+            /** Loss Unit */
+            loss_unit: string;
+            /** Measures */
+            measures: components["schemas"]["Measure"][];
+            /** Question */
+            question: string;
+            /** Threats */
+            threats: components["schemas"]["Threat"][];
+            /** Title */
+            title: string;
+        };
+        /** ScenarioExample */
+        ScenarioExample: {
+            result: components["schemas"]["ScenarioResult"];
+            scenario: components["schemas"]["Scenario"];
+        };
+        /** ScenarioLimit */
+        ScenarioLimit: {
+            /** About */
+            about: string[];
+            kind: components["schemas"]["LimitKind"];
+        };
+        /** ScenarioResult */
+        ScenarioResult: {
+            /** Alone */
+            alone: components["schemas"]["DefencePlan"][];
+            /** Assumptions */
+            assumptions: components["schemas"]["Assumption"][];
+            best: components["schemas"]["DefencePlan"] | null;
+            /** Conflict */
+            conflict: components["schemas"]["ScenarioLimit"][];
+            /**
+             * Kind
+             * @default scenario
+             * @constant
+             */
+            kind: "scenario";
+            /** Model Assumptions */
+            model_assumptions: string[];
+            /** Shifts */
+            shifts: components["schemas"]["AssumptionShift"][];
+            without_measures: components["schemas"]["DefencePlan"];
+        };
+        /** ScenarioVersion */
+        ScenarioVersion: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Author */
+            author: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reason */
+            reason: string;
+            scenario: components["schemas"]["Scenario"];
+            /** Version */
+            version: number;
+        };
         /** Score */
         Score: {
             /** Provider */
@@ -1636,6 +1915,15 @@ export interface components {
             /** Count */
             count: number;
             severity: components["schemas"]["Severity"] | null;
+        };
+        /** ShareRange */
+        ShareRange: {
+            /** High */
+            high: number;
+            /** Likely */
+            likely: number;
+            /** Low */
+            low: number;
         };
         /** SourceStatus */
         SourceStatus: {
@@ -1709,6 +1997,18 @@ export interface components {
          * @enum {string}
          */
         TechniqueClaimType: "exploitation_technique" | "primary_impact" | "secondary_impact";
+        /** Threat */
+        Threat: {
+            /** Assumption */
+            assumption: string;
+            /** Id */
+            id: string;
+            /** Least Reduction */
+            least_reduction?: number | null;
+            loss: components["schemas"]["AmountRange"];
+            /** Name */
+            name: string;
+        };
         /** TrackRecord */
         TrackRecord: {
             /** Coverage */
@@ -2487,6 +2787,295 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_scenarios_api_v1_scenarios_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioVersion"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    save_scenario_api_v1_scenarios_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewScenario"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioVersion"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_example_api_v1_scenarios_example_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioExample"];
+                };
+            };
+        };
+    };
+    plan_draft_api_v1_scenarios_plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Scenario"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_versions_api_v1_scenarios__scenario_id__versions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scenario_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioVersion"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_version_api_v1_scenarios__scenario_id__versions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scenario_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewScenarioVersion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioVersion"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

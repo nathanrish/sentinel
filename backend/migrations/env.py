@@ -7,7 +7,8 @@ import sentinel.forecasting.models
 import sentinel.intelligence.link_reviews
 import sentinel.intelligence.models
 import sentinel.intelligence.overview
-import sentinel.provenance.models  # noqa: F401
+import sentinel.provenance.models
+import sentinel.scenarios.store  # noqa: F401
 from sentinel.platform.config import Settings
 from sentinel.platform.db import Base, build_engine, grant_reader_role
 

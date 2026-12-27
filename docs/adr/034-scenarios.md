@@ -18,11 +18,11 @@ from people. The gate asks that each result lists its assumptions and shows how 
 - The planner tries **every combination** of up to 12 measures and returns the one that leaves the least loss within the
   limits: budget, required measures, measures that exclude each other, and a least reduction for a threat. Among equal
   ones it takes the cheapest.
-- If no combination fits, it names a **smallest set of limits that contradict each other**.
+- If no combination fits, it names **limits that contradict each other**, from which none can be left out.
 - For each assumption, all its ranges go to their low and then to their high end. The result says whether another plan
-  would be better then, and how much is lost by keeping the first one.
+  would be better then, how much is lost by keeping the first one, and which limits that one would break.
 - A saved scenario is a version that the database refuses to change. Any change makes the next version.
-- Reading a scenario needs an account and changing one needs the role analyst, because it can reveal the plans of an
+- A made-up example and its result are open to everyone. Reading a scenario needs an account and changing one needs the role analyst, because it can reveal the plans of an
   organisation.
 
 ## Consequences

@@ -253,6 +253,118 @@
         "title": "AlertCondition",
         "type": "string"
       },
+      "AmountRange": {
+        "additionalProperties": false,
+        "properties": {
+          "high": {
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "High",
+            "type": "number"
+          },
+          "likely": {
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Likely",
+            "type": "number"
+          },
+          "low": {
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Low",
+            "type": "number"
+          }
+        },
+        "required": [
+          "low",
+          "likely",
+          "high"
+        ],
+        "title": "AmountRange",
+        "type": "object"
+      },
+      "Assumption": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Basis",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "statement": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "statement",
+          "basis"
+        ],
+        "title": "Assumption",
+        "type": "object"
+      },
+      "AssumptionShift": {
+        "description": "What happens if everything that rests on one assumption is at one end of its range.",
+        "properties": {
+          "assumption": {
+            "title": "Assumption",
+            "type": "string"
+          },
+          "best": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DefencePlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "end": {
+            "$ref": "#/components/schemas/End"
+          },
+          "kept": {
+            "$ref": "#/components/schemas/DefencePlan"
+          },
+          "kept_breaks": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioLimit"
+            },
+            "title": "Kept Breaks",
+            "type": "array"
+          },
+          "regret": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regret"
+          }
+        },
+        "required": [
+          "assumption",
+          "end",
+          "kept",
+          "kept_breaks",
+          "best",
+          "regret"
+        ],
+        "title": "AssumptionShift",
+        "type": "object"
+      },
       "AttackDetail": {
         "properties": {
           "aliases": {
@@ -1042,6 +1154,81 @@
         ],
         "title": "CveDetail",
         "type": "object"
+      },
+      "DefencePlan": {
+        "properties": {
+          "cost": {
+            "title": "Cost",
+            "type": "number"
+          },
+          "loss": {
+            "title": "Loss",
+            "type": "number"
+          },
+          "loss_by_threat": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Loss By Threat",
+            "type": "object"
+          },
+          "measures": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Measures",
+            "type": "array"
+          }
+        },
+        "required": [
+          "measures",
+          "cost",
+          "loss",
+          "loss_by_threat"
+        ],
+        "title": "DefencePlan",
+        "type": "object"
+      },
+      "Effect": {
+        "additionalProperties": false,
+        "description": "An arrow of the causal graph: the measure takes this share off the loss of the threat.",
+        "properties": {
+          "assumption": {
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+            "title": "Assumption",
+            "type": "string"
+          },
+          "measure": {
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+            "title": "Measure",
+            "type": "string"
+          },
+          "reduction": {
+            "$ref": "#/components/schemas/ShareRange"
+          },
+          "threat": {
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+            "title": "Threat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "measure",
+          "threat",
+          "reduction",
+          "assumption"
+        ],
+        "title": "Effect",
+        "type": "object"
+      },
+      "End": {
+        "enum": [
+          "low",
+          "likely",
+          "high"
+        ],
+        "title": "End",
+        "type": "string"
       },
       "EpssEstimate": {
         "description": "FIRST's estimate of the probability that a CVE is exploited within 30 days.",
@@ -2003,6 +2190,61 @@
         "title": "LandscapeWeek",
         "type": "object"
       },
+      "LimitKind": {
+        "enum": [
+          "budget",
+          "required",
+          "exclusive",
+          "least_reduction"
+        ],
+        "title": "LimitKind",
+        "type": "string"
+      },
+      "Limits": {
+        "additionalProperties": false,
+        "properties": {
+          "budget": {
+            "anyOf": [
+              {
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget"
+          },
+          "exclusive": {
+            "default": [],
+            "items": {
+              "items": {
+                "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+                "type": "string"
+              },
+              "maxItems": 12,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 12,
+            "title": "Exclusive",
+            "type": "array"
+          },
+          "required": {
+            "default": [],
+            "items": {
+              "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Required",
+            "type": "array"
+          }
+        },
+        "title": "Limits",
+        "type": "object"
+      },
       "LinkEnd": {
         "properties": {
           "key": {
@@ -2079,6 +2321,49 @@
         ],
         "title": "MatrixTechnique",
         "type": "object"
+      },
+      "Measure": {
+        "additionalProperties": false,
+        "properties": {
+          "cost": {
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Cost",
+            "type": "number"
+          },
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MeasureKind"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "cost"
+        ],
+        "title": "Measure",
+        "type": "object"
+      },
+      "MeasureKind": {
+        "enum": [
+          "patching",
+          "segmentation",
+          "monitoring",
+          "other"
+        ],
+        "title": "MeasureKind",
+        "type": "string"
       },
       "MemberOut": {
         "properties": {
@@ -2201,6 +2486,51 @@
           "reason"
         ],
         "title": "NewReview",
+        "type": "object"
+      },
+      "NewScenario": {
+        "properties": {
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/Scenario"
+          }
+        },
+        "required": [
+          "reason",
+          "scenario"
+        ],
+        "title": "NewScenario",
+        "type": "object"
+      },
+      "NewScenarioVersion": {
+        "properties": {
+          "based_on": {
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Based On",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/Scenario"
+          }
+        },
+        "required": [
+          "reason",
+          "scenario",
+          "based_on"
+        ],
+        "title": "NewScenarioVersion",
         "type": "object"
       },
       "NodeType": {
@@ -2676,6 +3006,232 @@
         "title": "RunStatus",
         "type": "string"
       },
+      "Scenario": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "maxItems": 20,
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "cost_unit": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Cost Unit",
+            "type": "string"
+          },
+          "effects": {
+            "items": {
+              "$ref": "#/components/schemas/Effect"
+            },
+            "maxItems": 120,
+            "title": "Effects",
+            "type": "array"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits",
+            "default": {
+              "exclusive": [],
+              "required": []
+            }
+          },
+          "loss_unit": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Loss Unit",
+            "type": "string"
+          },
+          "measures": {
+            "items": {
+              "$ref": "#/components/schemas/Measure"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Measures",
+            "type": "array"
+          },
+          "question": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "threats": {
+            "items": {
+              "$ref": "#/components/schemas/Threat"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Threats",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "question",
+          "loss_unit",
+          "cost_unit",
+          "assumptions",
+          "threats",
+          "measures",
+          "effects"
+        ],
+        "title": "Scenario",
+        "type": "object"
+      },
+      "ScenarioExample": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/ScenarioResult"
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/Scenario"
+          }
+        },
+        "required": [
+          "scenario",
+          "result"
+        ],
+        "title": "ScenarioExample",
+        "type": "object"
+      },
+      "ScenarioLimit": {
+        "properties": {
+          "about": {
+            "items": {
+              "type": "string"
+            },
+            "title": "About",
+            "type": "array"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/LimitKind"
+          }
+        },
+        "required": [
+          "kind",
+          "about"
+        ],
+        "title": "ScenarioLimit",
+        "type": "object"
+      },
+      "ScenarioResult": {
+        "properties": {
+          "alone": {
+            "items": {
+              "$ref": "#/components/schemas/DefencePlan"
+            },
+            "title": "Alone",
+            "type": "array"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "best": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DefencePlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "conflict": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioLimit"
+            },
+            "title": "Conflict",
+            "type": "array"
+          },
+          "kind": {
+            "const": "scenario",
+            "default": "scenario",
+            "title": "Kind",
+            "type": "string"
+          },
+          "model_assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Model Assumptions",
+            "type": "array"
+          },
+          "shifts": {
+            "items": {
+              "$ref": "#/components/schemas/AssumptionShift"
+            },
+            "title": "Shifts",
+            "type": "array"
+          },
+          "without_measures": {
+            "$ref": "#/components/schemas/DefencePlan"
+          }
+        },
+        "required": [
+          "assumptions",
+          "model_assumptions",
+          "without_measures",
+          "alone",
+          "best",
+          "conflict",
+          "shifts"
+        ],
+        "title": "ScenarioResult",
+        "type": "object"
+      },
+      "ScenarioVersion": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/Scenario"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "reason",
+          "author",
+          "at",
+          "scenario"
+        ],
+        "title": "ScenarioVersion",
+        "type": "object"
+      },
       "Score": {
         "properties": {
           "provider": {
@@ -2758,6 +3314,36 @@
           "count"
         ],
         "title": "SeverityCount",
+        "type": "object"
+      },
+      "ShareRange": {
+        "additionalProperties": false,
+        "properties": {
+          "high": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "High",
+            "type": "number"
+          },
+          "likely": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Likely",
+            "type": "number"
+          },
+          "low": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Low",
+            "type": "number"
+          }
+        },
+        "required": [
+          "low",
+          "likely",
+          "high"
+        ],
+        "title": "ShareRange",
         "type": "object"
       },
       "SourceStatus": {
@@ -2981,6 +3567,51 @@
         ],
         "title": "TechniqueClaimType",
         "type": "string"
+      },
+      "Threat": {
+        "additionalProperties": false,
+        "properties": {
+          "assumption": {
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+            "title": "Assumption",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "least_reduction": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Least Reduction"
+          },
+          "loss": {
+            "$ref": "#/components/schemas/AmountRange"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "loss",
+          "assumption"
+        ],
+        "title": "Threat",
+        "type": "object"
       },
       "TrackRecord": {
         "properties": {
@@ -4550,6 +5181,366 @@
         "summary": "Get Ready",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/scenarios": {
+      "get": {
+        "description": "List the latest version of each scenario, newest first.",
+        "operationId": "list_scenarios_api_v1_scenarios_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScenarioVersion"
+                  },
+                  "title": "Response List Scenarios Api V1 Scenarios Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "summary": "List Scenarios",
+        "tags": [
+          "scenarios"
+        ]
+      },
+      "post": {
+        "description": "Save a new scenario as version 1.",
+        "operationId": "save_scenario_api_v1_scenarios_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewScenario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioVersion"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Scenario",
+        "tags": [
+          "scenarios"
+        ]
+      }
+    },
+    "/api/v1/scenarios/example": {
+      "get": {
+        "description": "Show a made-up scenario and its result. It describes no real organisation.",
+        "operationId": "get_example_api_v1_scenarios_example_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioExample"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Example",
+        "tags": [
+          "scenarios"
+        ]
+      }
+    },
+    "/api/v1/scenarios/plan": {
+      "post": {
+        "description": "Find the best measures for a scenario without saving it.",
+        "operationId": "plan_draft_api_v1_scenarios_plan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Scenario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plan Draft",
+        "tags": [
+          "scenarios"
+        ]
+      }
+    },
+    "/api/v1/scenarios/{scenario_id}/versions": {
+      "get": {
+        "description": "List every version of a scenario, newest first.",
+        "operationId": "list_versions_api_v1_scenarios__scenario_id__versions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scenario_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Scenario Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScenarioVersion"
+                  },
+                  "title": "Response List Versions Api V1 Scenarios  Scenario Id  Versions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Versions",
+        "tags": [
+          "scenarios"
+        ]
+      },
+      "post": {
+        "description": "Save a changed scenario as its next version. Earlier versions stay as they are.",
+        "operationId": "save_version_api_v1_scenarios__scenario_id__versions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scenario_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Scenario Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewScenarioVersion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioVersion"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Version",
+        "tags": [
+          "scenarios"
         ]
       }
     },
