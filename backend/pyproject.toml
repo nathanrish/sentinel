@@ -25,7 +25,7 @@ sentinel-research = "sentinel.research.cli:main"
 [dependency-groups]
 dev = ["import-linter", "mypy", "pip-licenses", "pytest", "pytest-cov", "ruff"]
 # Trains and tests models (ADR-032). The application must run without it.
-research = ["numpy>=2.4,<3", "scikit-learn>=1.10,<2", "threadpoolctl>=3.6,<4"]
+research = ["numpy>=2.4,<3", "scikit-learn>=1.10,<2", "scipy>=1.16,<2", "threadpoolctl>=3.6,<4"]
 
 [tool.uv]
 default-groups = ["dev", "research"]
@@ -59,7 +59,7 @@ packages = ["sentinel"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["apscheduler.*", "sklearn.*", "threadpoolctl"]
+module = ["apscheduler.*", "scipy.*", "sklearn.*", "threadpoolctl"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
@@ -93,4 +93,4 @@ forbidden_modules = ["sqlalchemy", "fastapi", "httpx2", "psycopg", "apscheduler"
 name = "The application runs without the research packages"
 type = "forbidden"
 source_modules = ["sentinel.api", "sentinel.worker", "sentinel.ingestion", "sentinel.forecasting", "sentinel.intelligence", "sentinel.provenance", "sentinel.accounts", "sentinel.platform"]
-forbidden_modules = ["numpy", "sklearn"]
+forbidden_modules = ["numpy", "scipy", "sklearn"]

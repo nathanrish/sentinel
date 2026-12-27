@@ -11,13 +11,14 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from sentinel.ingestion.adapters.kev import parse_kev
+from sentinel.ingestion.adapters.kev import parse_kev, read_catalogue_file
 from sentinel.ingestion.fetching import Fetcher, build_http_client
 from sentinel.ingestion.new_cves import ListedInKev
 from sentinel.intelligence.new_cves import DAY
 from sentinel.platform.config import KEV_FEED_URL
 from sentinel.research import dataset, experiment
 from sentinel.research.archives import Archives
+from sentinel.research.hawkes_trial import run_trial
 from sentinel.research.models import complete_days, export_logistic
 
 FIRST_DAY = date(2023, 7, 1)
@@ -42,6 +43,8 @@ def main(arguments: Sequence[str] | None = None) -> int:
     export = commands.add_parser("export", help="train the logistic regression for the application")
     export.add_argument("dataset", type=Path)
     export.add_argument("version", help="a new name, such as kev-30d-logistic/2")
+    trigger = commands.add_parser("hawkes", help="test whether KEV additions trigger each other")
+    trigger.add_argument("catalogue", type=Path, help="the JSON file, which may be compressed with gzip")
     options = parser.parse_args(arguments)
     match options.command:
         case "download":
@@ -50,6 +53,9 @@ def main(arguments: Sequence[str] | None = None) -> int:
             _print(_build(options.archives, options.first, options.last, options.dataset))
         case "export":
             _print(_export(options.dataset, options.version))
+        case "hawkes":
+            payload, released_on = read_catalogue_file(options.catalogue)
+            _print(run_trial([record.value.date_added for record in payload.records], released_on))
         case _:
             _print(_test(options.dataset))
     return 0
