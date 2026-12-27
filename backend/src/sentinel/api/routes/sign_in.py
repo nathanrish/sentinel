@@ -21,7 +21,9 @@ router = APIRouter(prefix="/sign-in", tags=["accounts"])
 CALLBACK_PATH = "/api/v1/sign-in/google"
 _ATTEMPT_COOKIE = "__Host-sentinel-sign-in"
 _ATTEMPT_SECONDS = 600
-_FAILED = "/?sign-in=failed"
+# The front page is for visitors. Whoever signs in wants to work.
+_START = "/command-center"
+_FAILED = f"{_START}?sign-in=failed"
 
 
 def _google(request: Request) -> GoogleClient:
@@ -80,7 +82,7 @@ def finish(
     if account_id is None:
         logger.warning("sign-in refused", extra={"reason": "The account is disabled."})
         return _redirect(_FAILED)
-    response = _redirect("/")
+    response = _redirect(_START)
     response.set_cookie(
         SESSION_COOKIE,
         service.start_session(writer, account_id, now),

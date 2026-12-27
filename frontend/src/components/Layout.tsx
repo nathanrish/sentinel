@@ -12,13 +12,13 @@ import {
   Waypoints,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { Account } from "./Account";
 import { Logo } from "./Logo";
 import { SearchPalette } from "./SearchPalette";
 
 export const LINKS = [
-  { to: "/", label: "Command center", icon: Radar },
+  { to: "/command-center", label: "Command center", icon: Radar },
   { to: "/vulnerabilities", label: "Vulnerabilities", icon: Crosshair },
   { to: "/attack", label: "ATT&CK", icon: Grid3x3 },
   { to: "/graph", label: "Graph", icon: Waypoints },
@@ -60,10 +60,14 @@ export function Layout() {
       </a>
       <header className="border-line max-lg:border-b lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-r lg:px-3 lg:py-6">
         <div className="flex items-center justify-between gap-4 px-5 pt-4 lg:block lg:px-3 lg:pt-0">
-          <span className="flex items-center gap-2.5 text-xl font-semibold [font-stretch:125%]">
+          <Link
+            to="/"
+            aria-label="SENTINEL, front page"
+            className="flex items-center gap-2.5 text-xl font-semibold [font-stretch:125%]"
+          >
             <Logo className="size-8" />
             SENTINEL
-          </span>
+          </Link>
           <button
             type="button"
             onClick={() => setSearching(true)}
@@ -83,7 +87,6 @@ export function Layout() {
             <NavLink
               key={to}
               to={to}
-              end={to === "/"}
               className={({ isActive }) =>
                 `flex items-center gap-3 whitespace-nowrap rounded-md px-3 py-2 ${isActive ? "bg-raised font-medium text-ink" : "text-muted hover:text-ink"}`
               }
