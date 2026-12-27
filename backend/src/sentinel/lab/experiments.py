@@ -2,7 +2,8 @@
 
 import hashlib
 import uuid
-from collections.abc import Sequence
+from collections import defaultdict
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from typing import Any
@@ -88,6 +89,11 @@ class Experiment:
     foreknowledge: bool
     at: datetime
     runs: tuple[Recorded, ...]
+
+    @property
+    def comparison_key(self) -> str:
+        """The same for experiments whose scores can be compared: one metric, on the same outcomes."""
+        return hashlib.sha256(f"{self.protocol.metric} {self.hashes.outcomes}".encode()).hexdigest()
 
 
 @dataclass(frozen=True, slots=True)
@@ -185,15 +191,17 @@ class Laboratory:
         return experiment
 
 
-def list_all(session: Session) -> Sequence[Experiment]:
-    """Every experiment, newest first, also those that were rejected or never finished."""
-    rows = session.scalars(select(ExperimentRow).order_by(ExperimentRow.at.desc(), ExperimentRow.id))
-    return [_experiment(session, row) for row in rows]
+def list_all(session: Session, limit: int | None = None) -> Sequence[Experiment]:
+    """The newest experiments, or every one, also those that were rejected or never finished."""
+    newest = select(ExperimentRow).order_by(ExperimentRow.at.desc(), ExperimentRow.id).limit(limit)
+    rows = session.scalars(newest).all()
+    runs = _runs(session, [row.id for row in rows])
+    return [_experiment(row, runs[row.id]) for row in rows]
 
 
 def find(session: Session, experiment_id: uuid.UUID) -> Experiment | None:
     row = session.get(ExperimentRow, experiment_id)
-    return _experiment(session, row) if row else None
+    return _experiment(row, _runs(session, [row.id])[row.id]) if row else None
 
 
 def _kept(run: Run) -> dict[str, Any]:
@@ -206,12 +214,20 @@ def _kept(run: Run) -> dict[str, Any]:
     }
 
 
-def _experiment(session: Session, row: ExperimentRow) -> Experiment:
-    runs = session.scalars(
+def _runs(
+    session: Session, experiment_ids: Sequence[uuid.UUID]
+) -> Mapping[uuid.UUID, list[ExperimentRunRow]]:
+    found = defaultdict(list)
+    for run in session.scalars(
         select(ExperimentRunRow)
-        .where(ExperimentRunRow.experiment_id == row.id)
+        .where(ExperimentRunRow.experiment_id.in_(experiment_ids))
         .order_by(ExperimentRunRow.number)
-    )
+    ):
+        found[run.experiment_id].append(run)
+    return found
+
+
+def _experiment(row: ExperimentRow, runs: Sequence[ExperimentRunRow]) -> Experiment:
     return Experiment(
         id=row.id,
         author=Author.model_validate(row.author),
