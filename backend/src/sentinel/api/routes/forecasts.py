@@ -10,8 +10,9 @@ from pydantic import BaseModel, ConfigDict
 from sentinel.api.dependencies import SessionDep
 from sentinel.forecasting import models
 from sentinel.forecasting.baseline import MODEL_VERSION
+from sentinel.forecasting.calibration import CHECKED_WEEKS, LOWEST_COVERAGE, CalibrationStatus
 from sentinel.forecasting.domain import WEEK, CountDistribution, week_start
-from sentinel.forecasting.queries import latest_withheld, list_forecasts, track_record
+from sentinel.forecasting.queries import calibration, latest_withheld, list_forecasts, track_record
 
 router = APIRouter(prefix="/forecasts", tags=["forecasts"])
 
@@ -71,12 +72,35 @@ class TrackRecord(BaseModel):
     small_sample: bool
 
 
+class CalibrationBin(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    # Shares of the forecast distribution. 0 to 0.2 means that the count was among the lowest fifth.
+    lower: float
+    upper: float
+    weeks: int
+
+
+class Calibration(BaseModel):
+    """Whether the forecasts say as much as they claim. A good forecast fills the bins evenly."""
+
+    status: CalibrationStatus
+    # Of the newest weeks, up to the number needed.
+    weeks: int
+    weeks_needed: int
+    coverage: float | None
+    lowest_coverage: float
+    # Every scored week.
+    bins: list[CalibrationBin]
+
+
 class ForecastOverview(BaseModel):
     next_week_start: date
     next: Forecast | None
     # Why there is no forecast for next week, if one was due.
     withheld: Withheld | None
     track_record: TrackRecord
+    calibration: Calibration
     earlier: list[Forecast]
 
 
@@ -115,6 +139,7 @@ def get_kev_weekly(session: SessionDep, limit: Annotated[int, Query(ge=1, le=200
     upcoming = next((item for item in forecasts if item.week_start == next_week), None)
     withheld = None if upcoming else latest_withheld(session, MODEL_VERSION, next_week)
     record = track_record(session, MODEL_VERSION)
+    checked = calibration(session, MODEL_VERSION)
     return ForecastOverview(
         next_week_start=next_week,
         next=upcoming,
@@ -125,6 +150,14 @@ def get_kev_weekly(session: SessionDep, limit: Annotated[int, Query(ge=1, le=200
             mean_absolute_error=record.mean_absolute_error,
             coverage=record.coverage,
             small_sample=record.scored < SMALL_SAMPLE,
+        ),
+        calibration=Calibration(
+            status=checked.status,
+            weeks=checked.weeks,
+            weeks_needed=CHECKED_WEEKS,
+            coverage=checked.coverage,
+            lowest_coverage=LOWEST_COVERAGE,
+            bins=[CalibrationBin.model_validate(item) for item in checked.bins],
         ),
         earlier=[item for item in forecasts if item is not upcoming],
     )

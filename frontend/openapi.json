@@ -659,6 +659,86 @@
         "title": "AttackSummary",
         "type": "object"
       },
+      "Calibration": {
+        "description": "Whether the forecasts say as much as they claim. A good forecast fills the bins evenly.",
+        "properties": {
+          "bins": {
+            "items": {
+              "$ref": "#/components/schemas/CalibrationBin"
+            },
+            "title": "Bins",
+            "type": "array"
+          },
+          "coverage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage"
+          },
+          "lowest_coverage": {
+            "title": "Lowest Coverage",
+            "type": "number"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CalibrationStatus"
+          },
+          "weeks": {
+            "title": "Weeks",
+            "type": "integer"
+          },
+          "weeks_needed": {
+            "title": "Weeks Needed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status",
+          "weeks",
+          "weeks_needed",
+          "coverage",
+          "lowest_coverage",
+          "bins"
+        ],
+        "title": "Calibration",
+        "type": "object"
+      },
+      "CalibrationBin": {
+        "properties": {
+          "lower": {
+            "title": "Lower",
+            "type": "number"
+          },
+          "upper": {
+            "title": "Upper",
+            "type": "number"
+          },
+          "weeks": {
+            "title": "Weeks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lower",
+          "upper",
+          "weeks"
+        ],
+        "title": "CalibrationBin",
+        "type": "object"
+      },
+      "CalibrationStatus": {
+        "enum": [
+          "too few weeks",
+          "good",
+          "degraded"
+        ],
+        "title": "CalibrationStatus",
+        "type": "string"
+      },
       "Certificate": {
         "properties": {
           "classification": {
@@ -1433,6 +1513,9 @@
       },
       "ForecastOverview": {
         "properties": {
+          "calibration": {
+            "$ref": "#/components/schemas/Calibration"
+          },
           "earlier": {
             "items": {
               "$ref": "#/components/schemas/Forecast"
@@ -1474,6 +1557,7 @@
           "next",
           "withheld",
           "track_record",
+          "calibration",
           "earlier"
         ],
         "title": "ForecastOverview",
