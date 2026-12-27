@@ -16,7 +16,7 @@ from sentinel.ingestion.fetching import Fetcher, build_http_client
 from sentinel.ingestion.new_cves import ListedInKev
 from sentinel.intelligence.new_cves import DAY
 from sentinel.platform.config import KEV_FEED_URL
-from sentinel.research import dataset, experiment
+from sentinel.research import dataset, experiment, lab
 from sentinel.research.archives import Archives
 from sentinel.research.hawkes_trial import run_trial
 from sentinel.research.models import complete_days, export_logistic
@@ -45,6 +45,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     export.add_argument("version", help="a new name, such as kev-30d-logistic/2")
     trigger = commands.add_parser("hawkes", help="test whether KEV additions trigger each other")
     trigger.add_argument("catalogue", type=Path, help="the JSON file, which may be compressed with gzip")
+    lab.add_commands(commands.add_parser("lab", help="run experiments in the sandbox and keep their records"))
     options = parser.parse_args(arguments)
     match options.command:
         case "download":
@@ -53,6 +54,8 @@ def main(arguments: Sequence[str] | None = None) -> int:
             _print(_build(options.archives, options.first, options.last, options.dataset))
         case "export":
             _print(_export(options.dataset, options.version))
+        case "lab":
+            _print(lab.run_command(options))
         case "hawkes":
             payload, released_on = read_catalogue_file(options.catalogue)
             _print(run_trial([record.value.date_added for record in payload.records], released_on))
@@ -61,7 +64,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     return 0
 
 
-def _print(result: dict[str, Any]) -> None:
+def _print(result: Any) -> None:
     json.dump(result, sys.stdout, indent=2)
     print()
 

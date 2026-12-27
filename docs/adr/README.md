@@ -33,3 +33,5 @@ accepted. Later decisions are recorded here.
 | [036](036-tabletop-exercises.md) | Tabletop exercises stay abstract | Accepted |
 | [037](037-quantum-exposure.md) | Quantum exposure is judged from names, and unknown is never safe | Accepted |
 | [038](038-crypto-inventories.md) | Cryptographic inventories need an authorisation, and their plan is a range | Accepted |
+| [039](039-lab-sandbox.md) | Untrusted research code runs in a locked-down container | Accepted |
+| [040](040-experiments.md) | Experiments are declared first, judged by an evaluator and kept for good | Accepted |

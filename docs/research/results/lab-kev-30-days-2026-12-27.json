@@ -1,0 +1,928 @@
+[
+  {
+    "id": "292084a7-7ef5-417d-809f-18cf3c641ec3",
+    "author": {
+      "name": "claude",
+      "kind": "person"
+    },
+    "protocol": {
+      "question": "Does the candidate forecast KEV entries within 30 days better than their share in the training data?",
+      "metric": "log_loss",
+      "baseline": {
+        "kind": "base_rate"
+      },
+      "failure_criterion": {
+        "minimum_gain": 0.0,
+        "confidence": 0.95
+      },
+      "tolerance": 1e-09,
+      "seed": 20261227
+    },
+    "challenge": "kev-30-days",
+    "hashes": {
+      "train": "84f64e74dafee0dff799706949477cc000988437740a09a6ea04562c79af0176",
+      "test": "502bd398b4973d5ffb422763010312930f4c4f9d55353bdcf86086c543697b89",
+      "outcomes": "85976bb1a811cef350175661e38826f105f98da54671184b671616995c00a760"
+    },
+    "attempt": 1,
+    "at": "2026-12-27 18:11:42.225233+00:00",
+    "runs": [
+      {
+        "number": 1,
+        "verdict": "accepted",
+        "reason": "The whole interval of the gain lies above the minimum.",
+        "metrics": {
+          "gain": 0.0005628381763392135,
+          "baseline": 0.008303468936078367,
+          "candidate": 0.007740630759739154,
+          "gain_lower": 0.00012680855505387941,
+          "gain_upper": 0.0010439612276613368
+        },
+        "rounds": [
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 4.747,
+            "exit_code": 0,
+            "output_sha256": "16df58f3d37ab2a04c96ddb3e81b28982d02f77a244ba75c58582bd0a1a1697f"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 4.83,
+            "exit_code": 0,
+            "output_sha256": "531d8c9375e34bc5a3c290c2aa67ce594dfa4cd9b9345cf03f15d3f085ea7229"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 4.925,
+            "exit_code": 0,
+            "output_sha256": "9ef03c4992d403f0e608d17b263440644e25298a3e8daa8ca02f9b1b9eca6e04"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 5.007,
+            "exit_code": 0,
+            "output_sha256": "1883a16e2a10a9059496d35e988a3a7f2b4ca1b0a034f7d77278d1e5cc7cbb9e"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 5.276,
+            "exit_code": 0,
+            "output_sha256": "e2d7c209d8157e491e996ce06d3d89919a040e678692fc4fc4f0d915f80148f1"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 5.528,
+            "exit_code": 0,
+            "output_sha256": "4021d4a2af85d9af4eee00bdb6854a4e37aed9348046c3e8ee19a35de7f5abd8"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 6.01,
+            "exit_code": 0,
+            "output_sha256": "931ab7ee73371fc5b03e245c6d62ee5736b1438de271e3d9a7de3c31069c6b25"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 6.106,
+            "exit_code": 0,
+            "output_sha256": "e6e637f388c8ea2e31b892f756e57aa2f61bdee7bdc8cc529f95171f80e0e271"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 6.202,
+            "exit_code": 0,
+            "output_sha256": "8866f15d01d79265a541b944f485e7a050fd3a1c80e1e5f03a15f9006dd35dff"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 6.44,
+            "exit_code": 0,
+            "output_sha256": "3f32e2d49d0f5bfd5c7af12b575c4accedd913bff479ac09c66d7c089bb59dc6"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 6.861,
+            "exit_code": 0,
+            "output_sha256": "a2aa2558a636dde8cffca5505cf39b2c6dfdcffeb846ffd6cd0cf100ce544ae6"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 7.078,
+            "exit_code": 0,
+            "output_sha256": "08f59672844453e3229b223413521622c9ff11d61cbc07fa9f91c2f438deee20"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 7.374,
+            "exit_code": 0,
+            "output_sha256": "f385ca1e733ca9125a31482eb4ec5cd0c7494fdec7b9fdb3176717b29d62dac2"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 7.796,
+            "exit_code": 0,
+            "output_sha256": "660c60ee777ae7dfc13d2bc103fbe86f352ed87557798cbbd7283f209e6cd902"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 8.347,
+            "exit_code": 0,
+            "output_sha256": "ad484af7d9a0d0f035eef4865b674f6cc04e0e8ef1c01aa3fae9f4c0269054ec"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 9.183,
+            "exit_code": 0,
+            "output_sha256": "e1f573b83990347c2b34a2addc724f8b13b8cb1b1a4de74996875f0a223b3218"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 10.6,
+            "exit_code": 0,
+            "output_sha256": "526c66f0df126f96c50a46667f3d710de5c9276df138bd17a9b2f6cb27205e3f"
+          }
+        ],
+        "reproduced": null,
+        "at": "2026-12-27 18:11:42.225233+00:00"
+      },
+      {
+        "number": 2,
+        "verdict": "accepted",
+        "reason": "The whole interval of the gain lies above the minimum.",
+        "metrics": {
+          "gain": 0.0005628381763392135,
+          "baseline": 0.008303468936078367,
+          "candidate": 0.007740630759739154,
+          "gain_lower": 0.00012680855505387941,
+          "gain_upper": 0.0010439612276613368
+        },
+        "rounds": [
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 4.495,
+            "exit_code": 0,
+            "output_sha256": "16df58f3d37ab2a04c96ddb3e81b28982d02f77a244ba75c58582bd0a1a1697f"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 4.78,
+            "exit_code": 0,
+            "output_sha256": "531d8c9375e34bc5a3c290c2aa67ce594dfa4cd9b9345cf03f15d3f085ea7229"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 4.957,
+            "exit_code": 0,
+            "output_sha256": "9ef03c4992d403f0e608d17b263440644e25298a3e8daa8ca02f9b1b9eca6e04"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 5.106,
+            "exit_code": 0,
+            "output_sha256": "1883a16e2a10a9059496d35e988a3a7f2b4ca1b0a034f7d77278d1e5cc7cbb9e"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 5.344,
+            "exit_code": 0,
+            "output_sha256": "e2d7c209d8157e491e996ce06d3d89919a040e678692fc4fc4f0d915f80148f1"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 5.762,
+            "exit_code": 0,
+            "output_sha256": "4021d4a2af85d9af4eee00bdb6854a4e37aed9348046c3e8ee19a35de7f5abd8"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 5.706,
+            "exit_code": 0,
+            "output_sha256": "931ab7ee73371fc5b03e245c6d62ee5736b1438de271e3d9a7de3c31069c6b25"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 6.049,
+            "exit_code": 0,
+            "output_sha256": "e6e637f388c8ea2e31b892f756e57aa2f61bdee7bdc8cc529f95171f80e0e271"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 6.156,
+            "exit_code": 0,
+            "output_sha256": "8866f15d01d79265a541b944f485e7a050fd3a1c80e1e5f03a15f9006dd35dff"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 6.41,
+            "exit_code": 0,
+            "output_sha256": "3f32e2d49d0f5bfd5c7af12b575c4accedd913bff479ac09c66d7c089bb59dc6"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 6.814,
+            "exit_code": 0,
+            "output_sha256": "a2aa2558a636dde8cffca5505cf39b2c6dfdcffeb846ffd6cd0cf100ce544ae6"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 7.244,
+            "exit_code": 0,
+            "output_sha256": "08f59672844453e3229b223413521622c9ff11d61cbc07fa9f91c2f438deee20"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 7.688,
+            "exit_code": 0,
+            "output_sha256": "f385ca1e733ca9125a31482eb4ec5cd0c7494fdec7b9fdb3176717b29d62dac2"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 7.887,
+            "exit_code": 0,
+            "output_sha256": "660c60ee777ae7dfc13d2bc103fbe86f352ed87557798cbbd7283f209e6cd902"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 8.401,
+            "exit_code": 0,
+            "output_sha256": "ad484af7d9a0d0f035eef4865b674f6cc04e0e8ef1c01aa3fae9f4c0269054ec"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 9.024,
+            "exit_code": 0,
+            "output_sha256": "e1f573b83990347c2b34a2addc724f8b13b8cb1b1a4de74996875f0a223b3218"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 9.737,
+            "exit_code": 0,
+            "output_sha256": "526c66f0df126f96c50a46667f3d710de5c9276df138bd17a9b2f6cb27205e3f"
+          }
+        ],
+        "reproduced": true,
+        "at": "2026-12-27 18:13:06.779004+00:00"
+      }
+    ],
+    "program": "candidates/logistic.py"
+  },
+  {
+    "id": "e47d489e-2d0f-4f4a-9b78-37e4719bfa69",
+    "author": {
+      "name": "claude",
+      "kind": "person"
+    },
+    "protocol": {
+      "question": "Does the candidate forecast KEV entries within 30 days better than their share in the training data?",
+      "metric": "log_loss",
+      "baseline": {
+        "kind": "base_rate"
+      },
+      "failure_criterion": {
+        "minimum_gain": 0.0,
+        "confidence": 0.95
+      },
+      "tolerance": 1e-09,
+      "seed": 20261227
+    },
+    "challenge": "kev-30-days",
+    "hashes": {
+      "train": "84f64e74dafee0dff799706949477cc000988437740a09a6ea04562c79af0176",
+      "test": "502bd398b4973d5ffb422763010312930f4c4f9d55353bdcf86086c543697b89",
+      "outcomes": "85976bb1a811cef350175661e38826f105f98da54671184b671616995c00a760"
+    },
+    "attempt": 2,
+    "at": "2026-12-27 18:12:36.487213+00:00",
+    "runs": [
+      {
+        "number": 1,
+        "verdict": "not_better",
+        "reason": "The interval of the gain reaches down to the minimum or below.",
+        "metrics": {
+          "gain": -0.0003159617443958316,
+          "baseline": 0.008303468936078367,
+          "candidate": 0.008619430680474199,
+          "gain_lower": -0.0007712716144977861,
+          "gain_upper": 0.00014344795783474167
+        },
+        "rounds": [
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 1.504,
+            "exit_code": 0,
+            "output_sha256": "5eb78ec5e44fbdc49f2720da5629521504910d9802960f9f4f82220530c03a2a"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 1.587,
+            "exit_code": 0,
+            "output_sha256": "73dd16057833fe4aeff740ab585d887aca5ac18323592b620fb549b53f75aa66"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 1.607,
+            "exit_code": 0,
+            "output_sha256": "974299321a36ad9eff547afcbebd1d9327112af80abb8bf8e857bb8b368aabc1"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 1.624,
+            "exit_code": 0,
+            "output_sha256": "0ae8992746d5e8257f1cd8f252bf7d6216cb77a55c8e1a2505f6c49c618706ba"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 1.622,
+            "exit_code": 0,
+            "output_sha256": "5e17384e6bf79994f5c2d4003e6e339b4e13708609dac2739d3aeb0b2bc5c552"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 1.784,
+            "exit_code": 0,
+            "output_sha256": "ee4f9c8845b2c3b52becd1973753ebc5ade61651955cd203745192750e68ff34"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 1.695,
+            "exit_code": 0,
+            "output_sha256": "c3fe671e3c8a27fe465f01dde2f48eea4a25df252d5b989d919e1e046f7cd554"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 1.654,
+            "exit_code": 0,
+            "output_sha256": "a99591d35546e5b99c746b22bdb615b1682a40fd53882028be3eec6b86ee96e0"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 1.7,
+            "exit_code": 0,
+            "output_sha256": "dcbf4caf8640ee47df75d81948a1830dd9e1ad859a124c36a237ec156786022b"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 1.757,
+            "exit_code": 0,
+            "output_sha256": "f6ee097aaa181d51f5a66ac30a896d52a9397610bee46e503b2c30de0672e290"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 1.782,
+            "exit_code": 0,
+            "output_sha256": "04c1330b4bbc24f63747b71128bd06c377e44bf84992bae85ab1f18166015e86"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 1.803,
+            "exit_code": 0,
+            "output_sha256": "9fe5539ef1cd0d61e5639ab30acb174e6d9d1689576c1a503bc69fd70e3c1d24"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 1.873,
+            "exit_code": 0,
+            "output_sha256": "1214a4ebc0cbac161a2ca0e22984b5264e73f49f8787a216690938f2cae2f372"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 1.888,
+            "exit_code": 0,
+            "output_sha256": "09c286f8b350d7587742c263964a3db947ea873e03b7dd0fe2a844ce5699f9fa"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 1.972,
+            "exit_code": 0,
+            "output_sha256": "738183f997f998eb5976941fd374298a0b4246bda8122f399c9e8a61b998d404"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 1.906,
+            "exit_code": 0,
+            "output_sha256": "67bbfba73d2d15b773089a13f4ff993cb3a26b3c4deee1c7ed556573721ebd8e"
+          },
+          {
+            "image": "sha256:b8a6997dc86fc1de29954c9908dca9c5ec94fe0863642ef24176efce5130dce2",
+            "ending": "finished",
+            "errors": "",
+            "limits": {
+              "cpus": 1,
+              "disk_mb": 64,
+              "seconds": 600,
+              "memory_mb": 2048,
+              "output_kb": 16384,
+              "processes": 64
+            },
+            "seconds": 1.996,
+            "exit_code": 0,
+            "output_sha256": "efac25307e2b84ff777a73585f6b43511375e8af27479fa2e61dd8e4c225e09c"
+          }
+        ],
+        "reproduced": null,
+        "at": "2026-12-27 18:12:36.487213+00:00"
+      }
+    ],
+    "program": "candidates/calibrated_epss.py"
+  }
+]
