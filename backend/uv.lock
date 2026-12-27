@@ -1566,10 +1566,13 @@ dependencies = [
 dev = [
     { name = "import-linter" },
     { name = "mypy" },
+    { name = "numpy" },
     { name = "pip-licenses" },
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "ruff" },
+    { name = "scikit-learn" },
+    { name = "threadpoolctl" },
 ]
 research = [
     { name = "numpy" },
@@ -1596,10 +1599,13 @@ requires-dist = [
 dev = [
     { name = "import-linter" },
     { name = "mypy" },
+    { name = "numpy", specifier = ">=2.4,<3" },
     { name = "pip-licenses" },
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "ruff" },
+    { name = "scikit-learn", specifier = ">=1.10,<2" },
+    { name = "threadpoolctl", specifier = ">=3.6,<4" },
 ]
 research = [
     { name = "numpy", specifier = ">=2.4,<3" },
