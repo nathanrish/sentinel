@@ -6,6 +6,8 @@ from datetime import date
 from sqlalchemy import Integer, cast, func, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
+from sentinel.forecasting.calibration import Calibration, ScoredWeek, check
+from sentinel.forecasting.domain import CountDistribution
 from sentinel.forecasting.models import Forecast, ForecastOutcome, WithheldForecast
 
 
@@ -56,3 +58,20 @@ def track_record(session: Session, model_version: str) -> TrackRecord:
     ).one()
     scored, log_score, error, coverage = row
     return TrackRecord(scored, log_score, error, None if coverage is None else float(coverage))
+
+
+def calibration(session: Session, model_version: str) -> Calibration:
+    rows = session.execute(
+        select(Forecast, ForecastOutcome)
+        .join(ForecastOutcome, ForecastOutcome.forecast_id == Forecast.id)
+        .where(Forecast.model_version == model_version)
+        .order_by(Forecast.week_start)
+    )
+    return check(
+        [
+            ScoredWeek(
+                CountDistribution(forecast.mean, forecast.variance), outcome.count, outcome.within_interval
+            )
+            for forecast, outcome in rows
+        ]
+    )

@@ -79,6 +79,43 @@ def test_overview_shows_next_week_and_the_track_record(
     assert record["small_sample"] is True
 
 
+def add_weeks(sessions: SessionFactory, within: int, outside: int) -> None:
+    for week, count in enumerate([8] * within + [30] * outside, start=1):
+        add_forecast(sessions, NEXT_WEEK - (week + 1) * WEEK, count)
+
+
+@pytest.mark.case("P5-01.1")
+def test_forecast_with_low_coverage_is_degraded(
+    client: TestClient, session_factory: SessionFactory, kev: Kev
+) -> None:
+    kev.collect(catalogue(entries(2)))
+    # 18 of 26 is 69%. The older weeks were good, and no longer count.
+    add_weeks(session_factory, within=18, outside=8)
+    for week in range(30, 35):
+        add_forecast(session_factory, NEXT_WEEK - week * WEEK, count=8)
+
+    calibration = client.get(PATH).json()["calibration"]
+    assert (calibration["status"], calibration["weeks"]) == ("degraded", 26)
+    assert calibration["coverage"] == pytest.approx(18 / 26)
+    assert calibration["lowest_coverage"] == 0.7
+    assert [item["weeks"] for item in calibration["bins"]] == [0, 0, 0, 23, 8]
+
+
+@pytest.mark.case("P5-01.3")
+@pytest.mark.parametrize(
+    ("within", "outside", "status"), [(0, 25, "too few weeks"), (19, 7, "good"), (26, 0, "good")]
+)
+def test_forecast_is_not_degraded_without_evidence(
+    *, client: TestClient, session_factory: SessionFactory, kev: Kev, within: int, outside: int, status: str
+) -> None:
+    kev.collect(catalogue(entries(2)))
+    add_weeks(session_factory, within, outside)
+
+    calibration = client.get(PATH).json()["calibration"]
+    assert (calibration["status"], calibration["weeks"]) == (status, within + outside)
+    assert calibration["weeks_needed"] == 26
+
+
 def test_overview_says_why_there_is_no_forecast(client: TestClient, session_factory: SessionFactory) -> None:
     with session_factory.begin() as session:
         session.add(
@@ -100,6 +137,8 @@ def test_overview_says_why_there_is_no_forecast(client: TestClient, session_fact
         "coverage": None,
         "small_sample": True,
     }
+    assert body["calibration"]["status"] == "too few weeks"
+    assert body["calibration"]["coverage"] is None
 
 
 @pytest.mark.case("S7-05.3")

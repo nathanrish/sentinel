@@ -170,6 +170,14 @@ export const forecastOverview: ForecastOverview = {
     coverage: null,
     small_sample: true,
   },
+  calibration: {
+    status: "too few weeks",
+    weeks: 0,
+    weeks_needed: 26,
+    coverage: null,
+    lowest_coverage: 0.7,
+    bins: [0, 0.2, 0.4, 0.6, 0.8].map((lower) => ({ lower, upper: lower + 0.2, weeks: 0 })),
+  },
   earlier: [],
 };
 

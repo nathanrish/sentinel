@@ -845,6 +845,37 @@ export interface components {
             /** Tactics */
             tactics: string[];
         };
+        /**
+         * Calibration
+         * @description Whether the forecasts say as much as they claim. A good forecast fills the bins evenly.
+         */
+        Calibration: {
+            /** Bins */
+            bins: components["schemas"]["CalibrationBin"][];
+            /** Coverage */
+            coverage: number | null;
+            /** Lowest Coverage */
+            lowest_coverage: number;
+            status: components["schemas"]["CalibrationStatus"];
+            /** Weeks */
+            weeks: number;
+            /** Weeks Needed */
+            weeks_needed: number;
+        };
+        /** CalibrationBin */
+        CalibrationBin: {
+            /** Lower */
+            lower: number;
+            /** Upper */
+            upper: number;
+            /** Weeks */
+            weeks: number;
+        };
+        /**
+         * CalibrationStatus
+         * @enum {string}
+         */
+        CalibrationStatus: "too few weeks" | "good" | "degraded";
         /** Certificate */
         Certificate: {
             classification: components["schemas"]["Classification"];
@@ -1149,6 +1180,7 @@ export interface components {
         };
         /** ForecastOverview */
         ForecastOverview: {
+            calibration: components["schemas"]["Calibration"];
             /** Earlier */
             earlier: components["schemas"]["Forecast"][];
             next: components["schemas"]["Forecast"] | null;
