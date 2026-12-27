@@ -35,6 +35,15 @@ def archive_url(day: date) -> str:
     return f"{HOMEPAGE_URL}/releases/download/{release}/{day}_all_CVEs_at_midnight.zip.zip"
 
 
+def changes_url(day: date) -> str:
+    """The records that changed on a day, as they were at its end. There since July 2023."""
+    return f"{HOMEPAGE_URL}/releases/download/cve_{day}_at_end_of_day/{day}_delta_CVEs_at_end_of_day.zip"
+
+
+def is_cve_id(text: str) -> bool:
+    return _CVE_ID.fullmatch(text) is not None
+
+
 def record_url(cve_id: str) -> str:
     match = _CVE_ID.fullmatch(cve_id)
     if match is None:

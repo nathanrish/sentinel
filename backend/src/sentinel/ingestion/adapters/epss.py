@@ -71,11 +71,18 @@ def _share(text: str) -> float:
 
 
 def _decompress(content: bytes) -> str:
-    reader = zlib.decompressobj(wbits=zlib.MAX_WBITS | 16)
+    # Files of 2023 hold the header and the scores as two gzip members, one after the other.
+    text = bytearray()
+    while content:
+        reader = zlib.decompressobj(wbits=zlib.MAX_WBITS | 16)
+        try:
+            text += reader.decompress(content, _MAX_BYTES - len(text))
+        except zlib.error as error:
+            raise MalformedPayloadError("The payload is not a daily EPSS file.") from error
+        if not reader.eof or len(text) >= _MAX_BYTES:
+            raise PartialPayloadError("The EPSS file is incomplete or too large.")
+        content = reader.unused_data
     try:
-        text = reader.decompress(content, _MAX_BYTES).decode()
-    except (zlib.error, UnicodeDecodeError) as error:
+        return text.decode()
+    except UnicodeDecodeError as error:
         raise MalformedPayloadError("The payload is not a daily EPSS file.") from error
-    if not reader.eof:
-        raise PartialPayloadError("The EPSS file is incomplete or too large.")
-    return text

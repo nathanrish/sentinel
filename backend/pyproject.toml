@@ -20,9 +20,15 @@ dependencies = [
 
 [project.scripts]
 sentinel = "sentinel.worker.cli:main"
+sentinel-research = "sentinel.research.cli:main"
 
 [dependency-groups]
 dev = ["import-linter", "mypy", "pip-licenses", "pytest", "pytest-cov", "ruff"]
+# Trains and tests models (ADR-032). The application must run without it.
+research = ["numpy>=2.4,<3", "scikit-learn>=1.10,<2", "threadpoolctl>=3.6,<4"]
+
+[tool.uv]
+default-groups = ["dev", "research"]
 
 [build-system]
 requires = ["hatchling"]
@@ -53,7 +59,7 @@ packages = ["sentinel"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = "apscheduler.*"
+module = ["apscheduler.*", "sklearn.*", "threadpoolctl"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
@@ -70,7 +76,7 @@ include_external_packages = true
 name = "Modules depend in one direction"
 type = "layers"
 layers = [
-  "sentinel.api | sentinel.worker",
+  "sentinel.api | sentinel.worker | sentinel.research",
   "sentinel.ingestion | sentinel.forecasting",
   "sentinel.intelligence",
   "sentinel.provenance | sentinel.accounts",
@@ -82,3 +88,9 @@ name = "Domain code has no framework, database or HTTP dependency"
 type = "forbidden"
 source_modules = ["sentinel.accounts.domain", "sentinel.provenance.domain", "sentinel.ingestion.domain", "sentinel.intelligence.domain", "sentinel.forecasting.domain"]
 forbidden_modules = ["sqlalchemy", "fastapi", "httpx2", "psycopg", "apscheduler"]
+
+[[tool.importlinter.contracts]]
+name = "The application runs without the research packages"
+type = "forbidden"
+source_modules = ["sentinel.api", "sentinel.worker", "sentinel.ingestion", "sentinel.forecasting", "sentinel.intelligence", "sentinel.provenance", "sentinel.accounts", "sentinel.platform"]
+forbidden_modules = ["numpy", "sklearn"]
