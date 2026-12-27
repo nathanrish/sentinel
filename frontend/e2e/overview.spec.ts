@@ -17,6 +17,7 @@ const PAGES = [
   ["/scenarios", "Defence scenarios"],
   ["/exercises", "Tabletop exercises"],
   ["/quantum", "Quantum readiness"],
+  ["/quantum/inventories", "Migration plan"],
   ["/sources", "Sources"],
 ] as const;
 
