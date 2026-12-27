@@ -23,12 +23,21 @@ sentinel = "sentinel.worker.cli:main"
 sentinel-research = "sentinel.research.cli:main"
 
 [dependency-groups]
-dev = ["import-linter", "mypy", "pip-licenses", "pytest", "pytest-cov", "ruff"]
-# Trains and tests models (ADR-032). The application must run without it.
+dev = [
+  "import-linter",
+  "mypy",
+  "pip-licenses",
+  "pytest",
+  "pytest-cov",
+  "ruff",
+  { include-group = "research" },
+]
+# Trains and tests models (ADR-032). The application must run without it. It is part of `dev` and no default group of
+# its own, because Vercel leaves out `dev` alone. With these packages the API is too large there and does not start.
 research = ["numpy>=2.4,<3", "scikit-learn>=1.10,<2", "scipy>=1.16,<2", "threadpoolctl>=3.6,<4"]
 
 [tool.uv]
-default-groups = ["dev", "research"]
+default-groups = ["dev"]
 
 [build-system]
 requires = ["hatchling"]
