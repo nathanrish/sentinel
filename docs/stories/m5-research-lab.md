@@ -51,7 +51,7 @@ As a maintainer, I want evaluation separate from authorship, so that no agent gr
 | L4-01.4 | integration | Given earlier experiments on the same outcomes, when another is evaluated, then they are counted and it needs clearer evidence |
 
 ### L5-01 Model registry and promotion
-**Status:** Planned
+**Status:** Done
 
 As a maintainer, I want human-approved promotion, so that people stay accountable.
 
@@ -59,6 +59,9 @@ As a maintainer, I want human-approved promotion, so that people stay accountabl
 | --- | --- | --- |
 | L5-01.1 | integration | Given an agent identity, when it requests promotion, then it is refused |
 | L5-01.2 | integration | Given a promoted model, when rolled back, then the earlier version serves the next forecast |
+| L5-01.3 | integration | Given a promotion, when the database is told to change or delete it, then it refuses |
+| L5-01.4 | integration | Given a promotion decided on an outdated view, when it is sent, then it is refused |
+| L5-01.5 | integration | Given a model change, when days are checked for gaps, then no day counts as missed because another model forecast it |
 
 ### L6-01 Lab workspace
 **Status:** Planned
