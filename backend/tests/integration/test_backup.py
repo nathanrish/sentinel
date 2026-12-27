@@ -190,13 +190,27 @@ def test_a_missing_backup_raises_an_alert(
             assert [item["condition"] for item in alerts] == ["stale"] * count
 
 
+@pytest.mark.case("S6-06.7")
 @pytest.mark.usefixtures("engine")
-@pytest.mark.parametrize(("store", "exit_code"), [("none", 1), ("directory", 0)])
+@pytest.mark.parametrize(
+    ("environment", "exit_code"),
+    [
+        ({"SENTINEL_BACKUP_STORE": "none"}, 1),
+        ({"SENTINEL_BACKUP_STORE": "directory"}, 0),
+        # As on the hosted site.
+        ({"SENTINEL_BACKUP_STORE": "directory", "SENTINEL_KEEP_CONNECTIONS": "false"}, 0),
+    ],
+)
 def test_backup_command(
-    monkeypatch: pytest.MonkeyPatch, settings: Settings, tmp_path: Path, store: str, exit_code: int
+    monkeypatch: pytest.MonkeyPatch,
+    settings: Settings,
+    tmp_path: Path,
+    environment: dict[str, str],
+    exit_code: int,
 ) -> None:
     monkeypatch.setenv("SENTINEL_DATABASE_URL", settings.database_url.get_secret_value())
-    monkeypatch.setenv("SENTINEL_BACKUP_STORE", store)
+    for name, value in environment.items():
+        monkeypatch.setenv(name, value)
     monkeypatch.setenv("SENTINEL_BACKUP_DIR", str(tmp_path / "backups"))
     get_settings.cache_clear()
     try:

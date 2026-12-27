@@ -72,15 +72,17 @@ def _dump(engine: Engine) -> bytes:
     """The whole schema, with the rows of every table that is not marked as rebuilt."""
     with engine.connect() as connection:
         schema = connection.scalars(text("SELECT current_schema()")).one()
+        # Read while the connection is open. Without a pool it closes at the end of this block.
         info = cast(psycopg.Connection, connection.connection.driver_connection).info
+        address, password = info.dsn, info.password
     # The address leaves out the password, because other processes can see arguments.
-    environment = os.environ | ({"PGPASSWORD": info.password} if info.password else {})
+    environment = os.environ | ({"PGPASSWORD": password} if password else {})
     command = [
         "pg_dump",
         "--format=custom",
         "--no-owner",
         "--no-privileges",
-        f"--dbname={info.dsn}",
+        f"--dbname={address}",
     ]
     # A shared server has other schemas that this user may not read. Every new database already has `public`,
     # so naming that one would make the restore fail.
