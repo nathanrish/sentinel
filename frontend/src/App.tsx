@@ -3,6 +3,8 @@ import { Layout } from "./components/Layout";
 import { AttackObjectPage } from "./pages/AttackObjectPage";
 import { AttackPage } from "./pages/AttackPage";
 import { ForecastPage } from "./pages/ForecastPage";
+import { GraphPage } from "./pages/GraphPage";
+import { GraphStartPage } from "./pages/GraphStartPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { SourcesPage } from "./pages/SourcesPage";
@@ -18,6 +20,8 @@ export function App() {
         <Route path="vulnerabilities/:cveId" element={<VulnerabilityPage />} />
         <Route path="attack" element={<AttackPage />} />
         <Route path="attack/:kind/:attackId" element={<AttackObjectPage />} />
+        <Route path="graph" element={<GraphStartPage />} />
+        <Route path="graph/:type/:key" element={<GraphPage />} />
         <Route path="forecast" element={<ForecastPage />} />
         <Route path="sources" element={<SourcesPage />} />
         <Route path="*" element={<NotFoundPage />} />

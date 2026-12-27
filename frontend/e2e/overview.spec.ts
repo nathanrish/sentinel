@@ -6,8 +6,12 @@ const PAGES = [
   ["/vulnerabilities", "Vulnerabilities"],
   ["/vulnerabilities/CVE-2026-156442", "CVE-2026-156442"],
   ["/vulnerabilities/CVE-2026-35458", "CVE-2026-35458"],
+  ["/vulnerabilities/CVE-2024-34102", "CVE-2024-34102"],
   ["/attack", "ATT&CK"],
+  ["/attack/technique/T1059", "Command and Scripting Interpreter"],
   ["/attack/group/G0007", "APT28"],
+  ["/graph", "Graph"],
+  ["/graph/vulnerability/CVE-2024-34102?open=technique:T1059", "CVE-2024-34102"],
   ["/forecast", "KEV forecast"],
   ["/sources", "Sources"],
 ] as const;

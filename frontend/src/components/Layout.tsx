@@ -1,4 +1,12 @@
-import { ChartSpline, Crosshair, DatabaseZap, Grid3x3, Radar, Search } from "lucide-react";
+import {
+  ChartSpline,
+  Crosshair,
+  DatabaseZap,
+  Grid3x3,
+  Radar,
+  Search,
+  Waypoints,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { Logo } from "./Logo";
@@ -8,6 +16,7 @@ export const LINKS = [
   { to: "/", label: "Command center", icon: Radar },
   { to: "/vulnerabilities", label: "Vulnerabilities", icon: Crosshair },
   { to: "/attack", label: "ATT&CK", icon: Grid3x3 },
+  { to: "/graph", label: "Graph", icon: Waypoints },
   { to: "/forecast", label: "KEV forecast", icon: ChartSpline },
   { to: "/sources", label: "Sources", icon: DatabaseZap },
 ];

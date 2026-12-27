@@ -56,3 +56,13 @@ export function AttackNotice({ release }: { release: AttackRelease }) {
     </footer>
   );
 }
+
+/** For pages that show ATT&CK data without a release of their own. */
+export function NewestAttackNotice() {
+  const { data } = useQuery({
+    queryKey: ["attack-releases"],
+    queryFn: ({ signal }) => api.attackReleases(signal),
+  });
+  const newest = data?.[0];
+  return newest ? <AttackNotice release={newest} /> : null;
+}
