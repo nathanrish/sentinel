@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 const PAGES = [
-  ["/", "Command center"],
+  ["/command-center", "Command center"],
   ["/vulnerabilities", "Vulnerabilities"],
   ["/vulnerabilities/CVE-2026-156442", "CVE-2026-156442"],
   ["/vulnerabilities/CVE-2026-35458", "CVE-2026-35458"],
@@ -27,7 +27,7 @@ async function findViolations(page: Page) {
 }
 
 test("[S7-02.6] a user selects a vendor and opens one of its CVEs", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/command-center");
   await expect(page.getByRole("heading", { name: "Command center" })).toBeVisible();
   await page.getByRole("button", { name: /^Microsoft/ }).click();
   await expect(page).toHaveURL(/vendor=Microsoft/);
@@ -78,7 +78,7 @@ test("[S6-05.2] a user searches and opens evidence by keyboard alone", async ({ 
     throw new Error("The element cannot be reached by keyboard.");
   }
 
-  await page.goto("/");
+  await page.goto("/command-center");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.keyboard.press("Control+k");
   await expect(page.getByRole("combobox")).toBeFocused();

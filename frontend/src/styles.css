@@ -85,3 +85,24 @@
     @apply text-link underline decoration-link/40 underline-offset-4 hover:decoration-link;
   }
 }
+
+/* The text of the front page rises into its place while the visitor scrolls. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.welcome-text) {
+    scroll-behavior: smooth;
+  }
+
+  @supports (animation-timeline: view()) {
+    .welcome-text {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+
+    @keyframes rise {
+      from {
+        translate: 0 5rem;
+      }
+    }
+  }
+}

@@ -13,12 +13,14 @@ import { ScenariosPage } from "./pages/ScenariosPage";
 import { SourcesPage } from "./pages/SourcesPage";
 import { VulnerabilitiesPage } from "./pages/VulnerabilitiesPage";
 import { VulnerabilityPage } from "./pages/VulnerabilityPage";
+import { WelcomePage } from "./pages/WelcomePage";
 
 export function App() {
   return (
     <Routes>
+      <Route index element={<WelcomePage />} />
       <Route element={<Layout />}>
-        <Route index element={<OverviewPage />} />
+        <Route path="command-center" element={<OverviewPage />} />
         <Route path="vulnerabilities" element={<VulnerabilitiesPage />} />
         <Route path="vulnerabilities/:cveId" element={<VulnerabilityPage />} />
         <Route path="attack" element={<AttackPage />} />

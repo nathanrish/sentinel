@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const PAGES = [
-  ["/", "Command center", "CVE-2026-156442"],
+  ["/command-center", "Command center", "CVE-2026-156442"],
   ["/vulnerabilities", "Vulnerabilities", "CVE-2026-156442"],
   ["/vulnerabilities/CVE-2026-156442", "CVE-2026-156442", "Confirmed by CISA"],
   ["/attack", "ATT&CK", "Command and Scripting Interpreter"],

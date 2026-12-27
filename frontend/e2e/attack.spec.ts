@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("a user follows a group to a technique and its evidence", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/command-center");
   await page.getByRole("link", { name: "ATT&CK", exact: true }).click();
   await page.getByLabel("Show").selectOption("Groups");
   await page.getByRole("searchbox").fill("fancy bear");

@@ -159,7 +159,7 @@ def test_a_token_for_something_else_signs_nobody_in(
 ) -> None:
     answer = google.visit(leave(browser))
     google.claims |= claims
-    assert come_back(browser, answer) == "/?sign-in=failed"
+    assert come_back(browser, answer) == "/command-center?sign-in=failed"
     assert signed_in(browser) is None
 
 
@@ -170,7 +170,7 @@ def test_a_token_for_something_else_signs_nobody_in(
 def test_a_forged_token_signs_nobody_in(browser: TestClient, google: Google, change: dict[str, Any]) -> None:
     answer = google.visit(leave(browser))
     vars(google).update(change)
-    assert come_back(browser, answer) == "/?sign-in=failed"
+    assert come_back(browser, answer) == "/command-center?sign-in=failed"
     assert signed_in(browser) is None
 
 
@@ -178,24 +178,24 @@ def test_a_forged_token_signs_nobody_in(browser: TestClient, google: Google, cha
 def test_an_answer_works_once_and_only_in_the_browser_that_asked(browser: TestClient, google: Google) -> None:
     answer = google.visit(leave(browser))
     browser.cookies.clear()
-    assert come_back(browser, answer) == "/?sign-in=failed"
+    assert come_back(browser, answer) == "/command-center?sign-in=failed"
 
     answer = google.visit(leave(browser))
-    assert come_back(browser, answer | {"state": "guessed"}) == "/?sign-in=failed"
+    assert come_back(browser, answer | {"state": "guessed"}) == "/command-center?sign-in=failed"
     # A wrong answer ends the attempt.
-    assert come_back(browser, answer) == "/?sign-in=failed"
+    assert come_back(browser, answer) == "/command-center?sign-in=failed"
 
     answer = google.visit(leave(browser))
-    assert come_back(browser, answer) == "/"
+    assert come_back(browser, answer) == "/command-center"
     browser.cookies.delete(SESSION_COOKIE)
-    assert come_back(browser, answer) == "/?sign-in=failed"
+    assert come_back(browser, answer) == "/command-center?sign-in=failed"
     assert signed_in(browser) is None
 
 
 @pytest.mark.case("G1-01.7")
 def test_cancelling_at_google_signs_nobody_in(browser: TestClient, google: Google) -> None:
     state = google.visit(leave(browser))["state"]
-    assert come_back(browser, {"state": state, "error": "access_denied"}) == "/?sign-in=failed"
+    assert come_back(browser, {"state": state, "error": "access_denied"}) == "/command-center?sign-in=failed"
 
 
 @pytest.mark.case("G1-01.6")

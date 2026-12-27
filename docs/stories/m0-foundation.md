@@ -547,3 +547,17 @@ As an analyst, I want signals and forecasts drawn, so that I can judge them at a
 | S7-05.2 | ui | Given a CVE with dates, when its page opens, then they stand on one timeline in order |
 | S7-05.3 | integration | Given a forecast, when it is requested, then the probability of each count is included and matches the stored distribution |
 | S7-05.4 | ui | Given a forecast, when it shows, then the distribution, its range and past weeks are drawn, with forecasts apart from observations |
+
+### S7-06 Front page
+**Status:** Done
+
+As a visitor, I want to see what SENTINEL is and how it works, so that I know whether it is for me before I read data.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| S7-06.1 | ui | Given the address of the site, when it opens, then the front page says what SENTINEL does and links to the command center |
+| S7-06.2 | ui | Given collected data, when the front page shows a number, then it is the current one and its source is named |
+| S7-06.3 | ui | Given no data or no 3D graphics, when the front page opens, then it explains SENTINEL without numbers or animation |
+| S7-06.4 | ui | Given moving pictures, when the visitor pauses them, then they stop, and with reduced motion they never start |
+| S7-06.5 | ui | Given an address of the command center from before, when it opens, then its filters still apply |
+| S7-06.6 | e2e | Given a visitor, when they scroll to the end and follow the link, then the command center opens |
