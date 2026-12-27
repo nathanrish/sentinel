@@ -11,13 +11,13 @@ export function Cited({ text, order }: { text: string; order: SourceId[] }) {
       <sup
         // biome-ignore lint/suspicious/noArrayIndexKey: the text never changes
         key={index}
-        className="ml-0.5 whitespace-nowrap text-xs"
+        className="top-[-0.2em] ml-0.5 whitespace-nowrap text-xs leading-none"
       >
         <a
           href={`#${sourceAnchor(part.cite)}`}
           aria-label={`Source ${order.indexOf(part.cite) + 1}: ${SOURCES[part.cite].title}`}
           title={SOURCES[part.cite].title}
-          className="rounded-sm bg-raised px-1 py-0.5 text-link tabular-nums hover:bg-line"
+          className="rounded-sm bg-raised px-1 py-px text-link tabular-nums hover:bg-line"
         >
           {order.indexOf(part.cite) + 1}
         </a>
