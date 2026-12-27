@@ -74,6 +74,7 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | --- | --- |
 | `download <directory> --last <day>` | Gets the daily archives since July 2023, about 4.5 GB, and the KEV catalogue |
 | `build <directory> <dataset> --last <day>` | Builds the dataset of KEV within 30 days. Takes a few minutes |
+| `hawkes <catalogue>` | Tests whether KEV additions trigger each other, against the weekly baseline |
 | `test <dataset>` | Runs the declared test and prints every figure as JSON. Takes about 20 minutes |
 | `export <dataset> <version>` | Trains the logistic regression on every finished day and prints it as JSON for `forecasting/trained`. A new model needs a new version |
 

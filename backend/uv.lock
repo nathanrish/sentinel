@@ -1572,11 +1572,13 @@ dev = [
     { name = "pytest-cov" },
     { name = "ruff" },
     { name = "scikit-learn" },
+    { name = "scipy" },
     { name = "threadpoolctl" },
 ]
 research = [
     { name = "numpy" },
     { name = "scikit-learn" },
+    { name = "scipy" },
     { name = "threadpoolctl" },
 ]
 
@@ -1605,11 +1607,13 @@ dev = [
     { name = "pytest-cov" },
     { name = "ruff" },
     { name = "scikit-learn", specifier = ">=1.10,<2" },
+    { name = "scipy", specifier = ">=1.16,<2" },
     { name = "threadpoolctl", specifier = ">=3.6,<4" },
 ]
 research = [
     { name = "numpy", specifier = ">=2.4,<3" },
     { name = "scikit-learn", specifier = ">=1.10,<2" },
+    { name = "scipy", specifier = ">=1.16,<2" },
     { name = "threadpoolctl", specifier = ">=3.6,<4" },
 ]
 
