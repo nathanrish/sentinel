@@ -46,6 +46,10 @@ export type ScenarioResult = components["schemas"]["ScenarioResult"];
 export type ScenarioLimit = components["schemas"]["ScenarioLimit"];
 export type DefencePlan = components["schemas"]["DefencePlan"];
 export type AssumptionShift = components["schemas"]["AssumptionShift"];
+export type StatedAssumption = components["schemas"]["Assumption"];
+export type ExerciseSummary = components["schemas"]["ExerciseSummary"];
+export type ExerciseRun = components["schemas"]["ExerciseRun"];
+export type ExerciseEvent = components["schemas"]["ExerciseEvent"];
 export type Run = components["schemas"]["Run"];
 
 export class ApiError extends Error {
@@ -220,6 +224,14 @@ export const api = {
   forecast: (signal: AbortSignal) => unwrap(client.GET("/api/v1/forecasts/kev-weekly", { signal })),
   scenarioExample: (signal: AbortSignal) =>
     unwrap(client.GET("/api/v1/scenarios/example", { signal })),
+  exercises: (signal: AbortSignal) => unwrap(client.GET("/api/v1/exercises", { signal })),
+  exercise: (id: string, seed: number, signal: AbortSignal) =>
+    unwrap(
+      client.GET("/api/v1/exercises/{exercise_id}", {
+        params: { path: { exercise_id: id }, query: { seed } },
+        signal,
+      }),
+    ),
   sources: (signal: AbortSignal) => unwrap(client.GET("/api/v1/sources", { signal })),
   runs: (sourceId: string, signal: AbortSignal) =>
     unwrap(

@@ -1,9 +1,10 @@
-import { FlaskConical, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import type { DefencePlan, Scenario, ScenarioResult } from "../api/client";
 import { Assumptions } from "./Assumptions";
 import { EffectMap } from "./EffectMap";
-import { describeLimit, formatAmount, holds, measureName } from "./model";
+import { describeLimit, describeShift, formatAmount, holds, measureName } from "./model";
 import { PlanBars } from "./PlanBars";
+import { ScenarioNote } from "./ScenarioNote";
 
 interface Props {
   scenario: Scenario;
@@ -17,14 +18,9 @@ export function ScenarioReport({ scenario, result, madeUp = false }: Props) {
   return (
     <div className="grid gap-6">
       <section aria-label="Result" className="panel p-5 lg:p-7">
-        <p className="flex items-start gap-3 rounded-lg border border-scenario/60 bg-scenario/10 px-4 py-3">
-          <FlaskConical aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-          <span>
-            <strong>This is a scenario, not a forecast.</strong> It compares measures under stated
-            assumptions and does not say what will happen.
-            {madeUp && " Its numbers are made up and describe no real organisation."}
-          </span>
-        </p>
+        <ScenarioNote madeUp={madeUp}>
+          It compares measures under stated assumptions and does not say what will happen.
+        </ScenarioNote>
         <h2 className="mt-6 text-lg font-semibold">{scenario.title}</h2>
         <p className="mt-1 max-w-prose text-muted">{scenario.question}</p>
         {result.best ? (
@@ -37,7 +33,19 @@ export function ScenarioReport({ scenario, result, madeUp = false }: Props) {
         <EffectMap scenario={scenario} plan={result.best} />
         <PlanBars scenario={scenario} result={result} />
       </div>
-      <Assumptions scenario={scenario} result={result} />
+      <Assumptions
+        assumptions={result.assumptions}
+        ofTheModel={result.model_assumptions}
+        likely={result.best?.loss}
+        likelyLabel={`${formatAmount(result.best?.loss ?? 0)} ${scenario.loss_unit} left`}
+        ends={result.shifts.map((shift) => ({
+          assumption: shift.assumption,
+          end: shift.end,
+          value: shift.kept.loss,
+          label: `${formatAmount(shift.kept.loss)} left`,
+          note: { text: describeShift(scenario, shift), warns: !holds(shift) },
+        }))}
+      />
     </div>
   );
 }

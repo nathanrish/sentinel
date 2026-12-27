@@ -1,29 +1,52 @@
 import { Check, TriangleAlert } from "lucide-react";
-import type { AssumptionShift, Scenario, ScenarioResult } from "../api/client";
+import type { StatedAssumption } from "../api/client";
 import { Panel } from "../components/Panel";
-import { describeShift, formatAmount, holds } from "./model";
 
-/** Every assumption, and what a wrong one does to the plan. */
-export function Assumptions({ scenario, result }: { scenario: Scenario; result: ScenarioResult }) {
-  const { best, shifts, model_assumptions } = result;
-  const highest = Math.max(best?.loss ?? 0, ...shifts.map(({ kept }) => kept.loss)) || 1;
-  const rows = result.assumptions
+/** The result if one assumption is at one end of its range. */
+export interface RangeEnd {
+  assumption: string;
+  end: "low" | "likely" | "high";
+  value: number;
+  label: string;
+  /** What it means, and whether that needs attention. */
+  note?: { text: string; warns: boolean };
+}
+
+interface Props {
+  assumptions: StatedAssumption[];
+  /** What the calculation takes for granted, whatever the numbers are. */
+  ofTheModel: string[];
+  /** The result with every assumption at its likely value. Missing if there is none. */
+  likely: number | undefined;
+  likelyLabel: string;
+  ends: RangeEnd[];
+  /** The end of the scale. The highest value, if it is missing. */
+  highest?: number;
+}
+
+/** Every assumption, and what a wrong one does to the result. */
+export function Assumptions(props: Props) {
+  const { assumptions, ofTheModel, likely, likelyLabel, ends } = props;
+  const highest = props.highest ?? (Math.max(likely ?? 0, ...ends.map(({ value }) => value)) || 1);
+  const rows = assumptions
     .map((assumption) => {
-      const own = shifts.filter((shift) => shift.assumption === assumption.id);
-      const losses = own.map(({ kept }) => kept.loss);
-      const swing = own.length > 0 ? Math.max(...losses) - Math.min(...losses) : 0;
+      const own = ends.filter((item) => item.assumption === assumption.id);
+      const values = own.map(({ value }) => value);
+      const swing = own.length > 0 ? Math.max(...values) - Math.min(...values) : 0;
       return { ...assumption, own, swing };
     })
     .sort((a, b) => b.swing - a.swing);
   return (
     <Panel title="Assumptions, and what changes if they are wrong">
-      {best && (
-        <p className="max-w-prose text-muted">
-          One assumption at a time goes to the low and to the high end of its range, while the
-          others stay at their likely value. The ones that move the plan's loss most come first.
-        </p>
+      {likely !== undefined && (
+        <>
+          <p className="max-w-prose text-muted">
+            One assumption at a time goes to the low and to the high end of its range, while the
+            others stay at their likely value. The ones that move the result most come first.
+          </p>
+          <Legend likely={likelyLabel} />
+        </>
       )}
-      {best && <Legend loss={best.loss} unit={scenario.loss_unit} />}
       <ol className="mt-2">
         {rows.map(({ id, statement, basis, own }) => (
           <li
@@ -35,12 +58,12 @@ export function Assumptions({ scenario, result }: { scenario: Scenario; result: 
               <p className="max-w-prose">{statement}</p>
               <p className="mt-1 text-sm text-muted">Basis: {basis}</p>
             </div>
-            {best && own.length > 0 && (
+            {likely !== undefined && own.length > 0 && (
               <div>
-                <Swing shifts={own} base={best.loss} highest={highest} />
+                <Swing ends={own} likely={likely} highest={highest} />
                 <dl className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2">
-                  {own.map((shift) => (
-                    <End key={shift.end} scenario={scenario} shift={shift} />
+                  {own.map((item) => (
+                    <End key={item.end} {...item} />
                   ))}
                 </dl>
               </div>
@@ -50,7 +73,7 @@ export function Assumptions({ scenario, result }: { scenario: Scenario; result: 
       </ol>
       <h3 className="mt-4 font-semibold">What the calculation itself assumes</h3>
       <ul className="mt-2 grid max-w-prose list-disc gap-1 pl-5 text-muted">
-        {model_assumptions.map((statement) => (
+        {ofTheModel.map((statement) => (
           <li key={statement}>{statement}</li>
         ))}
       </ul>
@@ -58,7 +81,7 @@ export function Assumptions({ scenario, result }: { scenario: Scenario; result: 
   );
 }
 
-function Legend({ loss, unit }: { loss: number; unit: string }) {
+function Legend({ likely }: { likely: string }) {
   return (
     <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted">
       <li className="flex items-center gap-2">
@@ -69,61 +92,61 @@ function Legend({ loss, unit }: { loss: number; unit: string }) {
       </li>
       <li className="flex items-center gap-2">
         <span aria-hidden="true" className="h-4 border-l-2 border-dashed border-ink" /> Likely:{" "}
-        {formatAmount(loss)} {unit} left
+        {likely}
       </li>
     </ul>
   );
 }
 
 interface SwingProps {
-  shifts: AssumptionShift[];
-  base: number;
+  ends: RangeEnd[];
+  likely: number;
   highest: number;
 }
 
-/** How far the loss of the plan moves, on the same scale for every assumption. */
-function Swing({ shifts, base, highest }: SwingProps) {
-  const at = (loss: number) => `${(loss / highest) * 100}%`;
-  const losses = shifts.map(({ kept }) => kept.loss);
-  const least = Math.min(...losses);
+/** How far the result moves, on the same scale for every assumption. */
+function Swing({ ends, likely, highest }: SwingProps) {
+  const at = (value: number) => `${(value / highest) * 100}%`;
+  const values = ends.map(({ value }) => value);
+  const least = Math.min(...values);
   return (
     <div aria-hidden="true" className="relative mx-2 h-6">
       <span className="absolute inset-x-0 top-1/2 h-px bg-line" />
       <span
         className="absolute top-1/2 h-1.5 -translate-y-1/2 bg-scenario/50"
-        style={{ left: at(least), width: at(Math.max(...losses) - least) }}
+        style={{ left: at(least), width: at(Math.max(...values) - least) }}
       />
       <span
         className="absolute inset-y-0 border-l-2 border-dashed border-ink"
-        style={{ left: at(base) }}
+        style={{ left: at(likely) }}
       />
-      {shifts.map(({ end, kept }) => (
+      {ends.map(({ end, value }) => (
         <span
           key={end}
           className={`absolute top-1/2 size-3.5 -translate-1/2 rounded-full border-2 border-scenario ${end === "high" ? "bg-scenario" : "bg-panel"}`}
-          style={{ left: at(kept.loss) }}
+          style={{ left: at(value) }}
         />
       ))}
     </div>
   );
 }
 
-function End({ scenario, shift }: { scenario: Scenario; shift: AssumptionShift }) {
-  const Icon = holds(shift) ? Check : TriangleAlert;
+function End({ end, label, note }: RangeEnd) {
+  const Icon = note?.warns ? TriangleAlert : Check;
   return (
     <div>
-      <dt className="text-sm text-muted">
-        {shift.end === "low" ? "At the low end" : "At the high end"}
-      </dt>
+      <dt className="text-sm text-muted">{end === "low" ? "At the low end" : "At the high end"}</dt>
       <dd>
-        <span className="tabular-nums">{formatAmount(shift.kept.loss)} left</span>
-        <span className="mt-0.5 flex items-start gap-1.5 text-sm">
-          <Icon
-            aria-hidden="true"
-            className={`mt-0.5 size-4 shrink-0 ${holds(shift) ? "text-muted" : "text-warning"}`}
-          />
-          {describeShift(scenario, shift)}
-        </span>
+        <span className="tabular-nums">{label}</span>
+        {note && (
+          <span className="mt-0.5 flex items-start gap-1.5 text-sm">
+            <Icon
+              aria-hidden="true"
+              className={`mt-0.5 size-4 shrink-0 ${note.warns ? "text-warning" : "text-muted"}`}
+            />
+            {note.text}
+          </span>
+        )}
       </dd>
     </div>
   );
