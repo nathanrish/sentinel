@@ -86,9 +86,14 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def _require_psycopg_url(cls, value: SecretStr) -> SecretStr:
-        if not value.get_secret_value().startswith("postgresql+psycopg://"):
+        # Test of Neon only: takes the address as Neon's page gives it, but without its connection pooler,
+        # which breaks the collection lock.
+        url = value.get_secret_value().strip().strip("'\"")
+        if url.startswith("postgresql://"):
+            url = url.replace("postgresql://", "postgresql+psycopg://", 1).replace("-pooler.", ".", 1)
+        if not url.startswith("postgresql+psycopg://"):
             raise ValueError("must start with postgresql+psycopg://")
-        return value
+        return SecretStr(url)
 
 
 @lru_cache
