@@ -64,7 +64,7 @@ As a maintainer, I want human-approved promotion, so that people stay accountabl
 | L5-01.5 | integration | Given a model change, when days are checked for gaps, then no day counts as missed because another model forecast it |
 
 ### L6-01 Lab workspace
-**Status:** Planned
+**Status:** In progress
 
 As a researcher, I want to compare experiments, so that I can decide what to try next.
 
@@ -72,3 +72,7 @@ As a researcher, I want to compare experiments, so that I can decide what to try
 | --- | --- | --- |
 | L6-01.1 | ui | Given rejected experiments, when the list opens, then they are shown beside successful ones |
 | L6-01.2 | ui | Given two experiments on different data, when compared, then a warning says they are not comparable |
+| L6-01.3 | integration | Given an analyst, when they ask for the experiments, then rejected and unfinished ones are among them |
+| L6-01.4 | integration | Given two experiments, when listed, then their comparison keys are equal only for one metric on the same outcomes |
+| L6-01.5 | integration | Given a viewer, when they ask for the experiments, then they are refused |
+| L6-01.6 | integration | Given a candidate, when it is submitted, then it has a short title that tells it from others |
