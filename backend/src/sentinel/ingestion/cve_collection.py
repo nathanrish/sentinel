@@ -2,7 +2,7 @@
 
 import hashlib
 import logging
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Collection, Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, astuple, dataclass
 from datetime import UTC, date, datetime, time, timedelta
@@ -94,7 +94,8 @@ class CveCollector:
         else:
             position = changes.newest
             version = f"changes to {position:%Y-%m-%d %H:%M}"
-            self._store(self._fetch_records(changes.cve_ids | self._kev_without_detail(), progress), progress)
+            cve_ids = changes.cve_ids | self._kev_without_detail()
+            self._store(self._fetch_records(cve_ids, progress), progress, cve_ids)
 
         self._runs.update(
             run_id,
@@ -158,8 +159,13 @@ class CveCollector:
             "record rejected", extra={"source": cve_list.SOURCE_ID, "record_id": record_id, "reason": reason}
         )
 
-    def _store(self, contents: Iterable[bytes], progress: _Progress) -> None:
-        """Save what is new. Each batch is committed, so an interrupted load continues where it stopped."""
+    def _store(
+        self, contents: Iterable[bytes], progress: _Progress, cve_ids: Collection[str] | None = None
+    ) -> None:
+        """Save what is new. Each batch is committed, so an interrupted load continues where it stopped.
+
+        `cve_ids` names the CVEs in `contents`, where they are known, so that only their hashes are read.
+        """
         window = self._options.detail_window
         cutoff = None if window is None else self._clock() - window
         in_kev = select(KevEntryRow).where(KevEntryRow.cve_id == CveRecordRow.cve_id.collate("C")).exists()
@@ -167,7 +173,10 @@ class CveCollector:
         old = false() if cutoff is None else and_(CveRecordRow.published_at < cutoff, ~in_kev)
         complete = or_(CveRecordRow.details.is_not(None), old)
         with self._sessions() as session:
-            known = set(session.scalars(select(CveRecordRow.content_sha256).where(complete)))
+            stored = select(CveRecordRow.content_sha256).where(complete)
+            if cve_ids is not None:
+                stored = stored.where(CveRecordRow.cve_id.in_(cve_ids))
+            known = set(session.scalars(stored))
             exploited = frozenset(session.scalars(select(KevEntryRow.cve_id)))
 
         def rows() -> Iterator[dict[str, Any]]:
