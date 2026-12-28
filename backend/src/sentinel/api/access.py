@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from sentinel.accounts import service
 from sentinel.accounts.domain import Member, Outcome, Role
+from sentinel.api.caching import mark_personal
 
 # A browser accepts this prefix only over HTTPS, for this host alone.
 SESSION_COOKIE = "__Host-sentinel"
@@ -24,6 +25,7 @@ WriterDep = Annotated[Session, Depends(_writer, scope="function")]
 
 
 def current_member(request: Request) -> Member | None:
+    mark_personal(request)
     token = request.cookies.get(SESSION_COOKIE)
     if not token:
         return None

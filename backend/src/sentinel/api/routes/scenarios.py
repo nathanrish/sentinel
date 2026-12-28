@@ -4,12 +4,13 @@ import uuid
 from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from sentinel.accounts import service as accounts
 from sentinel.accounts.domain import Member, Outcome
 from sentinel.api.access import AnalystDep, ViewerDep, WriterDep, action_name
+from sentinel.api.caching import shared_cache
 from sentinel.api.dependencies import SessionDep
 from sentinel.api.errors import Problem
 from sentinel.scenarios import planner, store
@@ -107,7 +108,7 @@ def _result(scenario: Scenario) -> ScenarioResult:
     )
 
 
-@router.get("/example")
+@router.get("/example", dependencies=[Depends(shared_cache())])
 def get_example() -> ScenarioExample:
     """Show a made-up scenario and its result. It describes no real organisation."""
     return ScenarioExample(scenario=EXAMPLE, result=_result(EXAMPLE))

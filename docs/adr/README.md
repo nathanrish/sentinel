@@ -41,3 +41,4 @@ accepted. Later decisions are recorded here.
 | [044](044-replay.md) | A replay reads the record as of a moment, and evidence can be checked by anyone | Accepted |
 | [045](045-daily-reading-list.md) | Analysts see the order of new CVEs, not their probabilities | Accepted |
 | [046](046-move-to-neon.md) | The hosted database moves to Neon, with one command | Accepted for the preparation |
+| [047](047-shared-cache.md) | Public answers may be kept by the CDN for minutes | Accepted |

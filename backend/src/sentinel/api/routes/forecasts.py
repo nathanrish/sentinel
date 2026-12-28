@@ -5,10 +5,11 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
 
+from sentinel.api.caching import shared_cache
 from sentinel.api.dependencies import SessionDep, SnapshotsDep
 from sentinel.api.errors import Problem
 from sentinel.forecasting import models
@@ -21,7 +22,7 @@ from sentinel.ingestion.adapters.kev import parse_kev
 from sentinel.provenance.models import Source, SourceRun
 from sentinel.provenance.snapshots import SnapshotIntegrityError, SnapshotStore
 
-router = APIRouter(prefix="/forecasts", tags=["forecasts"])
+router = APIRouter(prefix="/forecasts", tags=["forecasts"], dependencies=[Depends(shared_cache())])
 
 # Fewer scored forecasts than this say little about how good the model is.
 SMALL_SAMPLE = 10

@@ -4,10 +4,11 @@ from collections.abc import Collection
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Path, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
+from sentinel.api.caching import shared_cache
 from sentinel.api.dependencies import SessionDep
 from sentinel.api.errors import Problem
 from sentinel.api.routes.attack import TechniqueClaim, technique_claim
@@ -28,7 +29,9 @@ from sentinel.intelligence.queries import (
 from sentinel.provenance.domain import Classification
 from sentinel.provenance.queries import list_evidence
 
-router = APIRouter(prefix="/vulnerabilities", tags=["vulnerabilities"])
+router = APIRouter(
+    prefix="/vulnerabilities", tags=["vulnerabilities"], dependencies=[Depends(shared_cache())]
+)
 
 CveId = Annotated[str, Path(pattern=r"^CVE-\d{4}-\d{4,}$", max_length=30)]
 

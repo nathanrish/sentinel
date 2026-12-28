@@ -5,7 +5,7 @@ import { BrowserRouter } from "react-router";
 import { App } from "./App";
 import "./styles.css";
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000 } } });
+const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 5 * 60_000 } } });
 
 const root = document.getElementById("root");
 if (!root) {

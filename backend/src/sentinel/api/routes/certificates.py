@@ -3,9 +3,10 @@
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from sentinel.api.caching import shared_cache
 from sentinel.api.dependencies import SessionDep
 from sentinel.api.errors import Problem
 from sentinel.api.routes.attack import AttackLink
@@ -13,7 +14,7 @@ from sentinel.intelligence import attack_queries, certificates
 from sentinel.intelligence.domain import AttackKind
 from sentinel.provenance.domain import Classification
 
-router = APIRouter(prefix="/certificates", tags=["certificates"])
+router = APIRouter(prefix="/certificates", tags=["certificates"], dependencies=[Depends(shared_cache())])
 
 
 class Certificate(BaseModel):

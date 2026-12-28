@@ -3,9 +3,10 @@
 from datetime import UTC, date, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import AwareDatetime, BaseModel
 
+from sentinel.api.caching import shared_cache
 from sentinel.api.dependencies import SessionDep
 from sentinel.api.routes.forecasts import Forecast, as_shown
 from sentinel.forecasting.dataset import count_weeks
@@ -14,7 +15,7 @@ from sentinel.forecasting.replay import forecasts_as_of, withheld_as_of
 from sentinel.intelligence.queries import list_kev_dates_as_of
 from sentinel.provenance.queries import successful_runs_as_of
 
-router = APIRouter(prefix="/replay", tags=["replay"])
+router = APIRouter(prefix="/replay", tags=["replay"], dependencies=[Depends(shared_cache())])
 
 _SHOWN_WEEKS = 26
 

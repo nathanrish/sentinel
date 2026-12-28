@@ -7,13 +7,13 @@ import uuid
 from fastapi import FastAPI, Request, Response
 from starlette.middleware.base import RequestResponseEndpoint
 
+from sentinel.api.caching import cache_control
 from sentinel.api.errors import problem_response
 from sentinel.platform.logging import log_context
 
 logger = logging.getLogger("sentinel.access")
 
 SECURITY_HEADERS = {
-    "Cache-Control": "no-store",
     "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
     "Referrer-Policy": "no-referrer",
     "X-Content-Type-Options": "nosniff",
@@ -37,6 +37,7 @@ async def _answer(request: Request, call_next: RequestResponseEndpoint) -> Respo
         logger.exception("unhandled error")
         response = problem_response(request, 500, "The server could not complete the request.")
     response.headers.update(SECURITY_HEADERS)
+    response.headers["Cache-Control"] = cache_control(request, response)
     response.headers["X-Request-ID"] = request.state.request_id
     logger.info(
         "request",
