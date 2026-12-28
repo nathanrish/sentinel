@@ -1,10 +1,12 @@
 """Vulnerabilities and the evidence behind them."""
 
+from collections.abc import Collection
 from datetime import date, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Path, Query
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.orm import Session
 
 from sentinel.api.dependencies import SessionDep
 from sentinel.api.errors import Problem
@@ -17,6 +19,7 @@ from sentinel.intelligence.queries import (
     Vulnerability,
     VulnerabilityFilter,
     current_epss,
+    find_vulnerabilities,
     get_epss_history,
     get_nvd_analysis,
     get_vulnerability,
@@ -234,6 +237,15 @@ def _summary(item: Vulnerability, epss: EpssScore | None) -> VulnerabilitySummar
         epss=EpssEstimate.model_validate(epss) if epss else None,
         kev=_kev_summary(kev) if kev else None,
     )
+
+
+def summaries(session: Session, cve_ids: Collection[str]) -> dict[str, VulnerabilitySummary]:
+    """By CVE ID. An unknown one is left out."""
+    epss = current_epss(session, cve_ids)
+    return {
+        cve_id: _summary(item, epss.get(cve_id))
+        for cve_id, item in find_vulnerabilities(session, cve_ids).items()
+    }
 
 
 def _identity(item: Vulnerability) -> KevEntryRow | CveRecordRow:

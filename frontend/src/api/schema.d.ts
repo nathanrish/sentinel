@@ -576,6 +576,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reading-list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Reading List
+         * @description The new CVEs of the last days that the forecasts put first. The probabilities are not shown.
+         */
+        get: operations["get_reading_list_api_v1_reading_list_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ready": {
         parameters: {
             query?: never;
@@ -2274,6 +2294,16 @@ export interface components {
             /** Wave */
             wave: number;
         };
+        /** MissingReadingListDay */
+        MissingReadingListDay: {
+            /**
+             * Published On
+             * Format: date
+             */
+            published_on: string;
+            /** Reason */
+            reason: string;
+        };
         /** ModelPromotion */
         ModelPromotion: {
             /**
@@ -2562,6 +2592,63 @@ export interface components {
             title: string;
             /** Url */
             url: string;
+        };
+        /** ReadingList */
+        ReadingList: {
+            /** Days */
+            days: components["schemas"]["ReadingListDay"][];
+            live: components["schemas"]["ReadingListRecord"] | null;
+            /** Missing */
+            missing: components["schemas"]["MissingReadingListDay"][];
+            /** Model Version */
+            model_version: string;
+            /** Share */
+            share: number;
+            tested: components["schemas"]["ReadingListRecord"] | null;
+        };
+        /** ReadingListDay */
+        ReadingListDay: {
+            /**
+             * Issued At
+             * Format: date-time
+             */
+            issued_at: string;
+            /** Items */
+            items: components["schemas"]["ReadingListItem"][];
+            /** Model Version */
+            model_version: string;
+            /** Published */
+            published: number;
+            /**
+             * Published On
+             * Format: date
+             */
+            published_on: string;
+        };
+        /** ReadingListItem */
+        ReadingListItem: {
+            /** Cve Id */
+            cve_id: string;
+            vulnerability: components["schemas"]["VulnerabilitySummary"] | null;
+        };
+        /** ReadingListRecord */
+        ReadingListRecord: {
+            /**
+             * First Day
+             * Format: date
+             */
+            first_day: string;
+            /** Found */
+            found: number;
+            /** Found By Epss */
+            found_by_epss: number;
+            /**
+             * Last Day
+             * Format: date
+             */
+            last_day: string;
+            /** Listed */
+            listed: number;
         };
         /** RelatedCount */
         RelatedCount: {
@@ -4341,6 +4428,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StandardsCatalogue"];
+                };
+            };
+        };
+    };
+    get_reading_list_api_v1_reading_list_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadingList"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -1,4 +1,4 @@
-"""Forecasts which new CVEs enter KEV, day by day, and scores the forecasts. Nothing shows them (ADR-033)."""
+"""Forecasts which new CVEs enter KEV, day by day, and scores the forecasts (ADR-033)."""
 
 import logging
 import math

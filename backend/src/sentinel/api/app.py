@@ -21,6 +21,7 @@ from sentinel.api.routes import (
     models,
     overview,
     quantum,
+    reading_list,
     replay,
     scenarios,
     sign_in,
@@ -94,6 +95,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         exercises,
         quantum,
         replay,
+        reading_list,
     ):
         app.include_router(module.router, prefix=API_PREFIX)
     return app
