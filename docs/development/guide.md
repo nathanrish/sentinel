@@ -62,6 +62,7 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 | `correct-forecast <id> "<explanation>"` | Attaches a correction to a forecast, which itself stays unchanged |
 | `alerts` | Lists sources and backups that are out of date or failing, and exits with 1 if there are any |
 | `backup` | Stores a backup now, in the place that `SENTINEL_BACKUP_STORE` names |
+| `move-database` | Copies everything to `SENTINEL_NEW_DATABASE_URL`, once |
 | `verify` | Checks that every stored payload is there and intact |
 | `backtest <file>` | Tests the model on a KEV catalogue file |
 
@@ -82,7 +83,8 @@ On Windows, use WSL or run the commands in the [Makefile](../../Makefile) by han
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `SENTINEL_DATABASE_URL` | none, required | Starts with `postgresql+psycopg://` |
+| `SENTINEL_DATABASE_URL` | none, required | Starts with `postgresql://` or `postgresql+psycopg://` |
+| `SENTINEL_NEW_DATABASE_URL` | none | During a [move](../operations/runbook.md#move-to-another-database), the new database, used in place of the one above |
 | `SENTINEL_API_USES_READER_ROLE` | `false` | Whether the API uses a database role that may only read. See the [runbook](../operations/runbook.md#limit-the-api-to-reading) |
 | `SENTINEL_SNAPSHOT_STORE` | `directory` | `directory` or `database`: where raw payloads are kept |
 | `SENTINEL_SNAPSHOT_DIR` | `var/snapshots` | The directory for them |

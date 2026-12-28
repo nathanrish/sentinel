@@ -1,17 +1,13 @@
-import os
 import subprocess
-from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, create_engine, func, select, text
-from sqlalchemy.engine import make_url
+from sqlalchemy import Engine, func, select, text
 from sqlalchemy.exc import DBAPIError
-from tests.conftest import ADMIN_URL
 from tests.cve_data import CveList, recorded_records
-from tests.integration.conftest import Kev
+from tests.integration.conftest import Kev, row_hashes
 from tests.kev_data import catalogue, entries
 
 from sentinel.api.app import create_app
@@ -53,19 +49,6 @@ def service(engine: Engine, store: DirectoryBackupStore, clock: Clock) -> Backup
     return BackupService(engine, store, clock)
 
 
-@pytest.fixture
-def empty_url() -> Iterator[str]:
-    """Another empty database, dropped afterwards."""
-    name = f"sentinel_restore_{os.getpid()}"
-    admin = create_engine(ADMIN_URL, isolation_level="AUTOCOMMIT")
-    with admin.connect() as connection:
-        connection.execute(text(f"CREATE DATABASE {name}"))
-    yield make_url(ADMIN_URL).set(database=name).render_as_string(hide_password=False)
-    with admin.connect() as connection:
-        connection.execute(text(f"DROP DATABASE {name} WITH (FORCE)"))
-    admin.dispose()
-
-
 @pytest.mark.case("S6-06.1")
 def test_one_backup_a_day_and_the_oldest_go(
     service: BackupService, store: DirectoryBackupStore, clock: Clock, monkeypatch: pytest.MonkeyPatch
@@ -82,19 +65,6 @@ def test_one_backup_a_day_and_the_oldest_go(
         "sentinel-2026-12-26T033500Z.dump",
         "sentinel-2026-12-27T033500Z.dump",
     ]
-
-
-def row_hashes(engine: Engine) -> dict[str, tuple[int, str | None]]:
-    """The number of rows and a hash of them for each table."""
-    with engine.connect() as connection:
-        return {
-            table.name: tuple(
-                connection.execute(
-                    text(f"SELECT count(*), md5(string_agg(t::text, '|' ORDER BY t::text)) FROM {table} AS t")  # noqa: S608
-                ).one()
-            )
-            for table in Base.metadata.sorted_tables
-        }
 
 
 @pytest.mark.case("S6-06.2")

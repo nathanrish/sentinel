@@ -6,7 +6,9 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine
+from sqlalchemy import Engine, create_engine, text
+from sqlalchemy.engine import make_url
+from tests.conftest import ADMIN_URL
 
 from sentinel.accounts import service as accounts
 from sentinel.accounts.domain import Role
@@ -17,7 +19,7 @@ from sentinel.ingestion.domain import FetchError
 from sentinel.ingestion.service import CollectionResult, CollectionService, kev_source
 from sentinel.lab.sandbox import Sandbox
 from sentinel.platform.config import Settings
-from sentinel.platform.db import SessionFactory
+from sentinel.platform.db import Base, SessionFactory
 from sentinel.provenance.snapshots import FileSnapshotStore
 
 SAME_ORIGIN = {"Sec-Fetch-Site": "same-origin"}
@@ -118,3 +120,29 @@ def sandbox() -> Sandbox:
             raise
         pytest.skip("Docker is not running")
     return Sandbox(SANDBOX_IMAGE)
+
+
+@pytest.fixture
+def empty_url() -> Iterator[str]:
+    """Another empty database, dropped afterwards."""
+    name = f"sentinel_restore_{os.getpid()}"
+    admin = create_engine(ADMIN_URL, isolation_level="AUTOCOMMIT")
+    with admin.connect() as connection:
+        connection.execute(text(f"CREATE DATABASE {name}"))
+    yield make_url(ADMIN_URL).set(database=name).render_as_string(hide_password=False)
+    with admin.connect() as connection:
+        connection.execute(text(f"DROP DATABASE {name} WITH (FORCE)"))
+    admin.dispose()
+
+
+def row_hashes(engine: Engine) -> dict[str, tuple[int, str | None]]:
+    """The number of rows and a hash of them for each table."""
+    with engine.connect() as connection:
+        return {
+            table.name: tuple(
+                connection.execute(
+                    text(f"SELECT count(*), md5(string_agg(t::text, '|' ORDER BY t::text)) FROM {table} AS t")  # noqa: S608
+                ).one()
+            )
+            for table in Base.metadata.sorted_tables
+        }

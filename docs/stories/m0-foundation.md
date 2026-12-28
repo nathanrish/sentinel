@@ -486,6 +486,21 @@ of forecasts and first sightings.
 | S6-06.6 | ci | Given the released image, when it makes a backup, then PostgreSQL's own tool restores it |
 | S6-06.7 | integration | Given `SENTINEL_KEEP_CONNECTIONS=false`, as on the hosted site, when a backup is made, then it succeeds |
 
+### S6-07 Move to another database server
+**Status:** Done
+
+As an operator, I want to move everything to another server in one step, so that the site gets more room and loses
+nothing.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| S6-07.1 | integration | Given a filled database, when it is moved, then every table matches, history stays append-only, and the next collection continues |
+| S6-07.2 | integration | Given a move that fails or arrives different, when it ends, then the new database is still empty and a second try works |
+| S6-07.3 | integration | Given a finished move, when the command runs again, as with every deployment, then it changes nothing |
+| S6-07.4 | integration | Given a new database that holds other data, when the move starts, then it is refused |
+| S6-07.5 | integration | Given no new database, when the command runs, then nothing happens |
+| S6-07.6 | unit | Given an address as Neon shows it, when the settings are read, then the driver is named and the connection pooler is avoided |
+
 ## Slice 7: command center
 
 ### S7-01 Precomputed overview

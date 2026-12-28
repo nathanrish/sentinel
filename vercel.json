@@ -24,7 +24,7 @@
     "api": {
       "root": "backend/",
       "entrypoint": "src.sentinel.api.asgi:app",
-      "buildCommand": "alembic upgrade head && sentinel overview"
+      "buildCommand": "alembic upgrade head && sentinel move-database && sentinel overview"
     }
   },
   "rewrites": [
