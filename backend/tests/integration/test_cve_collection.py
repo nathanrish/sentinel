@@ -292,6 +292,36 @@ def test_first_page_is_fast_on_a_large_list(client: TestClient, engine: Engine) 
     assert quantiles(seconds, n=20)[-1] < 0.5
 
 
+@pytest.mark.case("S3-04.4")
+def test_rare_words_are_found_fast_on_a_large_list(client: TestClient, engine: Engine) -> None:
+    with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as connection:
+        connection.execute(text(LARGE_LIST))
+        connection.execute(text("VACUUM ANALYZE cve_records"))
+    # These are the oldest records, so a walk from the newest one reads the whole list.
+    for number in range(1, 6):
+        with engine.connect() as connection:
+            word = connection.scalar(text("SELECT md5(:number)"), {"number": str(number)})
+        started = time.perf_counter()
+        page = client.get(URL, params={"scope": "all", "search": word}).json()
+        assert time.perf_counter() - started < 0.5
+        assert [item["cve_id"] for item in page["items"]] == [f"CVE-2020-{100000 + number}"]
+
+
+@pytest.mark.case("S3-04.5")
+@pytest.mark.usefixtures("searchable")
+def test_pages_of_a_search_keep_order_and_total(client: TestClient) -> None:
+    def page(offset: int, **parameters: Any) -> tuple[list[str], int]:
+        parameters |= {"scope": "all", "search": "gateway", "limit": 2, "offset": offset}
+        body = client.get(URL, params=parameters).json()
+        return [item["cve_id"][-4:] for item in body["items"]], body["total"]
+
+    assert page(0) == (["1004", "1003"], 4)
+    assert page(2) == (["1002", "1001"], 4)
+    assert page(4) == ([], 4)
+    assert page(0, severity="critical") == (["1004", "1002"], 3)
+    assert page(0, ransomware_only=True)[1] == len(ids(client, search="gateway", ransomware_only=True))
+
+
 @pytest.mark.usefixtures("searchable")
 def test_exploited_list_shows_the_record_beside_the_kev_entry(client: TestClient) -> None:
     (item,) = client.get(URL).json()["items"]

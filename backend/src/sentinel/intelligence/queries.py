@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 
-from sqlalchemy import ColumnElement, Integer, cast, false, func, or_, outerjoin, select
+from sqlalchemy import ColumnElement, Integer, Select, cast, false, func, or_, outerjoin, select
 from sqlalchemy.dialects.postgresql import ARRAY, TEXT, distinct_on
 from sqlalchemy.orm import Session, defer
 
@@ -73,6 +73,11 @@ def list_vulnerabilities(
         source = outerjoin(CveRecordRow, KevEntryRow, _SAME_CVE)
         order = (CveRecordRow.published_at.desc().nulls_last(), CveRecordRow.cve_id.desc())
     conditions = _conditions(criteria)
+    if criteria.search and not criteria.exploited_only:
+        matches = (
+            select(CveRecordRow.cve_id, CveRecordRow.published_at).select_from(source).where(*conditions)
+        )
+        return _search_page(session, matches, limit, offset)
     total = session.scalar(select(func.count()).select_from(source).where(*conditions)) or 0
     rows = session.execute(
         select(KevEntryRow, CveRecordRow)
@@ -84,6 +89,29 @@ def list_vulnerabilities(
         .options(defer(CveRecordRow.details), defer(CveRecordRow.description))
     )
     return [Vulnerability(kev, record) for kev, record in rows], total
+
+
+def _search_page(
+    session: Session, matches: Select[str, datetime | None], limit: int, offset: int
+) -> tuple[list[Vulnerability], int]:
+    """Collect every match once, and take both the total and the page from that.
+
+    Without this, PostgreSQL looks for the page by reading the list from the newest record on, and
+    builds the search text of each one again. For a word of few records that is most of the list.
+    """
+    found = matches.cte("found").prefix_with("MATERIALIZED")
+    total = select(func.count()).select_from(found).scalar_subquery()
+    page = session.execute(
+        select(found.c.cve_id, total)
+        .order_by(found.c.published_at.desc().nulls_last(), found.c.cve_id.desc())
+        .limit(limit)
+        .offset(offset)
+    ).all()
+    if not page:
+        # Past the last page there is no row that could carry the total.
+        return [], (session.scalar(select(total)) or 0) if offset else 0
+    known = find_vulnerabilities(session, [cve_id for cve_id, _ in page])
+    return [known[cve_id] for cve_id, _ in page], page[0][1]
 
 
 def _conditions(criteria: VulnerabilityFilter) -> list[ColumnElement[Any]]:

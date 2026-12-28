@@ -328,6 +328,8 @@ As a user, I want fast search and filters, so that I can work across the whole l
 | S3-04.1 | integration | Given the full list, when searched by ID, product or text, then CVEs outside KEV are found |
 | S3-04.2 | integration | Given filters for severity, date, KEV and CWE, when combined, then all apply |
 | S3-04.3 | integration | Given 300,000 records, when a filtered first page is requested, then the 95th percentile is under 500 ms |
+| S3-04.4 | integration | Given 300,000 records, when a word of only a few old ones is searched, then each answer comes in under 500 ms |
+| S3-04.5 | integration | Given a search, when its pages are read, also past the last one, then order and total stay the same |
 
 ### S3-05 Affected products
 **Status:** Done
