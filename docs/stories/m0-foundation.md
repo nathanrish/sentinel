@@ -289,6 +289,7 @@ As an analyst, I want the full CVE List, so that coverage does not depend on NVD
 | S3-01.3 | integration | Given a day of changes, when an incremental run completes, then only changed records are processed |
 | S3-01.4 | contract | Given CISA's added container, when parsed, then its values are credited to CISA and not to the CVE's issuer |
 | S3-01.5 | unit | Given a connection lost during a large download, when it continues, then no byte is missing or repeated |
+| S3-01.6 | integration | Given a day of changes, when an incremental run completes, then the database sends no more rows than there are changes |
 
 ### S3-02 NVD supplement
 **Status:** Done

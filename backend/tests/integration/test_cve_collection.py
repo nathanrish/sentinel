@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, select, text
+from sqlalchemy import Engine, event, select, text
 from tests.cve_data import NOW, CveList
 from tests.integration.conftest import Kev
 from tests.kev_data import catalogue, entries
@@ -140,6 +140,28 @@ def test_later_runs_read_only_what_changed(
     run = last_run(session_factory)
     assert (run.records_seen, run.records_added, run.records_changed) == (2, 1, 1)
     assert stored(session_factory)["CVE-2026-1002"].name == "New title"
+
+
+@pytest.mark.case("S3-01.6")
+def test_later_runs_read_few_rows_from_the_database(
+    engine: Engine, session_factory: SessionFactory, cve_list: CveList, collect: Collect
+) -> None:
+    unchanged = record(1002)
+    cve_list.publish_archive(*(record(number) for number in range(1001, 1051)))
+    collect()
+    cve_list.now += timedelta(days=1)
+    cve_list.publish_changes(record(1001, title="New title", updated="2026-12-25"), unchanged)
+    rows_read: list[int] = []
+
+    @event.listens_for(engine, "after_cursor_execute")
+    def _count(_connection: Any, cursor: Any, *_rest: Any) -> None:
+        if cursor.description is not None:
+            rows_read.append(cursor.rowcount)
+
+    assert collect() is CollectionResult.SUCCEEDED
+    assert max(rows_read) == 2
+    run = last_run(session_factory)
+    assert (run.records_seen, run.records_added, run.records_changed) == (2, 0, 1)
 
 
 def test_a_log_that_starts_too_late_means_a_new_archive(
