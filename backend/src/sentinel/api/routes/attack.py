@@ -1,13 +1,14 @@
 """MITRE ATT&CK, by release."""
 
 from collections.abc import Iterable, Mapping
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Path, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
+from sentinel.api.caching import shared_cache
 from sentinel.api.dependencies import SessionDep
 from sentinel.api.errors import Problem
 from sentinel.intelligence import actor_names, attack_queries, technique_claims
@@ -17,7 +18,10 @@ from sentinel.intelligence.models import AttackObjectRow, AttackReferenceRow, At
 from sentinel.intelligence.technique_claims import Claim
 from sentinel.provenance.domain import Classification
 
-router = APIRouter(prefix="/attack", tags=["attack"])
+# A release changes a few times a year, and every address answers for one release or the newest.
+_RELEASE = [Depends(shared_cache(fresh=timedelta(hours=1), stale=timedelta(days=1)))]
+
+router = APIRouter(prefix="/attack", tags=["attack"], dependencies=[Depends(shared_cache())])
 
 AttackId = Annotated[str, Path(pattern=r"^[A-Z]{1,2}\d{4}(\.\d{3})?$")]
 # The newest loaded release unless another one is named.
@@ -242,13 +246,13 @@ def _evidence(ids: Iterable[int], known: Mapping[int, AttackReferenceRow]) -> li
     return [AttackEvidence.model_validate(known[item]) for item in ids]
 
 
-@router.get("/releases")
+@router.get("/releases", dependencies=_RELEASE)
 def get_releases(session: SessionDep) -> list[AttackRelease]:
     """List the loaded releases, newest first."""
     return [AttackRelease.model_validate(row) for row in attack_queries.list_releases(session)]
 
 
-@router.get("/matrix", responses={404: {"model": Problem}})
+@router.get("/matrix", responses={404: {"model": Problem}}, dependencies=_RELEASE)
 def get_matrix(session: SessionDep, version: Version = None) -> AttackMatrix:
     """Every current technique, without sub-techniques, with its tactics and how many groups use it."""
     release = _release(session, version)
@@ -274,7 +278,7 @@ class AttackQuery(BaseModel):
     offset: int = Field(default=0, ge=0, le=100_000)
 
 
-@router.get("/objects", responses={404: {"model": Problem}})
+@router.get("/objects", responses={404: {"model": Problem}}, dependencies=_RELEASE)
 def get_objects(session: SessionDep, query: Annotated[AttackQuery, Query()]) -> AttackPage:
     """List the objects of one kind, by ATT&CK ID."""
     release = _release(session, query.version)
@@ -298,7 +302,7 @@ def get_objects(session: SessionDep, query: Annotated[AttackQuery, Query()]) -> 
     )
 
 
-@router.get("/objects/{kind}/{attack_id}", responses={404: {"model": Problem}})
+@router.get("/objects/{kind}/{attack_id}", responses={404: {"model": Problem}}, dependencies=_RELEASE)
 def get_object(
     session: SessionDep, kind: AttackKind, attack_id: AttackId, version: Version = None
 ) -> AttackDetail:
@@ -331,7 +335,9 @@ def get_object(
     )
 
 
-@router.get("/objects/{kind}/{attack_id}/relationships", responses={404: {"model": Problem}})
+@router.get(
+    "/objects/{kind}/{attack_id}/relationships", responses={404: {"model": Problem}}, dependencies=_RELEASE
+)
 def get_relationships(
     session: SessionDep,
     kind: AttackKind,

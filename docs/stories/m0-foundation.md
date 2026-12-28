@@ -579,3 +579,16 @@ As a visitor, I want to see what SENTINEL is and how it works, so that I know wh
 | S7-06.5 | ui | Given an address of the command center from before, when it opens, then its filters still apply |
 | S7-06.6 | e2e | Given a visitor, when they scroll to the end and follow the link, then the command center opens |
 | S7-06.7 | ui | Given the front page, when a visitor looks for more to read, then it links to the blog |
+
+### S7-07 Public answers from a shared cache
+**Status:** Done
+
+As a visitor, I want data that did not change to come at once, so that the free database is not asked for the same
+answer again and again. See [ADR-047](../adr/047-shared-cache.md).
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| S7-07.1 | integration | Given a public answer, when it is sent, then a shared cache may keep it for minutes and a browser asks again |
+| S7-07.2 | integration | Given every route that looks at who asks, when it answers, then no cache may keep it, also for a signed-in administrator |
+| S7-07.3 | integration | Given an error or the state of the server, when it is sent, then no cache may keep it |
+| S7-07.4 | integration | Given verdicts of analysts on links, when a node of the graph is requested, then no cache may keep it, so a new verdict shows at once |

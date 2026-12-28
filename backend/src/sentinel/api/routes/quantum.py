@@ -4,12 +4,13 @@ import uuid
 from datetime import UTC, date, datetime
 from typing import Annotated, Any
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from sentinel.accounts import service as accounts
 from sentinel.accounts.domain import Outcome
 from sentinel.api.access import AnalystDep, WriterDep, action_name
+from sentinel.api.caching import shared_cache
 from sentinel.api.dependencies import SessionDep
 from sentinel.api.errors import Problem
 from sentinel.quantum import domain, inventory, planning, standards, store
@@ -69,7 +70,7 @@ class AlgorithmExposure(_View):
     not_understood: list[str]
 
 
-@router.get("/standards")
+@router.get("/standards", dependencies=[Depends(shared_cache())])
 def get_standards() -> StandardsCatalogue:
     """List the post-quantum standards and the deadlines for moving to them, with their sources."""
     return StandardsCatalogue(
@@ -79,7 +80,7 @@ def get_standards() -> StandardsCatalogue:
     )
 
 
-@router.get("/exposure")
+@router.get("/exposure", dependencies=[Depends(shared_cache())])
 def get_exposure(
     name: Annotated[
         list[str],

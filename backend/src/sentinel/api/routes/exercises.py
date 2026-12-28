@@ -2,16 +2,17 @@
 
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Path, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from pydantic import BaseModel, ConfigDict
 
+from sentinel.api.caching import shared_cache
 from sentinel.api.errors import Problem
 from sentinel.scenarios import tabletop
 from sentinel.scenarios.domain import End
 from sentinel.scenarios.exercises import EXERCISES
 from sentinel.scenarios.tabletop import EventKind, Exercise
 
-router = APIRouter(prefix="/exercises", tags=["exercises"])
+router = APIRouter(prefix="/exercises", tags=["exercises"], dependencies=[Depends(shared_cache())])
 
 
 class _View(BaseModel):

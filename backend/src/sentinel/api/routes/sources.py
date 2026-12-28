@@ -4,15 +4,16 @@ from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
 
+from sentinel.api.caching import shared_cache
 from sentinel.api.dependencies import SessionDep, SettingsDep
 from sentinel.api.errors import Problem
 from sentinel.provenance.domain import Freshness, RunStatus, freshness
 from sentinel.provenance.queries import list_runs, list_source_states, source_exists
 
-router = APIRouter(prefix="/sources", tags=["sources"])
+router = APIRouter(prefix="/sources", tags=["sources"], dependencies=[Depends(shared_cache())])
 
 
 class Run(BaseModel):

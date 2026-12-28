@@ -41,6 +41,7 @@ The collected data is public. The accounts are the only personal data.
 | Somebody signs in as another person | High | OpenID Connect with PKCE, state and nonce, and a full check of Google's token. People are known by Google's ID, not by address | Controlled |
 | A stolen Google account of an administrator | High | Google's own protection, a session of 12 hours, and an audit log. SENTINEL cannot see whether a second factor was used | Accepted: administrators turn on 2-Step Verification |
 | A stolen session | Medium | A cookie that scripts cannot read and only HTTPS carries. The database and its backups hold no usable token | Controlled |
+| A shared cache hands one person's answer to another | Medium | Nothing is cached unless its route says so, and whatever looks at who is asking never is ([ADR-047](../adr/047-shared-cache.md)). A test asks the guarded routes | Controlled |
 | Another site makes a signed-in person's browser change something | Medium | Changes need `Sec-Fetch-Site: same-origin`, and the cookie is `SameSite=Lax` | Controlled |
 | Somebody uses a role they should not have | High | Every change checks the role in the database. A test tries each one as a stranger. Refusals are recorded | Controlled |
 | Script injected into the web app | Medium | A content security policy that allows only the app's own files, and links to sources open only as `https` or `http` | Controlled |

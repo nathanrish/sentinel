@@ -3,15 +3,16 @@
 from datetime import date, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from pydantic import BaseModel, ConfigDict
 
+from sentinel.api.caching import shared_cache
 from sentinel.api.dependencies import SessionDep
 from sentinel.api.errors import Problem
 from sentinel.intelligence import vendors
 from sentinel.intelligence.naming import MergeMethod
 
-router = APIRouter(prefix="/vendors", tags=["vendors"])
+router = APIRouter(prefix="/vendors", tags=["vendors"], dependencies=[Depends(shared_cache())])
 
 _MAX_ID = 2**63 - 1
 VendorId = Annotated[int, Path(ge=1, le=_MAX_ID)]
