@@ -66,6 +66,37 @@ empty one in 26 seconds. All 24 tables had the same number of rows, among them 4
 events. The payload, events and forecast had the same hashes on both sides. `sentinel verify` passed, and the
 restored database still refused to delete an event.
 
+## Move to another database
+
+[ADR-046](../adr/046-move-to-neon.md) explains the move. The site stays up, and the old database is only read.
+
+1. Create an empty PostgreSQL database of the same major version, 17. On Neon, choose the region AWS US East 1.
+2. In the Vercel project, add `SENTINEL_NEW_DATABASE_URL` for production, marked as sensitive, with the address as
+   the host shows it. Nothing changes until the next deployment.
+3. Pick a time at least 30 minutes after a collection started (03:35, 09:35, 15:35 and 21:35 UTC, and up to 15
+   minutes later) and an hour before the next. Until the deployment is ready, nobody should write notes, review links
+   or change accounts.
+4. Set `SENTINEL_CVE_DATABASE_LIMIT_MB` for the new database, for example `900` for Neon's 1 GB, and deploy again. The
+   log of the build has a line `table copied` for each table, and ends with `Everything is in the new database.`
+5. Check `/ready`, the sources and the accounts, and after the next collection that all sources are fresh and that a
+   backup was stored.
+
+If the build fails, the site still runs on the old database and the new one is empty. Correct the cause and deploy again. To
+give up, delete `SENTINEL_NEW_DATABASE_URL`.
+
+To go back after the move, roll back to the previous deployment in Vercel, then delete
+`SENTINEL_NEW_DATABASE_URL` and restore the old limit, so that the next deployment stays there. What was
+written since the move is only in the new database.
+
+To finish, after some days without trouble, put the new address into `SENTINEL_DATABASE_URL` as well, and only then delete
+`SENTINEL_NEW_DATABASE_URL`. In the other order, the next deployment would use the old database.
+
+### Rehearsal of 28 December 2026
+
+A database of 414 MB with the data of every source, in its own schema as on Supabase, was copied to an empty one on the
+same computer in 33 seconds. All 42 tables had the same rows and hashes. A try that was killed after half of the
+tables left the new database empty. A second run after the copy changed nothing. `sentinel verify` passed.
+
 ## Limit the API to reading
 
 The API opens read-only transactions only. With `SENTINEL_API_USES_READER_ROLE=true` it also takes on the role

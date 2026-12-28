@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from pydantic import SecretStr
 from sqlalchemy import Connection, Engine, MetaData, create_engine, event, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.pool import NullPool
@@ -35,8 +36,13 @@ class Base(DeclarativeBase):
 
 
 def build_engine(settings: Settings) -> Engine:
+    """The database in use: the new one while SENTINEL moves to another server."""
+    return engine_for(settings.new_database_url or settings.database_url, settings)
+
+
+def engine_for(url: SecretStr, settings: Settings) -> Engine:
     return create_engine(
-        settings.database_url.get_secret_value(),
+        url.get_secret_value(),
         # None is SQLAlchemy's default pool.
         poolclass=None if settings.keep_connections else NullPool,
         pool_pre_ping=True,

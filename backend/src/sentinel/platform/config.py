@@ -1,5 +1,6 @@
 """Application settings, read from environment variables that start with SENTINEL_."""
 
+import re
 from datetime import timedelta
 from functools import lru_cache
 from pathlib import Path
@@ -22,10 +23,15 @@ ACTORS_URL = (
 )
 
 
+_NEON_POOLER = re.compile(r"-pooler(?=\.[^/@]*neon\.tech)")
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="SENTINEL_", frozen=True, hide_input_in_errors=True)
 
     database_url: SecretStr
+    # While the database moves to another server: the new one, used in place of `database_url` (ADR-046).
+    new_database_url: SecretStr | None = None
     # Only for a language model in the research lab that needs one.
     lab_model_key: SecretStr | None = None
     # Turn off where many short-lived processes share a database with few connections.
@@ -83,12 +89,17 @@ class Settings(BaseSettings):
         """The age at which a missing backup raises an alert, or None where there are no backups."""
         return None if self.backup_store == "none" else self.backup_stale_after
 
-    @field_validator("database_url")
+    @field_validator("database_url", "new_database_url")
     @classmethod
-    def _require_psycopg_url(cls, value: SecretStr) -> SecretStr:
-        if not value.get_secret_value().startswith("postgresql+psycopg://"):
-            raise ValueError("must start with postgresql+psycopg://")
-        return value
+    def _use_psycopg(cls, value: SecretStr | None) -> SecretStr | None:
+        """Takes the address as hosts give it, and names the driver."""
+        if value is None:
+            return None
+        scheme, separator, rest = value.get_secret_value().strip().partition("://")
+        if not separator or scheme not in ("postgresql+psycopg", "postgresql", "postgres"):
+            raise ValueError("must start with postgresql://")
+        # Neon's pooler hands each transaction another connection, which breaks the collection lock.
+        return SecretStr(f"postgresql+psycopg://{_NEON_POOLER.sub('', rest)}")
 
 
 @lru_cache

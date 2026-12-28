@@ -31,8 +31,9 @@ from sentinel.ingestion.service import (
 from sentinel.intelligence.entity_resolution import refresh_affected
 from sentinel.intelligence.overview import refresh_overview
 from sentinel.platform.config import Settings, get_settings
-from sentinel.platform.db import SessionFactory, build_engine, build_session_factory
+from sentinel.platform.db import SessionFactory, build_engine, build_session_factory, engine_for
 from sentinel.platform.logging import configure_logging, log_context
+from sentinel.platform.move import move_database
 from sentinel.provenance.backup import BackupService
 from sentinel.provenance.backup_stores import BackupStore, DirectoryBackupStore, VercelBlobBackupStore
 from sentinel.provenance.integrity import check_integrity
@@ -59,6 +60,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     commands.add_parser("alerts", help="list what is out of date or failing; exit with 1 if anything is")
     commands.add_parser("backup", help="store a copy of what cannot be collected again")
     commands.add_parser("verify", help="check that every snapshot is there and intact; exit with 1 if not")
+    commands.add_parser("move-database", help="copy everything to SENTINEL_NEW_DATABASE_URL, once")
     correct = commands.add_parser("correct-forecast", help="attach a correction to an issued forecast")
     correct.add_argument("forecast_id", type=UUID)
     correct.add_argument("explanation")
@@ -99,6 +101,8 @@ def _run_command(options: argparse.Namespace, settings: Settings, engine: Engine
             return _print_alerts(sessions, settings)
         case "backup":
             return _back_up(settings, engine)
+        case "move-database":
+            _move(settings, engine)
         case "verify":
             return _verify(sessions, build_snapshot_store(settings, build_session_factory(engine)))
         case command:
@@ -215,6 +219,18 @@ def _back_up(settings: Settings, engine: Engine) -> int:
         return 1
     print(BackupService(engine, store).run())
     return 0
+
+
+def _move(settings: Settings, engine: Engine) -> None:
+    if settings.new_database_url is None:
+        print("There is no new database.")
+        return
+    old = engine_for(settings.database_url, settings)
+    try:
+        moved = move_database(old, engine)
+    finally:
+        old.dispose()
+    print("Everything is in the new database." if moved else "The new database was filled before.")
 
 
 def _correct(forecasts: ForecastService, forecast_id: UUID, explanation: str) -> int:
