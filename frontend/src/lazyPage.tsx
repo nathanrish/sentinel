@@ -1,14 +1,30 @@
-import { type ComponentType, lazy } from "react";
+import { type ComponentType, lazy, Suspense } from "react";
 
 const LAST_RELOAD = "sentinel-reloaded-for-code";
 const MINUTE = 60_000;
 
-/** A page whose code is fetched when it is first opened. */
+/**
+ * A page whose code is fetched when it is first opened.
+ *
+ * Each page waits in a boundary of its own. In a shared one, React keeps the page before it at work until
+ * the code is there, and that page's delayed search can change the address back.
+ */
 export function lazyPage<Name extends string>(
   name: Name,
   load: () => Promise<Record<Name, ComponentType>>,
 ) {
-  return lazy(async () => ({ default: (await loadOrReload(load))[name] }));
+  const Page = lazy<ComponentType>(async () => ({ default: (await loadOrReload(load))[name] }));
+  return () => (
+    <Suspense
+      fallback={
+        <p role="status" className="p-5 text-muted">
+          Opening the page
+        </p>
+      }
+    >
+      <Page />
+    </Suspense>
+  );
 }
 
 /**

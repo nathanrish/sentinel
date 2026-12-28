@@ -1,22 +1,10 @@
-import { Component, type ReactNode, Suspense } from "react";
+import { Component, type ReactNode } from "react";
 import { useLocation } from "react-router";
 
-/** Stands in for a page while its code is on the way, and says so if it can't be opened. */
-export function PageCode({ children }: { children: ReactNode }) {
+/** Says so when a page can't be opened, until the visitor goes to another one. */
+export function PageErrors({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  return (
-    <PageBoundary pathname={pathname}>
-      <Suspense
-        fallback={
-          <p role="status" className="p-5 text-muted">
-            Opening the page
-          </p>
-        }
-      >
-        {children}
-      </Suspense>
-    </PageBoundary>
-  );
+  return <PageBoundary pathname={pathname}>{children}</PageBoundary>;
 }
 
 interface Props {

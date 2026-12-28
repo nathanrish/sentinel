@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Link, MemoryRouter, Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { PageCode } from "./components/PageCode";
+import { PageErrors } from "./components/PageErrors";
 import { lazyPage, loadOrReload } from "./lazyPage";
 
 const gone = () => Promise.reject(new TypeError("Failed to fetch dynamically imported module"));
@@ -32,12 +32,12 @@ describe("page code", () => {
     render(
       <MemoryRouter initialEntries={["/broken"]}>
         <Link to="/works">Works</Link>
-        <PageCode>
+        <PageErrors>
           <Routes>
             <Route path="broken" element={<Broken />} />
             <Route path="works" element={<h1>It works</h1>} />
           </Routes>
-        </PageCode>
+        </PageErrors>
       </MemoryRouter>,
     );
     expect(await screen.findByRole("alert")).toHaveTextContent("This page could not be opened");

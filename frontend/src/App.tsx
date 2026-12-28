@@ -1,6 +1,6 @@
 import { Route, Routes } from "react-router";
 import { Layout } from "./components/Layout";
-import { PageCode } from "./components/PageCode";
+import { PageErrors } from "./components/PageErrors";
 import { lazyPage } from "./lazyPage";
 
 // The build puts each of these in a file of its own.
@@ -39,9 +39,9 @@ export function App() {
       <Route
         index
         element={
-          <PageCode>
+          <PageErrors>
             <WelcomePage />
-          </PageCode>
+          </PageErrors>
         }
       />
       <Route element={<Layout />}>

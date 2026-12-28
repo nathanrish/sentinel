@@ -605,3 +605,4 @@ As a visitor, I want the site to fetch only the page that I open, so that the fi
 | S7-08.1 | e2e | Given the front page, when it opens, then no other page's code is fetched until that page is opened |
 | S7-08.2 | ui | Given a tab from before a new version, when a page's code is gone, then the tab loads again, once within a minute |
 | S7-08.3 | ui | Given code that can't be fetched, when a page opens, then the site says so, and other pages still open |
+| S7-08.4 | e2e | Given a page whose code is on the way, when the page before it still had something to do, then the visitor gets the opened page |
