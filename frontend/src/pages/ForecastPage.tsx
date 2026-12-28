@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { TriangleAlert } from "lucide-react";
+import { Link } from "react-router";
 import { api, type Calibration, type Forecast, type ForecastOverview } from "../api/client";
+import { isAnalyst, useSession } from "../api/session";
 import { AdditionsChart, AdditionsLegend } from "../components/charts/AdditionsChart";
 import { Distribution } from "../components/charts/Distribution";
 import { binLabel, ReliabilityChart } from "../components/charts/ReliabilityChart";
@@ -8,6 +10,9 @@ import { Fact } from "../components/Fact";
 import { ChartPanel } from "../components/Panel";
 import { QueryState } from "../components/QueryState";
 import { SourceNotice } from "../components/SourceNotice";
+import { Corrections } from "../forecast/Corrections";
+import { result, week } from "../forecast/describe";
+import { ForecastProof } from "../forecast/ForecastProof";
 import {
   formatCount,
   formatDate,
@@ -19,6 +24,7 @@ import {
 import { binAdditions, filterExploited } from "../overview/data";
 
 export function ForecastPage() {
+  const { data: session } = useSession();
   const query = useQuery({
     queryKey: ["forecast"],
     queryFn: ({ signal }) => api.forecast(signal),
@@ -30,6 +36,16 @@ export function ForecastPage() {
         How many CVEs CISA will add to its exploited vulnerabilities catalogue next week. This
         measures CISA's listing activity, not attacks.
       </p>
+      {isAnalyst(session) && (
+        <p className="mb-6 flex flex-wrap gap-x-6 gap-y-2">
+          <Link to="/models" className="text-link-underlined">
+            Models that forecast new CVEs within 30 days
+          </Link>
+          <Link to="/lab" className="text-link-underlined">
+            Research lab
+          </Link>
+        </p>
+      )}
       <SourceNotice />
       <QueryState query={query} loadingLabel="Loading the forecast…">
         {(overview) => (
@@ -44,10 +60,6 @@ export function ForecastPage() {
       </QueryState>
     </>
   );
-}
-
-function week(forecast: Forecast): string {
-  return `${formatDate(forecast.week_start)} to ${formatDate(forecast.week_end)}`;
 }
 
 function NextWeek({ overview }: { overview: ForecastOverview }) {
@@ -96,6 +108,9 @@ function NextWeek({ overview }: { overview: ForecastOverview }) {
         </div>
         <Distribution forecast={next} />
       </div>
+      <div className="mt-5">
+        <ForecastProof forecast={next} />
+      </div>
       <Corrections forecast={next} />
     </section>
   );
@@ -138,17 +153,6 @@ function History({ overview }: { overview: ForecastOverview }) {
       <AdditionsChart bins={bins} monthly={false} forecasts={forecasts} height={260} />
     </ChartPanel>
   );
-}
-
-function Corrections({ forecast }: { forecast: Forecast }) {
-  return forecast.corrections.map((correction) => (
-    <p key={correction.recorded_at} className="mt-2">
-      <span className="font-semibold text-warning">
-        Correction, {formatDate(correction.recorded_at)}:
-      </span>{" "}
-      {correction.explanation}
-    </p>
-  ));
 }
 
 function TrackRecord({ record }: { record: ForecastOverview["track_record"] }) {
@@ -225,7 +229,7 @@ function Earlier({ forecasts }: { forecasts: Forecast[] }) {
         <table className="w-full min-w-2xl text-left">
           <thead className="text-sm text-muted">
             <tr>
-              {["Week", "Range", "Expected", "Actual", "Result"].map((heading) => (
+              {["Week", "Range", "Expected", "Actual", "Result", "Check it"].map((heading) => (
                 <th key={heading} scope="col" className="py-2 pr-6 font-medium">
                   {heading}
                 </th>
@@ -247,6 +251,9 @@ function Earlier({ forecasts }: { forecasts: Forecast[] }) {
                   {forecast.outcome ? formatCount(forecast.outcome.count) : "–"}
                 </td>
                 <td className="py-2 pr-6">{result(forecast)}</td>
+                <td className="py-2">
+                  <ForecastProof forecast={forecast} />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -254,11 +261,4 @@ function Earlier({ forecasts }: { forecasts: Forecast[] }) {
       </div>
     </section>
   );
-}
-
-function result({ outcome }: Forecast): string {
-  if (!outcome) {
-    return "Awaiting the result";
-  }
-  return outcome.within_interval ? "Inside the range" : "Outside the range";
 }

@@ -4,8 +4,8 @@ import { api, type InventorySummary } from "../api/client";
 import { Panel } from "../components/Panel";
 import { QueryState } from "../components/QueryState";
 import { formatDate, formatQuantity, formatShare } from "../format";
-import { AnalystsOnly } from "../quantum/AnalystsOnly";
 import { ImportForm } from "../quantum/ImportForm";
+import { InventoryReaders } from "../quantum/InventoryReaders";
 
 export function InventoriesPage() {
   return (
@@ -20,12 +20,12 @@ export function InventoriesPage() {
         Import a list of the cryptography that your systems use, and see in which order to move them
         to post-quantum algorithms.
       </p>
-      <AnalystsOnly>
+      <InventoryReaders>
         <div className="grid gap-6">
           <Inventories />
           <ImportForm />
         </div>
-      </AnalystsOnly>
+      </InventoryReaders>
     </>
   );
 }

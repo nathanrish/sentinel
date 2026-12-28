@@ -62,9 +62,12 @@ As a maintainer, I want human-approved promotion, so that people stay accountabl
 | L5-01.3 | integration | Given a promotion, when the database is told to change or delete it, then it refuses |
 | L5-01.4 | integration | Given a promotion decided on an outdated view, when it is sent, then it is refused |
 | L5-01.5 | integration | Given a model change, when days are checked for gaps, then no day counts as missed because another model forecast it |
+| L5-01.6 | ui | Given an analyst, when they open the models, then they see which one serves, who decided it and why, and no way to change it |
+| L5-01.7 | ui | Given an administrator, when they promote a model or go back to an earlier one, then the page needs a reason and shows the result |
+| L5-01.8 | ui | Given a promotion that the server refuses, when it answers, then the page says why and shows the current state |
 
 ### L6-01 Lab workspace
-**Status:** In progress
+**Status:** Done
 
 As a researcher, I want to compare experiments, so that I can decide what to try next.
 
@@ -76,3 +79,7 @@ As a researcher, I want to compare experiments, so that I can decide what to try
 | L6-01.4 | integration | Given two experiments, when listed, then their comparison keys are equal only for one metric on the same outcomes |
 | L6-01.5 | integration | Given a viewer, when they ask for the experiments, then they are refused |
 | L6-01.6 | integration | Given a candidate, when it is submitted, then it has a short title that tells it from others |
+| L6-01.7 | ui | Given an author who may have known the outcomes, or a repetition that disagrees, when the experiment is shown, then a warning says so |
+| L6-01.8 | ui | Given an experiment, when it opens, then its declaration, its runs and its program are shown |
+| L6-01.9 | ui | Given no experiments, when the list opens, then it says how one gets there |
+| L6-01.10 | ui | Given two experiments on the same outcomes, when compared, then a chart and a table show their gains with the intervals |

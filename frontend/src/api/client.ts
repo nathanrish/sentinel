@@ -57,6 +57,14 @@ export type QuantumDeadline = components["schemas"]["QuantumDeadline"];
 export type AlgorithmExposure = components["schemas"]["AlgorithmExposure"];
 export type Exposure = components["schemas"]["Exposure"];
 export type Purpose = components["schemas"]["Purpose"];
+export type Session = components["schemas"]["CurrentSession"];
+export type Experiment = components["schemas"]["ExperimentSummary"];
+export type ExperimentDetail = components["schemas"]["ExperimentDetail"];
+export type ExperimentRun = components["schemas"]["ExperimentRun"];
+export type Replay = components["schemas"]["Replay"];
+export type ForecastEvidence = components["schemas"]["ForecastEvidence"];
+export type ModelRegistry = components["schemas"]["ModelRegistry"];
+export type PromotionRequest = components["schemas"]["PromotionRequest"];
 export type CryptoInventory = components["schemas"]["CryptoInventory"];
 export type InventorySummary = components["schemas"]["InventorySummary"];
 export type NewInventory = components["schemas"]["NewInventory"];
@@ -251,6 +259,26 @@ export const api = {
     unwrap(client.GET("/api/v1/quantum/standards", { signal })),
   quantumExposure: (names: string[], signal: AbortSignal) =>
     unwrap(client.GET("/api/v1/quantum/exposure", { params: { query: { name: names } }, signal })),
+  replay: (at: string, signal: AbortSignal) =>
+    unwrap(client.GET("/api/v1/replay", { params: { query: { at } }, signal })),
+  forecastEvidence: (id: string, signal: AbortSignal) =>
+    unwrap(
+      client.GET("/api/v1/forecasts/{forecast_id}/evidence", {
+        params: { path: { forecast_id: id } },
+        signal,
+      }),
+    ),
+  experiments: (signal: AbortSignal) => unwrap(client.GET("/api/v1/lab/experiments", { signal })),
+  experiment: (id: string, signal: AbortSignal) =>
+    unwrap(
+      client.GET("/api/v1/lab/experiments/{experiment_id}", {
+        params: { path: { experiment_id: id } },
+        signal,
+      }),
+    ),
+  models: (signal: AbortSignal) => unwrap(client.GET("/api/v1/models/kev-30-days", { signal })),
+  promoteModel: (promotion: PromotionRequest) =>
+    unwrap(client.POST("/api/v1/models/kev-30-days/promotions", { body: promotion })),
   inventories: (signal: AbortSignal) =>
     unwrap(client.GET("/api/v1/quantum/inventories", { signal })),
   inventory: (id: string, signal: AbortSignal) =>
