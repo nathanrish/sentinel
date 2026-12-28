@@ -1,18 +1,25 @@
 """The weekly KEV forecast and its track record."""
 
+import hashlib
 from datetime import UTC, date, datetime, timedelta
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query, Response
 from pydantic import BaseModel, ConfigDict
+from sqlalchemy.orm import Session
 
-from sentinel.api.dependencies import SessionDep
+from sentinel.api.dependencies import SessionDep, SnapshotsDep
+from sentinel.api.errors import Problem
 from sentinel.forecasting import models
 from sentinel.forecasting.baseline import MODEL_VERSION
 from sentinel.forecasting.calibration import CHECKED_WEEKS, LOWEST_COVERAGE, CalibrationStatus
 from sentinel.forecasting.domain import WEEK, CountDistribution, week_start
 from sentinel.forecasting.queries import calibration, latest_withheld, list_forecasts, track_record
+from sentinel.forecasting.replay import reproduce
+from sentinel.ingestion.adapters.kev import parse_kev
+from sentinel.provenance.models import Source, SourceRun
+from sentinel.provenance.snapshots import SnapshotIntegrityError, SnapshotStore
 
 router = APIRouter(prefix="/forecasts", tags=["forecasts"])
 
@@ -104,8 +111,13 @@ class ForecastOverview(BaseModel):
     earlier: list[Forecast]
 
 
-def _forecast(row: models.Forecast) -> Forecast:
+def as_shown(row: models.Forecast, known_at: datetime | None = None) -> Forecast:
+    """The forecast, with only the outcome and the corrections that were known at that moment."""
     outcome = row.outcome
+    corrections = row.corrections
+    if known_at is not None:
+        outcome = outcome if outcome and outcome.scored_at <= known_at else None
+        corrections = [item for item in corrections if item.recorded_at <= known_at]
     return Forecast(
         id=row.id,
         week_start=row.week_start,
@@ -127,7 +139,7 @@ def _forecast(row: models.Forecast) -> Forecast:
             scored_at=outcome.scored_at,
             snapshot_sha256=outcome.run.snapshot_sha256,
         ),
-        corrections=[Correction.model_validate(item) for item in row.corrections],
+        corrections=[Correction.model_validate(item) for item in corrections],
     )
 
 
@@ -135,7 +147,7 @@ def _forecast(row: models.Forecast) -> Forecast:
 def get_kev_weekly(session: SessionDep, limit: Annotated[int, Query(ge=1, le=200)] = 52) -> ForecastOverview:
     """How many CVEs CISA will add to KEV next week, and how earlier forecasts did."""
     next_week = week_start(datetime.now(UTC).date()) + WEEK
-    forecasts = [_forecast(row) for row in list_forecasts(session, MODEL_VERSION, limit)]
+    forecasts = [as_shown(row) for row in list_forecasts(session, MODEL_VERSION, limit)]
     upcoming = next((item for item in forecasts if item.week_start == next_week), None)
     withheld = None if upcoming else latest_withheld(session, MODEL_VERSION, next_week)
     record = track_record(session, MODEL_VERSION)
@@ -161,3 +173,76 @@ def get_kev_weekly(session: SessionDep, limit: Annotated[int, Query(ge=1, le=200
         ),
         earlier=[item for item in forecasts if item is not upcoming],
     )
+
+
+class ForecastEvidence(BaseModel):
+    source_name: str
+    source_url: str
+    licence: str
+    retrieved_at: datetime | None
+    source_version: str | None
+    # Of the file as it was fetched. `sha256sum` of the download gives the same.
+    snapshot_sha256: str
+    size_bytes: int
+    # Whether the file gives the very counts that the forecast was made from.
+    same_data: bool
+    # Whether the model gives the same forecast again. Null if the model has changed since.
+    same_forecast: bool | None
+
+
+_EVIDENCE_PROBLEMS: dict[int | str, dict[str, Any]] = {404: {"model": Problem}, 409: {"model": Problem}}
+
+
+@router.get("/{forecast_id}/evidence", responses=_EVIDENCE_PROBLEMS)
+def get_forecast_evidence(
+    session: SessionDep, snapshots: SnapshotsDep, forecast_id: UUID
+) -> ForecastEvidence:
+    """The file that a forecast was made from, and whether it still gives the same forecast."""
+    forecast, run, content = _evidence(session, snapshots, forecast_id)
+    source = session.get_one(Source, run.source_id)
+    listed_on = [record.value.date_added for record in parse_kev(content).records]
+    again = reproduce(forecast, listed_on)
+    return ForecastEvidence(
+        source_name=source.name,
+        source_url=source.homepage_url,
+        licence=source.licence,
+        retrieved_at=run.retrieved_at,
+        source_version=run.source_version,
+        snapshot_sha256=hashlib.sha256(content).hexdigest(),
+        size_bytes=len(content),
+        same_data=again.same_data,
+        same_forecast=again.same_forecast,
+    )
+
+
+@router.get(
+    "/{forecast_id}/evidence/file",
+    responses={**_EVIDENCE_PROBLEMS, 200: {"content": {"application/json": {}}}},
+    response_class=Response,
+)
+def download_forecast_evidence(session: SessionDep, snapshots: SnapshotsDep, forecast_id: UUID) -> Response:
+    """The file itself, byte for byte as it was fetched."""
+    _, run, content = _evidence(session, snapshots, forecast_id)
+    name = f"{run.source_id}-{run.snapshot_sha256}.json"
+    return Response(
+        content,
+        media_type="application/json",
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )
+
+
+def _evidence(
+    session: Session, snapshots: SnapshotStore, forecast_id: UUID
+) -> tuple[models.Forecast, SourceRun, bytes]:
+    forecast = session.get(models.Forecast, forecast_id)
+    if forecast is None:
+        raise HTTPException(404, "There is no such forecast.")
+    run = session.get_one(SourceRun, forecast.run_id)
+    if run.snapshot_sha256 is None:
+        raise HTTPException(404, "The file behind this forecast was not kept.")
+    try:
+        return forecast, run, snapshots.get(run.snapshot_sha256)
+    except FileNotFoundError as error:
+        raise HTTPException(404, "The file behind this forecast was not kept.") from error
+    except SnapshotIntegrityError as error:
+        raise HTTPException(409, "The stored file is not the one that was fetched.") from error

@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from datetime import date
 
-from sqlalchemy import Integer, cast, func, select
+from sqlalchemy import Integer, Select, cast, func, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from sentinel.forecasting.calibration import Calibration, ScoredWeek, check
@@ -22,17 +22,14 @@ class TrackRecord:
 
 
 def list_forecasts(session: Session, model_version: str, limit: int) -> list[Forecast]:
-    return list(
-        session.scalars(
-            select(Forecast)
-            .where(Forecast.model_version == model_version)
-            .options(
-                joinedload(Forecast.outcome).joinedload(ForecastOutcome.run),
-                selectinload(Forecast.corrections),
-            )
-            .order_by(Forecast.week_start.desc())
-            .limit(limit)
-        )
+    newest = select(Forecast).where(Forecast.model_version == model_version)
+    return list(session.scalars(with_details(newest).order_by(Forecast.week_start.desc()).limit(limit)))
+
+
+def with_details(forecasts: Select[Forecast]) -> Select[Forecast]:
+    """Read the outcome and the corrections along with each forecast."""
+    return forecasts.options(
+        joinedload(Forecast.outcome).joinedload(ForecastOutcome.run), selectinload(Forecast.corrections)
     )
 
 

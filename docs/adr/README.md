@@ -38,3 +38,4 @@ accepted. Later decisions are recorded here.
 | [041](041-research-blog.md) | Blog articles are typed content that must cite | Accepted |
 | [042](042-research-agents.md) | Research agents can only write programs, within a budget | Accepted |
 | [043](043-model-registry.md) | A person promotes forecasting models, and rolls them back the same way | Accepted |
+| [044](044-replay.md) | A replay reads the record as of a moment, and evidence can be checked by anyone | Accepted |

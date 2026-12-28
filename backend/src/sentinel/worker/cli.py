@@ -37,7 +37,7 @@ from sentinel.provenance.backup import BackupService
 from sentinel.provenance.backup_stores import BackupStore, DirectoryBackupStore, VercelBlobBackupStore
 from sentinel.provenance.integrity import check_integrity
 from sentinel.provenance.queries import list_alerts
-from sentinel.provenance.snapshots import DatabaseSnapshotStore, FileSnapshotStore, SnapshotStore
+from sentinel.provenance.snapshots import SnapshotStore, build_snapshot_store
 from sentinel.worker.backtest_report import backtest_report
 from sentinel.worker.new_cves import listing_forecasts
 from sentinel.worker.scheduler import HEARTBEAT_INTERVAL, Job, schedule_jobs, stop
@@ -100,7 +100,7 @@ def _run_command(options: argparse.Namespace, settings: Settings, engine: Engine
         case "backup":
             return _back_up(settings, engine)
         case "verify":
-            return _verify(sessions, _snapshot_store(settings, engine))
+            return _verify(sessions, build_snapshot_store(settings, build_session_factory(engine)))
         case command:
             return _collect(command, getattr(options, "source", None), settings, engine, forecasts)
     return 0
@@ -112,7 +112,9 @@ def _collect(
     with build_http_client() as client:
         fetcher = Fetcher(client)
         nvd_fetcher = Fetcher(client, pace=Pace(nvd.SECONDS_BETWEEN_REQUESTS))
-        service = CollectionService(engine, fetcher, _snapshot_store(settings, engine))
+        service = CollectionService(
+            engine, fetcher, build_snapshot_store(settings, build_session_factory(engine))
+        )
         collectors: dict[str, Callable[[], CollectionResult]] = {
             "kev": partial(service.collect, kev_source(settings.kev_url)),
             "attack": AttackCollector(engine, fetcher, settings.cve_database_limit_mb).collect,
@@ -194,12 +196,6 @@ def _cve_options(settings: Settings) -> CveListOptions:
         detail_window=_detail_window(settings),
         database_limit_mb=settings.cve_database_limit_mb,
     )
-
-
-def _snapshot_store(settings: Settings, engine: Engine) -> SnapshotStore:
-    if settings.snapshot_store == "database":
-        return DatabaseSnapshotStore(build_session_factory(engine))
-    return FileSnapshotStore(settings.snapshot_dir)
 
 
 def _backup_store(settings: Settings) -> BackupStore | None:

@@ -275,6 +275,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/forecasts/{forecast_id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Forecast Evidence
+         * @description The file that a forecast was made from, and whether it still gives the same forecast.
+         */
+        get: operations["get_forecast_evidence_api_v1_forecasts__forecast_id__evidence_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/forecasts/{forecast_id}/evidence/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Forecast Evidence
+         * @description The file itself, byte for byte as it was fetched.
+         */
+        get: operations["download_forecast_evidence_api_v1_forecasts__forecast_id__evidence_file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/graph/reviews": {
         parameters: {
             query?: never;
@@ -548,6 +588,26 @@ export interface paths {
          * @description Say whether the database is reachable and migrated.
          */
         get: operations["get_ready_api_v1_ready_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/replay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Replay
+         * @description Everything here was known to SENTINEL at the given moment, and nothing from later.
+         */
+        get: operations["get_replay_api_v1_replay_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1837,6 +1897,27 @@ export interface components {
              */
             week_start: string;
         };
+        /** ForecastEvidence */
+        ForecastEvidence: {
+            /** Licence */
+            licence: string;
+            /** Retrieved At */
+            retrieved_at: string | null;
+            /** Same Data */
+            same_data: boolean;
+            /** Same Forecast */
+            same_forecast: boolean | null;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Snapshot Sha256 */
+            snapshot_sha256: string;
+            /** Source Name */
+            source_name: string;
+            /** Source Url */
+            source_url: string;
+            /** Source Version */
+            source_version: string | null;
+        };
         /** ForecastOverview */
         ForecastOverview: {
             calibration: components["schemas"]["Calibration"];
@@ -2066,6 +2147,19 @@ export interface components {
             ransomware_use: "known" | "unknown";
             /** Vendor */
             vendor: string;
+        };
+        /** KnownSource */
+        KnownSource: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Retrieved At */
+            retrieved_at: string | null;
+            /** Snapshot Sha256 */
+            snapshot_sha256: string | null;
+            /** Source Version */
+            source_version: string | null;
         };
         /** LandscapeWeek */
         LandscapeWeek: {
@@ -2480,6 +2574,24 @@ export interface components {
          * @enum {string}
          */
         Relation: "affects" | "exploitation_technique" | "primary_impact" | "secondary_impact" | "uses" | "mitigates" | "attributed-to" | "made_by";
+        /** Replay */
+        Replay: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Forecasts */
+            forecasts: components["schemas"]["Forecast"][];
+            /** Kev Entries */
+            kev_entries: number;
+            /** Kev Weeks */
+            kev_weeks: components["schemas"]["WeeklyCount"][];
+            /** Sources */
+            sources: components["schemas"]["KnownSource"][];
+            /** Withheld */
+            withheld: components["schemas"]["WithheldWeek"][];
+        };
         /**
          * Role
          * @description Each role may do all that the ones before it may.
@@ -2897,6 +3009,16 @@ export interface components {
             /** Provider */
             provider: string;
         };
+        /** WeeklyCount */
+        WeeklyCount: {
+            /** Count */
+            count: number;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+        };
         /** Withheld */
         Withheld: {
             /** Reason */
@@ -2906,6 +3028,23 @@ export interface components {
              * Format: date-time
              */
             recorded_at: string;
+        };
+        /** WithheldWeek */
+        WithheldWeek: {
+            /** Model Version */
+            model_version: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
         };
         /**
          * YearMargin
@@ -3483,6 +3622,104 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ForecastOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_forecast_evidence_api_v1_forecasts__forecast_id__evidence_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                forecast_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForecastEvidence"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_forecast_evidence_api_v1_forecasts__forecast_id__evidence_file_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                forecast_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
             /** @description Validation Error */
@@ -4133,6 +4370,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_replay_api_v1_replay_get: {
+        parameters: {
+            query: {
+                at: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Replay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
