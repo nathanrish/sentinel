@@ -1,0 +1,80 @@
+{
+  "dataset": "a2c3cfd9150ec1f9d492a5d8dd328f67e451436c3eb745f24d84d0594f6fd098",
+  "models": {
+    "13 weeks": {
+      "weeks": 103,
+      "log_score": 2.688179167921241,
+      "mean_absolute_error": 2.991784914115011,
+      "coverage": 0.8640776699029126
+    },
+    "4 weeks": {
+      "weeks": 103,
+      "log_score": 2.7330849440010225,
+      "mean_absolute_error": 3.1844660194174756,
+      "coverage": 0.8543689320388349
+    },
+    "52 weeks": {
+      "weeks": 103,
+      "log_score": 2.733266668760768,
+      "mean_absolute_error": 3.0283793876026883,
+      "coverage": 0.8252427184466019
+    },
+    "hawkes": {
+      "weeks": 103,
+      "log_score": 2.7160353020295247,
+      "mean_absolute_error": 3.00935,
+      "coverage": 0.8543689320388349
+    },
+    "stacking": {
+      "weeks": 103,
+      "log_score": 2.702727540518367,
+      "mean_absolute_error": 3.0504929789839275,
+      "coverage": 0.8640776699029126
+    },
+    "equal weights": {
+      "weeks": 103,
+      "log_score": 2.6870725862250695,
+      "mean_absolute_error": 2.9964597367438386,
+      "coverage": 0.8737864077669902
+    }
+  },
+  "against the baseline": {
+    "4 weeks": {
+      "difference": 0.04490577607978139,
+      "lower": -0.034267628446128816,
+      "upper": 0.12407918060569159
+    },
+    "52 weeks": {
+      "difference": 0.04508750083952697,
+      "lower": -0.030374873755618613,
+      "upper": 0.12054987543467255
+    },
+    "hawkes": {
+      "difference": 0.02785613410828411,
+      "lower": -0.026480895055057033,
+      "upper": 0.08219316327162525
+    },
+    "stacking": {
+      "difference": 0.014548372597125762,
+      "lower": -0.013501863062012193,
+      "upper": 0.042598608256263715
+    },
+    "equal weights": {
+      "difference": -0.0011065816961712503,
+      "lower": -0.04227576250247176,
+      "upper": 0.040062599110129264
+    }
+  },
+  "mean weights": {
+    "13 weeks": 0.35911751306807704,
+    "4 weeks": 0.2162677996142712,
+    "52 weeks": 0.41990106139016437,
+    "hawkes": 0.00471362592748736
+  },
+  "last weights": {
+    "13 weeks": 0.638393313350068,
+    "4 weeks": 0.049936041011796176,
+    "52 weeks": 0.3116637880503248,
+    "hawkes": 6.8575878112685045e-06
+  }
+}

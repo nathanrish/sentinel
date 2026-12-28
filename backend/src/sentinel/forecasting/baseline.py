@@ -18,8 +18,8 @@ _MINIMUM_MEAN = 0.5
 type Model = Callable[[Sequence[int]], CountDistribution]
 
 
-def _recent_mean(history: Sequence[int]) -> float:
-    return max(_MINIMUM_MEAN, fmean(history[-WINDOW:]))
+def _recent_mean(history: Sequence[int], window: int = WINDOW) -> float:
+    return max(_MINIMUM_MEAN, fmean(history[-window:]))
 
 
 def _require_enough(history: Sequence[int]) -> None:
@@ -36,12 +36,12 @@ def poisson(history: Sequence[int]) -> CountDistribution:
     return CountDistribution(mean, mean)
 
 
-def negative_binomial(history: Sequence[int]) -> CountDistribution:
+def negative_binomial(history: Sequence[int], window: int = WINDOW) -> CountDistribution:
     _require_enough(history)
-    mean = _recent_mean(history)
+    mean = _recent_mean(history, window)
     # Compare each past week with what the average would have said at the time.
     ratios = []
-    for week in range(WINDOW + WEEKS_IN_BETWEEN, len(history)):
-        expected = _recent_mean(history[: week - WEEKS_IN_BETWEEN])
+    for week in range(window + WEEKS_IN_BETWEEN, len(history)):
+        expected = _recent_mean(history[: week - WEEKS_IN_BETWEEN], window)
         ratios.append((history[week] - expected) ** 2 / expected)
     return CountDistribution(mean, mean * max(1.0, fmean(ratios)))

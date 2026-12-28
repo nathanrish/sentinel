@@ -1,0 +1,213 @@
+{
+  "dataset sha256": "f09d532a8b216873f6c068b0baee032ad66c6a064eaf12da2870e4664a7dbded",
+  "whole test period": {
+    "CVEs": 127230,
+    "listed": 134,
+    "weeks": 72.57142857142857,
+    "thresholds": [
+      {
+        "threshold": 0.001,
+        "warnings": 57675,
+        "per_week": 794.7342519685039,
+        "right": 112,
+        "share_found": 0.835820895522388
+      },
+      {
+        "threshold": 0.003,
+        "warnings": 20384,
+        "per_week": 280.88188976377955,
+        "right": 93,
+        "share_found": 0.6940298507462687
+      },
+      {
+        "threshold": 0.005,
+        "warnings": 11128,
+        "per_week": 153.33858267716536,
+        "right": 66,
+        "share_found": 0.4925373134328358
+      },
+      {
+        "threshold": 0.01,
+        "warnings": 4039,
+        "per_week": 55.65551181102362,
+        "right": 34,
+        "share_found": 0.2537313432835821
+      },
+      {
+        "threshold": 0.015,
+        "warnings": 1907,
+        "per_week": 26.27755905511811,
+        "right": 25,
+        "share_found": 0.1865671641791045
+      },
+      {
+        "threshold": 0.02,
+        "warnings": 1109,
+        "per_week": 15.281496062992126,
+        "right": 15,
+        "share_found": 0.11194029850746269
+      },
+      {
+        "threshold": 0.03,
+        "warnings": 282,
+        "per_week": 3.8858267716535435,
+        "right": 5,
+        "share_found": 0.03731343283582089
+      },
+      {
+        "threshold": 0.05,
+        "warnings": 41,
+        "per_week": 0.5649606299212598,
+        "right": 3,
+        "share_found": 0.022388059701492536
+      },
+      {
+        "threshold": 0.1,
+        "warnings": 2,
+        "per_week": 0.027559055118110236,
+        "right": 1,
+        "share_found": 0.007462686567164179
+      }
+    ]
+  },
+  "EPSS v2025.03.14": {
+    "CVEs": 55640,
+    "listed": 63,
+    "weeks": 49.714285714285715,
+    "thresholds": [
+      {
+        "threshold": 0.001,
+        "warnings": 19721,
+        "per_week": 396.6867816091954,
+        "right": 52,
+        "share_found": 0.8253968253968254
+      },
+      {
+        "threshold": 0.003,
+        "warnings": 7301,
+        "per_week": 146.85919540229884,
+        "right": 45,
+        "share_found": 0.7142857142857143
+      },
+      {
+        "threshold": 0.005,
+        "warnings": 3960,
+        "per_week": 79.6551724137931,
+        "right": 36,
+        "share_found": 0.5714285714285714
+      },
+      {
+        "threshold": 0.01,
+        "warnings": 1481,
+        "per_week": 29.79022988505747,
+        "right": 20,
+        "share_found": 0.31746031746031744
+      },
+      {
+        "threshold": 0.015,
+        "warnings": 773,
+        "per_week": 15.548850574712644,
+        "right": 14,
+        "share_found": 0.2222222222222222
+      },
+      {
+        "threshold": 0.02,
+        "warnings": 423,
+        "per_week": 8.508620689655173,
+        "right": 8,
+        "share_found": 0.12698412698412698
+      },
+      {
+        "threshold": 0.03,
+        "warnings": 83,
+        "per_week": 1.6695402298850575,
+        "right": 2,
+        "share_found": 0.031746031746031744
+      },
+      {
+        "threshold": 0.05,
+        "warnings": 14,
+        "per_week": 0.28160919540229884,
+        "right": 1,
+        "share_found": 0.015873015873015872
+      },
+      {
+        "threshold": 0.1,
+        "warnings": 0,
+        "per_week": 0.0,
+        "right": 0,
+        "share_found": 0.0
+      }
+    ]
+  },
+  "EPSS v2026.06.15": {
+    "CVEs": 71590,
+    "listed": 71,
+    "weeks": 22.857142857142858,
+    "thresholds": [
+      {
+        "threshold": 0.001,
+        "warnings": 37954,
+        "per_week": 1660.4875,
+        "right": 60,
+        "share_found": 0.8450704225352113
+      },
+      {
+        "threshold": 0.003,
+        "warnings": 13083,
+        "per_week": 572.38125,
+        "right": 48,
+        "share_found": 0.676056338028169
+      },
+      {
+        "threshold": 0.005,
+        "warnings": 7168,
+        "per_week": 313.59999999999997,
+        "right": 30,
+        "share_found": 0.4225352112676056
+      },
+      {
+        "threshold": 0.01,
+        "warnings": 2558,
+        "per_week": 111.9125,
+        "right": 14,
+        "share_found": 0.19718309859154928
+      },
+      {
+        "threshold": 0.015,
+        "warnings": 1134,
+        "per_week": 49.6125,
+        "right": 11,
+        "share_found": 0.15492957746478872
+      },
+      {
+        "threshold": 0.02,
+        "warnings": 686,
+        "per_week": 30.0125,
+        "right": 7,
+        "share_found": 0.09859154929577464
+      },
+      {
+        "threshold": 0.03,
+        "warnings": 199,
+        "per_week": 8.706249999999999,
+        "right": 3,
+        "share_found": 0.04225352112676056
+      },
+      {
+        "threshold": 0.05,
+        "warnings": 27,
+        "per_week": 1.18125,
+        "right": 2,
+        "share_found": 0.028169014084507043
+      },
+      {
+        "threshold": 0.1,
+        "warnings": 2,
+        "per_week": 0.0875,
+        "right": 1,
+        "share_found": 0.014084507042253521
+      }
+    ]
+  }
+}
