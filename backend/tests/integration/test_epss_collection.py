@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, select
+from sqlalchemy import Engine, event, select
 from tests.epss_data import MODEL, EpssFiles
 from tests.integration.conftest import Kev
 from tests.kev_data import catalogue, entries
@@ -89,6 +89,24 @@ def test_same_file_twice_adds_nothing(
     assert current(client, RECENT) == expected
     listed = client.get(URL, params={"scope": "all"}).json()["items"]
     assert [item["epss"]["score"] for item in listed] == [0.04753, 0.5]
+
+
+@pytest.mark.case("S4-01.7")
+def test_a_run_without_a_new_day_does_not_read_the_scores(
+    engine: Engine, files: EpssFiles, collect: Collect
+) -> None:
+    statements: list[str] = []
+
+    @event.listens_for(engine, "before_cursor_execute")
+    def _record(_connection: Any, _cursor: Any, statement: str, *_rest: Any) -> None:
+        statements.append(statement)
+
+    files.publish(FIRST, {RECENT: 0.04753})
+    collect()
+    assert any("FROM epss_blocks" in statement for statement in statements)
+    statements.clear()
+    assert collect() is CollectionResult.SUCCEEDED
+    assert not any("FROM epss_blocks" in statement for statement in statements)
 
 
 @pytest.mark.case("S4-01.3")

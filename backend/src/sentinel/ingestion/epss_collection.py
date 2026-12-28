@@ -95,19 +95,10 @@ class EpssCollector:
         with self._sessions.begin() as session:
             self._remove_old_history(session)
             last_day = session.scalar(select(func.max(EpssDayRow.day)))
-            state = _State(
-                scores=_current_scores(session),
-                tracked=self._tracked(session),
-                with_history=set(session.scalars(select(EpssChangeRow.cve_id).distinct())),
-            )
         newest = latest.content.day
         first = last_day + timedelta(1) if last_day else newest - timedelta(self._options.backfill_days)
-        changes = 0
-        for batch in _batches(self._files(first, latest), state):
-            require_space(self._sessions, self._options.database_limit_mb)
-            with self._sessions.begin() as session:
-                self._save(session, batch)
-            changes += len(batch.changes)
+        # Most runs find no new day, and the state is several megabytes.
+        changes = self._save_days(first, latest) if first <= newest else 0
 
         self._runs.update(
             run_id,
@@ -125,6 +116,21 @@ class EpssCollector:
         logger.info(
             "collection succeeded", extra={"source": epss.SOURCE_ID, "day": newest, "changes": changes}
         )
+
+    def _save_days(self, first: date, latest: "_File") -> int:
+        with self._sessions() as session:
+            state = _State(
+                scores=_current_scores(session),
+                tracked=self._tracked(session),
+                with_history=set(session.scalars(select(EpssChangeRow.cve_id).distinct())),
+            )
+        changes = 0
+        for batch in _batches(self._files(first, latest), state):
+            require_space(self._sessions, self._options.database_limit_mb)
+            with self._sessions.begin() as session:
+                self._save(session, batch)
+            changes += len(batch.changes)
+        return changes
 
     def _files(self, first: date, latest: "_File") -> Iterator["_File"]:
         """Every published day that is not saved yet, oldest first."""

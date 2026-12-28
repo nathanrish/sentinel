@@ -367,6 +367,7 @@ As an analyst, I want daily EPSS scores, so that I can see estimated exploitatio
 | S4-01.4 | contract | Given a score outside 0 to 1, when parsed, then the row is rejected and reported |
 | S4-01.5 | integration | Given a day that was never published, when collection fills a gap, then the other days are still saved |
 | S4-01.6 | integration | Given a detail window, when scores are saved, then every CVE has its current score and only recent and KEV entries have history |
+| S4-01.7 | integration | Given no new day, when a run completes, then it does not read the stored scores |
 
 ### S4-02 EPSS history
 **Status:** Done
