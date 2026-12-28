@@ -51,9 +51,9 @@ const rejected = run({
   },
 });
 
-function open(experiments: Experiment[]) {
+async function open(experiments: Experiment[]) {
   stubApi({ ...analyst, [PATH]: experiments });
-  renderApp("/lab");
+  await renderApp("/lab");
 }
 
 const row = async (title: string) =>
@@ -68,7 +68,7 @@ async function compare(...titles: string[]) {
 
 describe("research lab", () => {
   it("[L6-01.1] lists rejected, failed and unfinished experiments beside the accepted", async () => {
-    open([
+    await open([
       experiment(1),
       experiment(2, { runs: [rejected] }),
       experiment(3, { runs: [run({ verdict: "broken", metrics: {} })] }),
@@ -83,7 +83,7 @@ describe("research lab", () => {
   });
 
   it("[L6-01.2] warns when the experiments used different data, and draws no chart", async () => {
-    open([experiment(1), experiment(2, { comparison_key: "other" })]);
+    await open([experiment(1), experiment(2, { comparison_key: "other" })]);
     const comparison = await compare("Candidate 1", "Candidate 2");
     expect(comparison.getByRole("alert")).toHaveTextContent("cannot be compared");
     expect(comparison.getByRole("table")).toBeVisible();
@@ -91,7 +91,7 @@ describe("research lab", () => {
   });
 
   it("[L6-01.10] compares gains on the same outcomes, as a chart and as a table", async () => {
-    open([experiment(1), experiment(2, { runs: [rejected] })]);
+    await open([experiment(1), experiment(2, { runs: [rejected] })]);
     const comparison = await compare("Candidate 1", "Candidate 2");
     expect(comparison.queryByRole("alert")).not.toBeInTheDocument();
     expect(comparison.getByText("0.00056 (0.00013 to 0.00104)")).toBeVisible();
@@ -103,14 +103,14 @@ describe("research lab", () => {
 
   it("[L6-01.10] compares no gains over different baselines", async () => {
     const other = run({ metrics: { ...run().metrics, baseline: 0.0091 } });
-    open([experiment(1), experiment(2, { runs: [other] })]);
+    await open([experiment(1), experiment(2, { runs: [other] })]);
     const comparison = await compare("Candidate 1", "Candidate 2");
     expect(comparison.getByText(/against different baselines/)).toBeVisible();
     expect(comparison.queryByText("Like the baseline")).not.toBeInTheDocument();
   });
 
   it("[L6-01.7] says what weakens a result", async () => {
-    open([
+    await open([
       experiment(1, {
         author: { name: "explorer", kind: "agent", knows_until: "2026-10-31" },
         foreknowledge: true,
@@ -139,7 +139,7 @@ describe("research lab", () => {
       program: "print('row,probability')",
     };
     stubApi({ ...analyst, [`${PATH}/${detail.id}`]: detail });
-    renderApp(`/lab/${detail.id}`);
+    await renderApp(`/lab/${detail.id}`);
     const declared = within(
       await screen.findByRole("region", { name: "Declared before the first run" }),
     );
@@ -150,14 +150,14 @@ describe("research lab", () => {
   });
 
   it("[L6-01.9] says how an experiment gets here when there is none", async () => {
-    open([]);
+    await open([]);
     expect(await screen.findByRole("heading", { name: "No experiments yet" })).toBeVisible();
     expect(screen.getByRole("link", { name: /^How to submit one/ })).toBeVisible();
   });
 
   it("[L6-01.9] keeps the experiments from visitors", async () => {
     const requests = stubApi({ "/api/v1/session": { member: null, sign_in: true } });
-    renderApp("/lab");
+    await renderApp("/lab");
     expect(
       await screen.findByRole("heading", { name: "Only analysts can read the experiments" }),
     ).toBeVisible();

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router";
-import { vi } from "vitest";
+import { expect, vi } from "vitest";
 import { App } from "../App";
 import type {
   AlgorithmExposure,
@@ -483,9 +483,10 @@ function Address() {
   return <output data-testid="address">{pathname + search}</output>;
 }
 
-export function renderApp(address: string) {
+/** Open an address and wait for the page's code, which a browser fetches then too. */
+export async function renderApp(address: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  const view = render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[address]}>
         <App />
@@ -493,4 +494,6 @@ export function renderApp(address: string) {
       </MemoryRouter>
     </QueryClientProvider>,
   );
+  await waitFor(() => expect(screen.queryByText("Opening the page")).toBeNull());
+  return view;
 }

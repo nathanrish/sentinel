@@ -12,9 +12,9 @@ const cites = (text: string) =>
 const estimates = "/blog/how-large-a-quantum-computer-breaks-rsa";
 
 describe("blog", () => {
-  it("[B1-01.1] lists each article with its date, topics and kinds of source", () => {
+  it("[B1-01.1] lists each article with its date, topics and kinds of source", async () => {
     stubApi();
-    renderApp("/blog");
+    await renderApp("/blog");
     const articles = screen.getAllByRole("article");
     expect(articles).toHaveLength(POSTS.length);
     const [lead] = articles;
@@ -26,7 +26,7 @@ describe("blog", () => {
 
   it("[B1-01.2] narrows the list to a topic and keeps it in the address", async () => {
     stubApi();
-    renderApp("/blog");
+    await renderApp("/blog");
     const topics = within(screen.getByRole("navigation", { name: "Topics" }));
     await userEvent.click(topics.getByRole("link", { name: "Security in the age of AI" }));
     expect(screen.getByTestId("address")).toHaveTextContent("/blog?topic=ai-security");
@@ -36,15 +36,15 @@ describe("blog", () => {
 
   it("[B1-01.3] says that an article does not exist", async () => {
     stubApi();
-    renderApp("/blog/nothing");
+    await renderApp("/blog/nothing");
     expect(screen.getByRole("heading", { name: "Article not found" })).toBeVisible();
     await userEvent.click(screen.getByRole("link", { name: "Go to the blog" }));
     expect(screen.getByRole("heading", { level: 1, name: "Blog" })).toBeVisible();
   });
 
-  it.each(POSTS)("[B1-02.1] numbers the citations of $slug in order", (post) => {
+  it.each(POSTS)("[B1-02.1] numbers the citations of $slug in order", async (post) => {
     stubApi();
-    renderApp(`/blog/${post.slug}`);
+    await renderApp(`/blog/${post.slug}`);
     const entries = screen.getAllByTestId("source");
     const links = screen.getAllByRole("link", { name: /^Source \d+: / });
     let highest = 0;
@@ -57,9 +57,9 @@ describe("blog", () => {
     expect(highest).toBe(entries.length);
   });
 
-  it("[B1-02.2] tells what kind of source it is and how much was read", () => {
+  it("[B1-02.2] tells what kind of source it is and how much was read", async () => {
     stubApi();
-    renderApp(estimates);
+    await renderApp(estimates);
     const [first] = screen.getAllByTestId("source");
     expect(first).toHaveTextContent("Craig Gidney. arXiv:2505.15917, 21 May 2025.");
     expect(first).toHaveTextContent("Preprint, not peer reviewed");
@@ -89,16 +89,16 @@ describe("blog", () => {
     expect(new Set(POSTS.map(({ slug }) => slug)).size).toBe(POSTS.length);
   });
 
-  it("[B1-02.4] says who wrote it", () => {
+  it("[B1-02.4] says who wrote it", async () => {
     stubApi();
-    renderApp(estimates);
+    await renderApp(estimates);
     expect(screen.getByText(/written by Claude, an AI model made by Anthropic/)).toBeVisible();
     expect(document.title).toMatch(/^How large a quantum computer/);
   });
 
   it("[B1-03.1] shows a chart's source and its data as a table", async () => {
     stubApi();
-    renderApp(estimates);
+    await renderApp(estimates);
     const chart = within(screen.getByRole("region", { name: "Physical qubits to break RSA-2048" }));
     expect(chart.getByText(/Estimates on paper, not measurements/)).toBeVisible();
     expect(chart.getAllByRole("link", { name: /^Source \d/ })).toHaveLength(3);

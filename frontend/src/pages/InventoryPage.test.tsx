@@ -48,7 +48,7 @@ describe("import of an inventory", () => {
         return { status: 201, body: cryptoInventory };
       },
     });
-    renderApp("/quantum/inventories");
+    await renderApp("/quantum/inventories");
     await fill('{"bomFormat": "CycloneDX"}');
     expect(await screen.findByRole("heading", { name: cryptoInventory.name })).toBeVisible();
     expect(sent).toEqual([
@@ -76,7 +76,7 @@ describe("import of an inventory", () => {
       [LIST]: (_: URL, request: Request) =>
         request.method === "GET" ? [] : failure(422, "The bill of materials cannot be read."),
     });
-    renderApp("/quantum/inventories");
+    await renderApp("/quantum/inventories");
     await fill(text);
     expect(await screen.findByRole("alert")).toHaveTextContent(reason);
     expect(screen.getByLabelText("Name")).toHaveValue("Web shop");
@@ -86,11 +86,11 @@ describe("import of an inventory", () => {
     "[Q1-01.8] tells viewers and strangers who may read %s",
     async (address) => {
       const requests = stubApi(as("viewer"));
-      const { unmount } = renderApp(address);
+      const { unmount } = await renderApp(address);
       expect(await screen.findByText(/An administrator can make you an analyst/)).toBeVisible();
       unmount();
       const strangers = stubApi({ "/api/v1/session": { member: null, sign_in: true } });
-      renderApp(address);
+      await renderApp(address);
       const main = within(screen.getByRole("main"));
       expect(await main.findByRole("link", { name: "Sign in with Google" })).toBeVisible();
       for (const { pathname } of [...requests, ...strangers]) {
@@ -118,7 +118,7 @@ describe("migration plan", () => {
         return migrationPlan;
       },
     });
-    renderApp(PAGE);
+    await renderApp(PAGE);
     await screen.findByRole("form", { name: "Your assumptions" });
     expect(screen.getByText(/It does not predict quantum computers/)).toBeVisible();
     await userEvent.type(years(/secret for Patient archive$/).getByLabelText("From"), "25");
@@ -148,7 +148,7 @@ describe("migration plan", () => {
 
   it("refuses a range that runs backwards", async () => {
     stubApi(as("analyst"));
-    renderApp(PAGE);
+    await renderApp(PAGE);
     await screen.findByRole("form", { name: "Your assumptions" });
     await userEvent.type(years(/secret for Patient archive$/).getByLabelText("From"), "9");
     await userEvent.type(years(/secret for Patient archive$/).getByLabelText("To"), "3");
@@ -158,7 +158,7 @@ describe("migration plan", () => {
 
   it("[Q4-01.3] shows a system without years as unknown", async () => {
     stubApi(as("analyst"));
-    renderApp(PAGE);
+    await renderApp(PAGE);
     await plan();
     const steps = await region("Order of the move");
     const item = steps.getByRole("heading", { name: "Appointments" }).closest("li");
@@ -168,7 +168,7 @@ describe("migration plan", () => {
 
   it("[Q5-01.5] shows the steps in order, and what no step covers", async () => {
     stubApi(as("analyst"));
-    renderApp(PAGE);
+    await renderApp(PAGE);
     await plan();
     const steps = await region("Order of the move");
     const names = new Map(cryptoInventory.inventory.systems.map(({ ref, name }) => [ref, name]));
@@ -188,7 +188,7 @@ describe("migration plan", () => {
       ...as("analyst"),
       [`${INVENTORY_PATH}/plan`]: { ...migrationPlan, steps: [], cycle: systemCycle },
     });
-    renderApp(PAGE);
+    await renderApp(PAGE);
     await plan();
     const circle = await region("These systems have to move together");
     expect(circle.getAllByRole("listitem")).toHaveLength(systemCycle.length);

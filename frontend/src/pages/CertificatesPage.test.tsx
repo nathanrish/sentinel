@@ -21,7 +21,7 @@ const pageOf = (...items: Certificate[]) => ({ items, total: items.length, limit
 test("[G6-01.2] an indicator is defanged and cannot be clicked", async () => {
   const hostile = { ...certificate, reason: "https://evil.test/a", software: [] };
   stubApi({ [PATH]: pageOf(hostile) });
-  renderApp("/certificates");
+  await renderApp("/certificates");
   const cell = await screen.findByText("hxxps[://]evil[.]test/a");
   expect(document.body).not.toHaveTextContent("evil.test");
   expect(screen.getByText(certificate.sha1)).toBeVisible();
@@ -32,7 +32,7 @@ test("[G6-01.2] an indicator is defanged and cannot be clicked", async () => {
 
 test("[G6-01.7] software with the same name is linked", async () => {
   stubApi({ [PATH]: pageOf(certificate) });
-  renderApp("/certificates");
+  await renderApp("/certificates");
   const link = await screen.findByRole("link", { name: "Vidar" });
   expect(link).toHaveAttribute("href", "/attack/software/S9050");
 });
@@ -41,7 +41,7 @@ test("[G6-01.6] a fingerprint that is not listed is not called safe", async () =
   const requests = stubApi({
     [PATH]: (url: URL) => (url.searchParams.has("search") ? pageOf() : pageOf(certificate)),
   });
-  renderApp("/certificates");
+  await renderApp("/certificates");
   await screen.findByText(certificate.sha1);
   await userEvent.type(screen.getByRole("searchbox"), "ff:ff:ff:ff");
   expect(await screen.findByText("Not in the list")).toBeVisible();

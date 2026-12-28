@@ -26,20 +26,22 @@ afterEach(() => {
 describe("front page", () => {
   it("[S7-06.1] says what SENTINEL does and leads to the command center", async () => {
     stubApi();
-    renderApp("/");
+    await renderApp("/");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/few that attackers use/);
     expect(screen.getByText(/^SENTINEL reads the public record/)).toBeVisible();
     const main = within(screen.getByRole("main"));
     const [first] = main.getAllByRole("link", { name: "Open the command center" });
     await userEvent.click(first as HTMLElement);
-    expect(screen.getByRole("heading", { level: 1, name: "Command center" })).toBeVisible();
+    expect(await screen.findByRole("heading", { level: 1, name: "Command center" })).toBeVisible();
     await userEvent.click(screen.getByRole("link", { name: "SENTINEL, front page" }));
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/few that attackers use/);
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /few that attackers use/ }),
+    ).toBeVisible();
   });
 
   it("[S7-06.2] shows the current numbers and who they come from", async () => {
     stubApi();
-    renderApp("/");
+    await renderApp("/");
     expect(
       await screen.findByRole("heading", { name: /^[\d,]+ vulnerabilities on record$/ }),
     ).toBeVisible();
@@ -57,7 +59,7 @@ describe("front page", () => {
 
   it("[S7-06.3] explains SENTINEL without data and without 3D graphics", async () => {
     stubApi(DOWN);
-    renderApp("/");
+    await renderApp("/");
     expect(screen.queryByTestId("field")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Pause motion" })).not.toBeInTheDocument();
     for (const name of [
@@ -75,7 +77,7 @@ describe("front page", () => {
   it("[S7-06.4] stops the moving pictures when they are paused", async () => {
     draw3d();
     stubApi();
-    renderApp("/");
+    await renderApp("/");
     expect(await screen.findByTestId("field")).toHaveAttribute("data-paused", "false");
     await userEvent.click(screen.getByRole("button", { name: "Pause motion" }));
     expect(screen.getByTestId("field")).toHaveAttribute("data-paused", "true");
@@ -87,7 +89,7 @@ describe("front page", () => {
     draw3d();
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
     stubApi();
-    renderApp("/");
+    await renderApp("/");
     const field = await screen.findByTestId("field");
     expect(field).toHaveAttribute("data-paused", "true");
     expect(field).toHaveAttribute("data-still", "true");
@@ -95,14 +97,14 @@ describe("front page", () => {
 
   it("[S7-06.7] leads to the blog", async () => {
     stubApi();
-    renderApp("/");
+    await renderApp("/");
     await userEvent.click(screen.getByRole("link", { name: "Read the research blog" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Blog" })).toBeVisible();
   });
 
   it("[S7-06.5] sends an old address of the command center on with its filters", async () => {
     stubApi();
-    renderApp("/?period=90d&vendor=Globex");
+    await renderApp("/?period=90d&vendor=Globex");
     expect(await screen.findByRole("heading", { level: 1, name: "Command center" })).toBeVisible();
     expect(await screen.findByRole("button", { name: "Remove the filter Globex" })).toBeVisible();
   });

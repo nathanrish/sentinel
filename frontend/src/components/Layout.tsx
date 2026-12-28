@@ -18,6 +18,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { isAnalyst, useSession } from "../api/session";
 import { Account } from "./Account";
 import { Logo } from "./Logo";
+import { PageErrors } from "./PageErrors";
 import { SearchPalette } from "./SearchPalette";
 
 const LINKS = [
@@ -118,7 +119,9 @@ export function Layout() {
         tabIndex={-1}
         className="mx-auto w-full max-w-[100rem] min-w-0 px-5 py-7 outline-none lg:px-8"
       >
-        <Outlet />
+        <PageErrors>
+          <Outlet />
+        </PageErrors>
         <footer className="mt-14 border-t border-line pt-4 text-sm text-muted">
           This product uses data from the NVD API but is not endorsed or certified by the NVD.
         </footer>

@@ -8,7 +8,7 @@ const address = () => screen.getByTestId("address").textContent;
 describe("vulnerability list", () => {
   it("[S1-07.1] shows the facts of each entry", async () => {
     stubApi();
-    renderApp("/vulnerabilities");
+    await renderApp("/vulnerabilities");
     const row = (await screen.findByText("Acme Gateway flaw")).closest("tr") as HTMLElement;
     for (const text of [
       "CVE-2026-1001",
@@ -24,7 +24,7 @@ describe("vulnerability list", () => {
 
   it("[S1-07.2] keeps filters in the address and starts again at the first page", async () => {
     const requests = stubApi();
-    renderApp("/vulnerabilities?page=2");
+    await renderApp("/vulnerabilities?page=2");
     await screen.findByText("Acme Gateway flaw");
     await userEvent.type(screen.getByRole("searchbox"), "acme");
     await userEvent.click(screen.getByRole("checkbox", { name: "Known ransomware use" }));
@@ -38,7 +38,7 @@ describe("vulnerability list", () => {
 
   it("[S1-07.2] restores a view from its address", async () => {
     const requests = stubApi();
-    renderApp("/vulnerabilities?search=acme&from=2026-12-01&removed=include&page=2");
+    await renderApp("/vulnerabilities?search=acme&from=2026-12-01&removed=include&page=2");
     await screen.findByText("Acme Gateway flaw");
     expect(screen.getByRole("searchbox")).toHaveValue("acme");
     expect(screen.getByLabelText("Added from")).toHaveValue("2026-12-01");
@@ -58,7 +58,7 @@ describe("vulnerability list", () => {
       "/api/v1/vulnerabilities": (url: URL) =>
         url.searchParams.has("search") ? { ...page, items: [], total: 0 } : page,
     });
-    renderApp("/vulnerabilities?search=nothing");
+    await renderApp("/vulnerabilities?search=nothing");
     await userEvent.click(await screen.findByRole("button", { name: "Clear filters" }));
     expect(await screen.findByText("Acme Gateway flaw")).toBeVisible();
     expect(screen.getByRole("searchbox")).toHaveValue("");
@@ -68,7 +68,7 @@ describe("vulnerability list", () => {
   it("[S1-07.4] shows HTML from a source as plain text", async () => {
     const name = '<img src="x" onerror="alert(1)"> flaw';
     stubApi({ "/api/v1/vulnerabilities": { ...page, items: [{ ...detail, name }] } });
-    const { container } = renderApp("/vulnerabilities");
+    const { container } = await renderApp("/vulnerabilities");
     expect(await screen.findByText(name)).toBeVisible();
     expect(container.querySelector("img")).toBeNull();
   });
@@ -76,7 +76,7 @@ describe("vulnerability list", () => {
   it("[S1-07.5] says when ransomware use is unknown", async () => {
     const kev = { ...detail.kev, ransomware_use: "unknown" };
     stubApi({ "/api/v1/vulnerabilities": { ...page, items: [{ ...detail, kev }] } });
-    renderApp("/vulnerabilities");
+    await renderApp("/vulnerabilities");
     const row = (await screen.findByText("Acme Gateway flaw")).closest("tr") as HTMLElement;
     expect(within(row).getByText("Unknown")).toBeVisible();
   });
@@ -88,13 +88,13 @@ describe("vulnerability list", () => {
     [[], "No source has been collected yet"],
   ])("[S1-07.7] warns about source problems, case %#", async (sources, message) => {
     stubApi({ "/api/v1/sources": sources });
-    renderApp("/vulnerabilities");
+    await renderApp("/vulnerabilities");
     expect(await screen.findByText(new RegExp(message))).toBeVisible();
   });
 
   it("[S1-07.7] shows no notice when sources are healthy", async () => {
     stubApi();
-    renderApp("/vulnerabilities");
+    await renderApp("/vulnerabilities");
     await screen.findByText("Acme Gateway flaw");
     expect(screen.queryByText("Data notice:")).toBeNull();
   });
@@ -107,7 +107,7 @@ describe("vulnerability list", () => {
           ? { ...page, items: [{ ...other, kev: null, score: null, products: "" }] }
           : page,
     });
-    renderApp("/vulnerabilities?search=acme&from=2026-12-01&ransomware=known&severity=high");
+    await renderApp("/vulnerabilities?search=acme&from=2026-12-01&ransomware=known&severity=high");
     await screen.findByText("Acme Gateway flaw");
     await userEvent.selectOptions(screen.getByLabelText("Show"), "All CVEs");
     const row = (await screen.findByText("Quiet flaw")).closest("tr") as HTMLElement;
@@ -121,7 +121,7 @@ describe("vulnerability list", () => {
 
   it("filters by weakness when the ID is complete", async () => {
     const requests = stubApi();
-    renderApp("/vulnerabilities");
+    await renderApp("/vulnerabilities");
     await screen.findByText("Acme Gateway flaw");
     await userEvent.type(screen.getByLabelText("Weakness"), "79{Enter}");
     await waitFor(() => expect(requests.at(-1)?.searchParams.get("cwe")).toBe("CWE-79"));

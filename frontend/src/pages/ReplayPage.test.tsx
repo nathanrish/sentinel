@@ -42,7 +42,7 @@ const evidence: ForecastEvidence = {
 describe("looking back", () => {
   it("[O4-01.6] says that a result was not known then", async () => {
     stubApi({ "/api/v1/replay": replay });
-    renderApp(`/replay?at=${AT}`);
+    await renderApp(`/replay?at=${AT}`);
     const issued = within(await screen.findByRole("region", { name: "Forecasts issued by then" }));
     expect(issued.getByText("The result was not known then.")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: /^Show table/ }));
@@ -61,7 +61,7 @@ describe("looking back", () => {
       snapshot_sha256: "ab".repeat(32),
     };
     stubApi({ "/api/v1/replay": { ...replay, forecasts: [{ ...forecast, outcome }] } });
-    renderApp(`/replay?at=${AT}`);
+    await renderApp(`/replay?at=${AT}`);
     expect(await screen.findByText("37 were added. Outside the range.")).toBeVisible();
   });
 
@@ -70,7 +70,7 @@ describe("looking back", () => {
       "/api/v1/replay": replay,
       "/api/v1/forecasts/kev-weekly": forecastOverview,
     });
-    renderApp("/replay");
+    await renderApp("/replay");
     expect(await screen.findByRole("link", { name: /^23 Dec 2026, 19:05 UTC/ })).toHaveAttribute(
       "href",
       "/replay?at=2026-12-23T19%3A05%3A00Z",
@@ -87,7 +87,7 @@ describe("looking back", () => {
 
   it("[O4-01.7] says what cannot be shown as it was", async () => {
     stubApi({ "/api/v1/replay": replay });
-    renderApp(`/replay?at=${AT}`);
+    await renderApp(`/replay?at=${AT}`);
     expect(
       await screen.findByText(/^CVE records, EPSS scores and ATT&CK cannot be shown/),
     ).toBeVisible();
@@ -97,7 +97,7 @@ describe("looking back", () => {
     stubApi({
       "/api/v1/replay": { ...replay, sources: [], kev_entries: 0, kev_weeks: [], forecasts: [] },
     });
-    renderApp(`/replay?at=${AT}`);
+    await renderApp(`/replay?at=${AT}`);
     expect(await screen.findByText(/^SENTINEL had collected nothing by then/)).toBeVisible();
   });
 });
@@ -105,7 +105,7 @@ describe("looking back", () => {
 describe("the file behind a forecast", () => {
   it("[O4-01.8] says that it gives the same forecast, and hands it out", async () => {
     stubApi({ [EVIDENCE]: evidence });
-    renderApp(`/forecast/${forecast.id}/evidence`);
+    await renderApp(`/forecast/${forecast.id}/evidence`);
     expect(await screen.findByText("The model gives the same forecast again.")).toBeVisible();
     expect(screen.getByText(/^The file gives the same weekly counts/)).toBeVisible();
     expect(screen.getByRole("link", { name: "Download the file" })).toHaveAttribute(
@@ -120,7 +120,7 @@ describe("the file behind a forecast", () => {
     [{ same_forecast: null }, /^The model has changed since/],
   ])("[O4-01.8] says what differs: %o", async (difference, text) => {
     stubApi({ [EVIDENCE]: { ...evidence, ...difference } });
-    renderApp(`/forecast/${forecast.id}/evidence`);
+    await renderApp(`/forecast/${forecast.id}/evidence`);
     expect(await screen.findByText(text)).toBeVisible();
   });
 
@@ -129,7 +129,7 @@ describe("the file behind a forecast", () => {
     [409, "The stored file is not the one that was fetched."],
   ])("[O4-01.8] says that the evidence is lost or changed (%i)", async (status, message) => {
     stubApi({ [EVIDENCE]: failure(status, message) });
-    renderApp(`/forecast/${forecast.id}/evidence`);
+    await renderApp(`/forecast/${forecast.id}/evidence`);
     expect(
       await screen.findByRole("heading", { name: "This forecast cannot be checked" }),
     ).toBeVisible();

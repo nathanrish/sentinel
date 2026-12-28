@@ -44,7 +44,7 @@ describe("graph explorer", () => {
     stubApi({
       [`/api/v1${PAGE}`]: { ...neighbours, sections: [{ ...neighbours.sections[0], links }] },
     });
-    renderApp(PAGE);
+    await renderApp(PAGE);
     const lines = await screen.findAllByTestId("edge");
     const patterns = lines.map(
       (line) => `${line.getAttribute("stroke-width")} ${line.getAttribute("stroke-dasharray")}`,
@@ -59,7 +59,7 @@ describe("graph explorer", () => {
 
   it("[G4-02.2] opens the evidence of the selected line", async () => {
     stubApi();
-    renderApp(PAGE);
+    await renderApp(PAGE);
     fireEvent.click(await screen.findByTestId("edge"));
     const selected = within(screen.getByRole("region", { name: "Selected link" }));
     expect(
@@ -77,7 +77,7 @@ describe("graph explorer", () => {
 
   it("[G4-02.3] offers the data and steps of the map in a table", async () => {
     stubApi({ [TECHNIQUE]: usedBy });
-    renderApp(PAGE);
+    await renderApp(PAGE);
     await openTable();
     const row = within(screen.getByRole("row", { name: /^Exploit Public-Facing Application/ }));
     expect(row.getByText("Stated by a source")).toBeVisible();
@@ -92,7 +92,7 @@ describe("graph explorer", () => {
 
   it("[G4-02.4] shows how many links are missing from the map and the table", async () => {
     stubApi({ [TECHNIQUE]: usedBy });
-    renderApp(`${PAGE}?open=technique:T1190`);
+    await renderApp(`${PAGE}?open=technique:T1190`);
     expect(await screen.findByTestId("missing")).toHaveTextContent("47 more Groups");
     await openTable();
     expect(screen.getByText("47 more Groups are not listed.")).toBeVisible();
@@ -101,7 +101,7 @@ describe("graph explorer", () => {
   it("closes what was reached only through the closed node", async () => {
     const group = { ...usedBy, node: { type: "group", key: "G0007", name: "APT28" }, sections: [] };
     stubApi({ [TECHNIQUE]: usedBy, "/api/v1/graph/group/G0007": group });
-    renderApp(`${PAGE}?open=technique:T1190&open=group:G0007`);
+    await renderApp(`${PAGE}?open=technique:T1190&open=group:G0007`);
     await screen.findByTestId("missing");
     await openTable();
     await userEvent.click(
@@ -112,7 +112,7 @@ describe("graph explorer", () => {
 
   it("says that no source states a link, and not that there is none", async () => {
     stubApi({ [`/api/v1${PAGE}`]: { ...neighbours, sections: [] } });
-    renderApp(PAGE);
+    await renderApp(PAGE);
     expect(await screen.findByText(/That does not mean that no link exists/)).toBeVisible();
   });
 });
@@ -132,7 +132,7 @@ const signedIn = (role: string) => ({ member: { name: "Asha", role }, sign_in: t
 describe("verdicts", () => {
   it("[G5-01.2] marks a disputed link on the map and in the table", async () => {
     stubApi({ [`/api/v1${PAGE}`]: judged(dispute) });
-    renderApp(PAGE);
+    await renderApp(PAGE);
     expect(await screen.findByTestId("disputed")).toBeInTheDocument();
     expect(
       within(screen.getByRole("list", { name: "Lines" })).getByText("Disputed by an analyst"),
@@ -151,7 +151,7 @@ describe("verdicts", () => {
 
   it("[G5-01.2] does not mark a link that analysts only support", async () => {
     stubApi({ [`/api/v1${PAGE}`]: judged({ ...dispute, verdict: "supported" }) });
-    renderApp(PAGE);
+    await renderApp(PAGE);
     await screen.findByTestId("edge");
     expect(screen.queryByTestId("disputed")).not.toBeInTheDocument();
   });
@@ -169,7 +169,7 @@ describe("verdicts", () => {
         return { status: 201, body: dispute };
       },
     });
-    renderApp(PAGE);
+    await renderApp(PAGE);
     fireEvent.click(await screen.findByTestId("edge"));
     const selected = within(screen.getByRole("region", { name: "Selected link" }));
     await userEvent.click(selected.getByRole("button", { name: "Give your verdict" }));
@@ -206,7 +206,7 @@ describe("verdicts", () => {
         return failure(404, "No source states this link now.");
       },
     });
-    renderApp("/graph/technique/T1190");
+    await renderApp("/graph/technique/T1190");
     fireEvent.click(await screen.findByTestId("edge"));
     const selected = within(screen.getByRole("region", { name: "Selected link" }));
     await userEvent.click(selected.getByRole("button", { name: "Give your verdict" }));
@@ -229,7 +229,7 @@ describe("verdicts", () => {
       "/api/v1/session": session,
       [`/api/v1${PAGE}`]: { ...judged(dispute), known_at },
     });
-    renderApp(PAGE);
+    await renderApp(PAGE);
     fireEvent.click(await screen.findByTestId("edge"));
     await screen.findByText(session.member ? "Asha" : "Sign in with Google");
     expect(screen.getAllByText("The report names another flaw.")[0]).toBeVisible();
@@ -244,7 +244,7 @@ describe("graph on a past date", () => {
       known_at: url.searchParams.has("on") ? "2026-12-25T23:59:59.999999Z" : null,
     });
     const requests = stubApi({ [`/api/v1${PAGE}`]: past, [TECHNIQUE]: usedBy });
-    renderApp(PAGE);
+    await renderApp(PAGE);
     const day = await screen.findByLabelText("As known at the end of (UTC)");
     fireEvent.change(day, { target: { value: "2026-12-25" } });
     await userEvent.click(screen.getByRole("button", { name: "Show that day" }));
@@ -269,7 +269,7 @@ describe("graph on a past date", () => {
 
   it("[G3-01.5] says that the start was not known yet, and offers another day", async () => {
     stubApi({ [`/api/v1${PAGE}`]: failure(404, "SENTINEL has no vulnerability.") });
-    renderApp(`${PAGE}?on=2026-01-01`);
+    await renderApp(`${PAGE}?on=2026-01-01`);
     expect(
       await screen.findByText(/At the end of 1 Jan 2026, SENTINEL did not know CVE-2026-1001/),
     ).toBeVisible();
@@ -279,14 +279,14 @@ describe("graph on a past date", () => {
   it("[G3-01.5] says that no link was known yet", async () => {
     const known_at = "2020-01-01T23:59:59Z";
     stubApi({ [`/api/v1${PAGE}`]: { ...neighbours, known_at, sections: [] } });
-    renderApp(`${PAGE}?on=2020-01-01`);
+    await renderApp(`${PAGE}?on=2020-01-01`);
     expect(await screen.findByText(/^It had not collected any link/)).toBeVisible();
     expect(screen.queryByText(/No source that SENTINEL collects/)).not.toBeInTheDocument();
   });
 
   it("ignores a day that does not exist", async () => {
     const requests = stubApi();
-    renderApp(`${PAGE}?on=2026-13-45`);
+    await renderApp(`${PAGE}?on=2026-13-45`);
     await screen.findByTestId("edge");
     expect(requests.some(({ searchParams }) => searchParams.has("on"))).toBe(false);
   });
@@ -297,7 +297,7 @@ describe("graph start", () => {
     stubApi({
       "/api/v1/vendors": { items: [{ id: 7, name: "Acme", cve_count: 3, kev_count: 3 }], total: 1 },
     });
-    renderApp("/graph");
+    await renderApp("/graph");
     expect(await screen.findByRole("link", { name: /^CVE-2026-1001/ })).toHaveAttribute(
       "href",
       PAGE,

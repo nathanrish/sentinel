@@ -16,7 +16,7 @@ const CHARTS = [
 describe("command center", () => {
   it("[S7-02.1] shows totals, exploited CVEs, the forecast and each source", async () => {
     stubApi();
-    renderApp("/command-center");
+    await renderApp("/command-center");
     expect(await screen.findByText("2,000")).toBeVisible();
     // The last complete week, not the one in progress.
     expect(screen.getByText("60")).toBeVisible();
@@ -30,7 +30,7 @@ describe("command center", () => {
 
   it("[S7-02.2] applies each filter to every panel and keeps it in the address", async () => {
     stubApi();
-    renderApp("/command-center");
+    await renderApp("/command-center");
     expect(await screen.findByText("3 of 3 exploited CVEs")).toBeVisible();
 
     await userEvent.click(screen.getByRole("radio", { name: "90 days" }));
@@ -57,14 +57,14 @@ describe("command center", () => {
 
   it("restores the filters from the address", async () => {
     stubApi();
-    renderApp("/command-center?period=90d&vendor=Globex");
+    await renderApp("/command-center?period=90d&vendor=Globex");
     expect(await screen.findByText("1 of 3 exploited CVEs")).toBeVisible();
     expect(screen.getByRole("radio", { name: "90 days" })).toBeChecked();
   });
 
   it.each(CHARTS)("[S7-02.3] states the basis of %s and shows it as a table", async (name) => {
     stubApi();
-    renderApp("/command-center");
+    await renderApp("/command-center");
     const chart = await panel(name);
     expect(
       chart.getByText(/(CISA KEV, CVEs added|EPSS by FIRST, all|MITRE ATT&CK for)/),
@@ -86,7 +86,7 @@ describe("command center", () => {
       "/api/v1/forecasts/kev-weekly": { ...forecastOverview, next: null },
       "/api/v1/attack/matrix": { ...attackMatrix, release: null, tactics: [], techniques: [] },
     });
-    renderApp("/command-center");
+    await renderApp("/command-center");
     expect(await screen.findAllByText("Not collected yet")).toHaveLength(4);
     expect(await screen.findByText("ATT&CK has not been collected yet.")).toBeVisible();
     expect(screen.getByText(/The CVE List has not been collected yet/)).toBeVisible();
@@ -96,13 +96,13 @@ describe("command center", () => {
 
   it("[S7-02.4] does not compare scores of two models", async () => {
     stubApi({ "/api/v1/overview": { ...overview, epss: { ...overview.epss, rises: null } } });
-    renderApp("/command-center");
+    await renderApp("/command-center");
     expect(await screen.findByText(/Scores of two models cannot be compared/)).toBeVisible();
   });
 
   it("[S7-02.5] draws the flat map without 3D graphics", async () => {
     stubApi();
-    renderApp("/command-center");
+    await renderApp("/command-center");
     const landscape = await panel("A year of disclosures");
     expect(landscape.queryByRole("radio", { name: "3D" })).toBeNull();
     expect(landscape.getByRole("radio", { name: "Flat" })).toBeChecked();

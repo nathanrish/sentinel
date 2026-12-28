@@ -594,3 +594,15 @@ answer again and again. See [ADR-047](../adr/047-shared-cache.md).
 | S7-07.2 | integration | Given every route that looks at who asks, when it answers, then no cache may keep it, also for a signed-in administrator |
 | S7-07.3 | integration | Given an error or the state of the server, when it is sent, then no cache may keep it |
 | S7-07.4 | integration | Given verdicts of analysts on links, when a node of the graph is requested, then no cache may keep it, so a new verdict shows at once |
+
+### S7-08 Each page's code when it is opened
+**Status:** Done
+
+As a visitor, I want the site to fetch only the page that I open, so that the first one comes sooner.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| S7-08.1 | e2e | Given the front page, when it opens, then no other page's code is fetched until that page is opened |
+| S7-08.2 | ui | Given a tab from before a new version, when a page's code is gone, then the tab loads again, once within a minute |
+| S7-08.3 | ui | Given code that can't be fetched, when a page opens, then the site says so, and other pages still open |
+| S7-08.4 | e2e | Given a page whose code is on the way, when the page before it still had something to do, then the visitor gets the opened page |
