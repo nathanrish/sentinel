@@ -20,6 +20,8 @@ from sentinel.research import dataset, experiment, lab
 from sentinel.research.archives import Archives
 from sentinel.research.hawkes_trial import run_trial
 from sentinel.research.models import complete_days, export_logistic
+from sentinel.research.past_warnings import past_warnings
+from sentinel.research.stacking import run_stacking_trial
 
 FIRST_DAY = date(2023, 7, 1)
 _CATALOGUES = "kev-*.json"
@@ -40,11 +42,15 @@ def main(arguments: Sequence[str] | None = None) -> int:
     build.add_argument("dataset", type=Path, help="the file to write, compressed CSV")
     test = commands.add_parser("test", help="run the declared test and print every figure as JSON")
     test.add_argument("dataset", type=Path)
+    warn = commands.add_parser("warnings", help="count the past warnings at each threshold")
+    warn.add_argument("dataset", type=Path)
     export = commands.add_parser("export", help="train the logistic regression for the application")
     export.add_argument("dataset", type=Path)
     export.add_argument("version", help="a new name, such as kev-30d-logistic/2")
     trigger = commands.add_parser("hawkes", help="test whether KEV additions trigger each other")
     trigger.add_argument("catalogue", type=Path, help="the JSON file, which may be compressed with gzip")
+    combine = commands.add_parser("stacking", help="test whether combined forecasts of KEV are better")
+    combine.add_argument("catalogue", type=Path, help="the JSON file, which may be compressed with gzip")
     lab.add_commands(commands.add_parser("lab", help="run experiments in the sandbox and keep their records"))
     options = parser.parse_args(arguments)
     match options.command:
@@ -54,11 +60,15 @@ def main(arguments: Sequence[str] | None = None) -> int:
             _print(_build(options.archives, options.first, options.last, options.dataset))
         case "export":
             _print(_export(options.dataset, options.version))
+        case "warnings":
+            examples, sha256 = dataset.read(options.dataset)
+            _print({"dataset sha256": sha256} | past_warnings(examples))
         case "lab":
             _print(lab.run_command(options))
-        case "hawkes":
+        case "hawkes" | "stacking":
             payload, released_on = read_catalogue_file(options.catalogue)
-            _print(run_trial([record.value.date_added for record in payload.records], released_on))
+            trial = run_trial if options.command == "hawkes" else run_stacking_trial
+            _print(trial([record.value.date_added for record in payload.records], released_on))
         case _:
             _print(_test(options.dataset))
     return 0
