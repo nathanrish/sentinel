@@ -18,7 +18,7 @@ interface Meaning {
   colour: string;
 }
 
-const MEANINGS: Record<Exposure, Meaning> = {
+export const MEANINGS: Record<Exposure, Meaning> = {
   vulnerable: {
     label: "Quantum-vulnerable",
     advice: "A large quantum computer would break it. Plan to replace it.",

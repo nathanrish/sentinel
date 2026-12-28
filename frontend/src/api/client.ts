@@ -57,6 +57,15 @@ export type QuantumDeadline = components["schemas"]["QuantumDeadline"];
 export type AlgorithmExposure = components["schemas"]["AlgorithmExposure"];
 export type Exposure = components["schemas"]["Exposure"];
 export type Purpose = components["schemas"]["Purpose"];
+export type CryptoInventory = components["schemas"]["CryptoInventory"];
+export type InventorySummary = components["schemas"]["InventorySummary"];
+export type NewInventory = components["schemas"]["NewInventory"];
+export type CryptoSystem = components["schemas"]["System"];
+export type PlanningAssumptions = components["schemas"]["PlanningAssumptions"];
+export type YearRange = components["schemas"]["YearRange"];
+export type YearMargin = components["schemas"]["YearMargin"];
+export type MigrationStep = components["schemas"]["MigrationStep"];
+export type QuantumMigrationPlan = components["schemas"]["QuantumMigrationPlan"];
 
 export class ApiError extends Error {
   constructor(
@@ -242,6 +251,24 @@ export const api = {
     unwrap(client.GET("/api/v1/quantum/standards", { signal })),
   quantumExposure: (names: string[], signal: AbortSignal) =>
     unwrap(client.GET("/api/v1/quantum/exposure", { params: { query: { name: names } }, signal })),
+  inventories: (signal: AbortSignal) =>
+    unwrap(client.GET("/api/v1/quantum/inventories", { signal })),
+  inventory: (id: string, signal: AbortSignal) =>
+    unwrap(
+      client.GET("/api/v1/quantum/inventories/{inventory_id}", {
+        params: { path: { inventory_id: id } },
+        signal,
+      }),
+    ),
+  importInventory: (inventory: NewInventory) =>
+    unwrap(client.POST("/api/v1/quantum/inventories", { body: inventory })),
+  planMigration: (id: string, assumptions: PlanningAssumptions) =>
+    unwrap(
+      client.POST("/api/v1/quantum/inventories/{inventory_id}/plan", {
+        params: { path: { inventory_id: id } },
+        body: assumptions,
+      }),
+    ),
   sources: (signal: AbortSignal) => unwrap(client.GET("/api/v1/sources", { signal })),
   runs: (sourceId: string, signal: AbortSignal) =>
     unwrap(

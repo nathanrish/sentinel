@@ -1,0 +1,334 @@
+{
+  "inventory": {
+    "id": "7d4f6d5e-3a51-4a86-9a5e-0d8c6b1f2a10",
+    "name": "Clinic and web shop",
+    "owner": "Platform team",
+    "authorisation": {
+      "given_by": "Head of IT",
+      "scope": "All servers of the clinic",
+      "given_on": "2026-12-01",
+      "valid_until": null
+    },
+    "author": "Asha",
+    "at": "2026-12-27T18:00:00Z",
+    "inventory": {
+      "spec_version": "1.6",
+      "assets": [
+        {
+          "ref": "rsa",
+          "name": "RSA-2048",
+          "kind": "algorithm",
+          "exposure": "vulnerable",
+          "purposes": ["signature"],
+          "facts": {
+            "primitive": "signature",
+            "parameters": "2048"
+          },
+          "refers_to": []
+        },
+        {
+          "ref": "x25519",
+          "name": "X25519",
+          "kind": "algorithm",
+          "exposure": "vulnerable",
+          "purposes": ["key_establishment"],
+          "facts": {
+            "primitive": "key-agree",
+            "parameters": null
+          },
+          "refers_to": []
+        },
+        {
+          "ref": "aes",
+          "name": "AES-256-GCM",
+          "kind": "algorithm",
+          "exposure": "symmetric",
+          "purposes": [],
+          "facts": {
+            "primitive": "ae",
+            "parameters": "256"
+          },
+          "refers_to": []
+        },
+        {
+          "ref": "sha1",
+          "name": "SHA-1",
+          "kind": "algorithm",
+          "exposure": "weak_today",
+          "purposes": [],
+          "facts": {
+            "primitive": "hash",
+            "parameters": null
+          },
+          "refers_to": []
+        },
+        {
+          "ref": "certificate",
+          "name": "shop.test",
+          "kind": "certificate",
+          "exposure": "vulnerable",
+          "purposes": ["signature"],
+          "facts": {
+            "subject": "CN=shop.test",
+            "issuer": "CN=Test CA",
+            "valid_until": "2027-06-01T00:00:00+00:00",
+            "signature_algorithm": "RSA-2048",
+            "public_key": "key of shop.test"
+          },
+          "refers_to": ["rsa", "key"]
+        },
+        {
+          "ref": "key",
+          "name": "key of shop.test",
+          "kind": "key_material",
+          "exposure": "vulnerable",
+          "purposes": ["signature"],
+          "facts": {
+            "type": "public-key",
+            "size": "2048",
+            "algorithm": "RSA-2048"
+          },
+          "refers_to": ["rsa"]
+        },
+        {
+          "ref": "tls",
+          "name": "TLS of the shop",
+          "kind": "protocol",
+          "exposure": "vulnerable",
+          "purposes": ["key_establishment"],
+          "facts": {
+            "protocol": "tls",
+            "version": "1.3",
+            "cipher_suites": "TLS_AES_256_GCM_SHA384",
+            "groups": null
+          },
+          "refers_to": ["aes", "x25519"]
+        },
+        {
+          "ref": "ecdh",
+          "name": "ECDH-P256",
+          "kind": "algorithm",
+          "exposure": "vulnerable",
+          "purposes": ["key_establishment"],
+          "facts": {
+            "primitive": "key-agree",
+            "parameters": null
+          },
+          "refers_to": []
+        },
+        {
+          "ref": "rsa-old",
+          "name": "RSA-1024",
+          "kind": "algorithm",
+          "exposure": "vulnerable",
+          "purposes": ["signature"],
+          "facts": {
+            "primitive": "signature",
+            "parameters": null
+          },
+          "refers_to": []
+        },
+        {
+          "ref": "ecdsa",
+          "name": "ECDSA-P256",
+          "kind": "algorithm",
+          "exposure": "vulnerable",
+          "purposes": ["signature"],
+          "facts": {
+            "primitive": "signature",
+            "parameters": null
+          },
+          "refers_to": []
+        }
+      ],
+      "systems": [
+        {
+          "ref": "shop",
+          "name": "shop",
+          "version": "4.2",
+          "uses": ["certificate"],
+          "needs": ["database", "tls-library"],
+          "exposure": "vulnerable",
+          "purposes": ["signature"]
+        },
+        {
+          "ref": "database",
+          "name": "database",
+          "version": null,
+          "uses": ["aes", "sha1"],
+          "needs": [],
+          "exposure": "weak_today",
+          "purposes": []
+        },
+        {
+          "ref": "tls-library",
+          "name": "tls-library",
+          "version": null,
+          "uses": ["tls"],
+          "needs": [],
+          "exposure": "vulnerable",
+          "purposes": ["key_establishment"]
+        },
+        {
+          "ref": "printer",
+          "name": "printer",
+          "version": null,
+          "uses": [],
+          "needs": [],
+          "exposure": "unknown",
+          "purposes": []
+        },
+        {
+          "ref": "Patient archive",
+          "name": "Patient archive",
+          "version": null,
+          "uses": ["ecdh"],
+          "needs": ["database"],
+          "exposure": "vulnerable",
+          "purposes": ["key_establishment"]
+        },
+        {
+          "ref": "Appointments",
+          "name": "Appointments",
+          "version": null,
+          "uses": ["ecdh"],
+          "needs": ["tls-library"],
+          "exposure": "vulnerable",
+          "purposes": ["key_establishment"]
+        },
+        {
+          "ref": "Update service",
+          "name": "Update service",
+          "version": null,
+          "uses": ["ecdsa"],
+          "needs": [],
+          "exposure": "vulnerable",
+          "purposes": ["signature"]
+        }
+      ],
+      "completeness": 0.7692307692307693
+    }
+  },
+  "plan": {
+    "assumptions": {
+      "horizon": {
+        "low": 8.0,
+        "high": 20.0
+      },
+      "horizon_basis": "Agreed by the security board",
+      "needs": [
+        {
+          "system": "shop",
+          "secret_for": {
+            "low": 5.0,
+            "high": 10.0
+          },
+          "move_takes": {
+            "low": 1.0,
+            "high": 3.0
+          }
+        },
+        {
+          "system": "tls-library",
+          "secret_for": {
+            "low": 1.0,
+            "high": 2.0
+          },
+          "move_takes": {
+            "low": 1.0,
+            "high": 2.0
+          }
+        },
+        {
+          "system": "Patient archive",
+          "secret_for": {
+            "low": 25.0,
+            "high": 30.0
+          },
+          "move_takes": {
+            "low": 2.0,
+            "high": 4.0
+          }
+        },
+        {
+          "system": "Update service",
+          "secret_for": null,
+          "move_takes": {
+            "low": 1.0,
+            "high": 2.0
+          }
+        },
+        {
+          "system": "Appointments",
+          "secret_for": null,
+          "move_takes": null
+        }
+      ]
+    },
+    "model_assumptions": [
+      "Nobody knows when a quantum computer can break today's public-key cryptography, or whether one ever will. The years entered for it are an assumption, not a prediction.",
+      "Recorded traffic can be decrypted later, so its data must no longer need secrecy at that time.",
+      "A signature only has to be replaced before that time, because it cannot be forged earlier.",
+      "A system can move only after every system that it needs and that has to move too."
+    ],
+    "steps": [
+      {
+        "system": "Patient archive",
+        "purposes": ["key_establishment"],
+        "margin": {
+          "low": -26.0,
+          "high": -7.0
+        },
+        "verdict": "too_late",
+        "after": [],
+        "wave": 1
+      },
+      {
+        "system": "tls-library",
+        "purposes": ["key_establishment"],
+        "margin": {
+          "low": 4.0,
+          "high": 18.0
+        },
+        "verdict": "in_time",
+        "after": [],
+        "wave": 1
+      },
+      {
+        "system": "Update service",
+        "purposes": ["signature"],
+        "margin": {
+          "low": 6.0,
+          "high": 19.0
+        },
+        "verdict": "in_time",
+        "after": [],
+        "wave": 1
+      },
+      {
+        "system": "Appointments",
+        "purposes": ["key_establishment"],
+        "margin": null,
+        "verdict": "unknown",
+        "after": ["tls-library"],
+        "wave": 2
+      },
+      {
+        "system": "shop",
+        "purposes": ["signature"],
+        "margin": {
+          "low": 5.0,
+          "high": 19.0
+        },
+        "verdict": "in_time",
+        "after": ["tls-library"],
+        "wave": 2
+      }
+    ],
+    "cycle": [],
+    "weak_today": ["database"],
+    "to_clarify": ["printer"],
+    "unplaced": ["rsa-old"]
+  },
+  "cycle": ["shop", "database", "shop"]
+}

@@ -10,6 +10,7 @@ import type {
   AttackPage,
   AttackRelation,
   AttackRelease,
+  CryptoInventory,
   EpssHistoryPoint,
   EvidenceEntry,
   ExerciseRun,
@@ -20,6 +21,7 @@ import type {
   GraphNeighbours,
   LandscapeWeek,
   Overview,
+  QuantumMigrationPlan,
   ScenarioExample,
   SourceStatus,
   StandardsCatalogue,
@@ -27,6 +29,7 @@ import type {
   VulnerabilityDetail,
   VulnerabilityPage,
 } from "../api/client";
+import cryptoJson from "./crypto-inventory.json";
 import exerciseJson from "./exercise-run.json";
 import standardsJson from "./quantum-standards.json";
 import scenarioJson from "./scenario-example.json";
@@ -195,6 +198,12 @@ export const scenarioExample = scenarioJson as unknown as ScenarioExample;
 /** What the server answers for one exercise and seed 1. */
 export const exerciseRun = exerciseJson as unknown as ExerciseRun;
 export const EXERCISE_PATH = `/api/v1/exercises/${exerciseRun.exercise.id}`;
+
+export const cryptoInventory = cryptoJson.inventory as unknown as CryptoInventory;
+export const migrationPlan = cryptoJson.plan as QuantumMigrationPlan;
+export const INVENTORY_PATH = `/api/v1/quantum/inventories/${cryptoInventory.id}`;
+/** Systems that need each other, as a plan names them. */
+export const systemCycle = cryptoJson.cycle;
 
 export const quantumStandards = standardsJson as StandardsCatalogue;
 
@@ -437,6 +446,9 @@ export function stubApi(overrides: Record<string, Handler> = {}): URL[] {
     "/api/v1/scenarios/example": scenarioExample,
     "/api/v1/quantum/standards": quantumStandards,
     "/api/v1/quantum/exposure": (url: URL) => url.searchParams.getAll("name").map(exposureOf),
+    "/api/v1/quantum/inventories": [],
+    [INVENTORY_PATH]: cryptoInventory,
+    [`${INVENTORY_PATH}/plan`]: migrationPlan,
     "/api/v1/exercises": exercises,
     [EXERCISE_PATH]: exerciseRun,
     "/api/v1/attack/releases": [attackRelease, { ...attackRelease, version: "20.1" }],

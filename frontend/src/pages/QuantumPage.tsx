@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useId } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { api } from "../api/client";
 import { Panel } from "../components/Panel";
 import { QueryState } from "../components/QueryState";
@@ -24,6 +24,11 @@ export function QuantumPage() {
         A large quantum computer would break much of today's public-key cryptography. None can do so
         today, and nobody knows when one will. This page shows what is exposed, what to move to, and
         by when.
+      </p>
+      <p className="-mt-3 mb-6">
+        <Link to="/quantum/inventories" className="text-link-underlined">
+          Plan the move of your own systems
+        </Link>
       </p>
       <div className="grid gap-6">
         <NameCheck />

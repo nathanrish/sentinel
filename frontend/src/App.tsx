@@ -9,6 +9,8 @@ import { ExercisesPage } from "./pages/ExercisesPage";
 import { ForecastPage } from "./pages/ForecastPage";
 import { GraphPage } from "./pages/GraphPage";
 import { GraphStartPage } from "./pages/GraphStartPage";
+import { InventoriesPage } from "./pages/InventoriesPage";
+import { InventoryPage } from "./pages/InventoryPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { QuantumPage } from "./pages/QuantumPage";
@@ -35,6 +37,8 @@ export function App() {
         <Route path="scenarios" element={<ScenariosPage />} />
         <Route path="exercises/:exerciseId?" element={<ExercisesPage />} />
         <Route path="quantum" element={<QuantumPage />} />
+        <Route path="quantum/inventories" element={<InventoriesPage />} />
+        <Route path="quantum/inventories/:inventoryId" element={<InventoryPage />} />
         <Route path="blog" element={<BlogPage />} />
         <Route path="blog/:slug" element={<BlogPostPage />} />
         <Route path="sources" element={<SourcesPage />} />
