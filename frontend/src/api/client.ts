@@ -63,6 +63,10 @@ export type ExperimentDetail = components["schemas"]["ExperimentDetail"];
 export type ExperimentRun = components["schemas"]["ExperimentRun"];
 export type Replay = components["schemas"]["Replay"];
 export type ForecastEvidence = components["schemas"]["ForecastEvidence"];
+export type ReadingList = components["schemas"]["ReadingList"];
+export type ReadingListDay = components["schemas"]["ReadingListDay"];
+export type ReadingListItem = components["schemas"]["ReadingListItem"];
+export type ReadingListRecord = components["schemas"]["ReadingListRecord"];
 export type ModelRegistry = components["schemas"]["ModelRegistry"];
 export type PromotionRequest = components["schemas"]["PromotionRequest"];
 export type CryptoInventory = components["schemas"]["CryptoInventory"];
@@ -268,6 +272,7 @@ export const api = {
         signal,
       }),
     ),
+  readingList: (signal: AbortSignal) => unwrap(client.GET("/api/v1/reading-list", { signal })),
   experiments: (signal: AbortSignal) => unwrap(client.GET("/api/v1/lab/experiments", { signal })),
   experiment: (id: string, signal: AbortSignal) =>
     unwrap(

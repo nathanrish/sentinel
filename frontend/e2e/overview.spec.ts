@@ -21,6 +21,7 @@ const PAGES = [
   ["/models", "Forecasting models"],
   ["/lab", "Research lab"],
   ["/replay", "Look back"],
+  ["/reading-list", "Reading list"],
   ["/blog", "Blog"],
   ["/blog/how-large-a-quantum-computer-breaks-rsa", "How large a quantum computer"],
   ["/sources", "Sources"],
