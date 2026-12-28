@@ -9,7 +9,7 @@ const { scenario, result } = scenarioExample;
 
 async function show(example: ScenarioExample = scenarioExample) {
   stubApi({ [PATH]: example });
-  renderApp("/scenarios");
+  await renderApp("/scenarios");
   return within(await screen.findByRole("region", { name: "Result" }));
 }
 

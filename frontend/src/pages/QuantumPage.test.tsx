@@ -10,7 +10,7 @@ const cards = async () =>
 describe("quantum readiness", () => {
   it("[Q2-01.3] names for each deadline whom it binds, with a link to its source", async () => {
     stubApi();
-    renderApp("/quantum");
+    await renderApp("/quantum");
     const panel = within(await screen.findByRole("region", { name: "Deadlines" }));
     const rows = panel.getAllByRole("listitem");
     expect(rows).toHaveLength(quantumStandards.deadlines.length);
@@ -28,7 +28,7 @@ describe("quantum readiness", () => {
 
   it("[Q2-01.3] tells finished standards from those in development", async () => {
     stubApi();
-    renderApp("/quantum");
+    await renderApp("/quantum");
     const panel = within(await screen.findByRole("region", { name: "Standards to move to" }));
     expect(panel.getAllByText("Final since 13 Aug 2024")).toHaveLength(3);
     expect(panel.getAllByText("Still in development")).toHaveLength(2);
@@ -40,7 +40,7 @@ describe("quantum readiness", () => {
 
   it("[Q3-01.5] says what each entered name means, and calls none safe", async () => {
     stubApi();
-    renderApp("/quantum");
+    await renderApp("/quantum");
     await cards();
     await userEvent.type(
       screen.getByRole("textbox", { name: "Names of algorithms or cipher suites" }),
@@ -60,7 +60,7 @@ describe("quantum readiness", () => {
 
   it("[Q3-01.6] shows the names of the address, and examples without any", async () => {
     stubApi();
-    renderApp("/quantum?name=MD5&name=ML-KEM-768");
+    await renderApp("/quantum?name=MD5&name=ML-KEM-768");
     expect(await cards()).toHaveLength(2);
     expect(screen.queryByText("Four examples:")).not.toBeInTheDocument();
     expect(screen.getByRole("textbox")).toHaveValue("MD5\nML-KEM-768");

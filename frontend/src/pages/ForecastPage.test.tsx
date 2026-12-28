@@ -34,7 +34,7 @@ function record(count: number) {
 describe("KEV forecast", () => {
   it("[S2-05.3] shows the interval, target, cutoff, model and what is measured", async () => {
     stubApi();
-    renderApp("/forecast");
+    await renderApp("/forecast");
     const next = within(await screen.findByRole("region", { name: "Next week" }));
     expect(next.getAllByText(/^4 to 19/)[0]).toHaveTextContent("4 to 19 additions");
     expect(next.getByText(/at least an 80% chance/)).toBeVisible();
@@ -46,7 +46,7 @@ describe("KEV forecast", () => {
 
   it("[S7-05.4] draws the distribution, and past weeks with forecasts apart", async () => {
     stubApi({ [PATH]: { ...forecastOverview, earlier: [scored] } });
-    renderApp("/forecast");
+    await renderApp("/forecast");
     const next = within(await screen.findByRole("region", { name: "Next week" }));
     expect(next.getAllByTestId("probability")).toHaveLength(forecast.distribution.length);
     await userEvent.click(
@@ -69,13 +69,13 @@ describe("KEV forecast", () => {
     [9, "only 9 scored so far"],
   ])("[S2-05.4] warns that %i scored forecasts are a small sample", async (count, warning) => {
     stubApi({ [PATH]: { ...forecastOverview, track_record: record(count) } });
-    renderApp("/forecast");
+    await renderApp("/forecast");
     expect(await screen.findByText(new RegExp(warning))).toBeVisible();
   });
 
   it("[S2-05.4] stops warning at 10 scored forecasts", async () => {
     stubApi({ [PATH]: { ...forecastOverview, track_record: record(10) } });
-    renderApp("/forecast");
+    await renderApp("/forecast");
     expect(await screen.findByText("86%")).toBeVisible();
     expect(screen.queryByText("Small sample:")).not.toBeInTheDocument();
   });
@@ -95,7 +95,7 @@ describe("KEV forecast", () => {
   it("[P5-01.2] gives the sample size of each part of the reliability chart", async () => {
     const overview = calibration({ status: "good", weeks: 26, coverage: 0.81 }, [5, 6, 1, 0, 18]);
     stubApi({ [PATH]: overview });
-    renderApp("/forecast");
+    await renderApp("/forecast");
     const panel = within(await screen.findByRole("region", { name: "Reliability" }));
     expect(panel.getAllByTestId("bin").map((bin) => bin.textContent)).toEqual([
       "0–20%5 weeks",
@@ -117,7 +117,7 @@ describe("KEV forecast", () => {
       [1, 2, 3, 6, 14],
     );
     stubApi({ [PATH]: overview });
-    renderApp("/forecast");
+    await renderApp("/forecast");
     const next = within(await screen.findByRole("region", { name: "Next week" }));
     expect(next.getByText("Less reliable than it claims:").parentElement).toHaveTextContent(
       "only 62% of the last 26 results were inside their range.",
@@ -130,7 +130,7 @@ describe("KEV forecast", () => {
     [3, [1, 1, 1], /Only 3 of the 26 weeks needed to judge the model are scored/],
   ])("[P5-01.6] does not judge the model after %i scored weeks", async (weeks, bins, text) => {
     stubApi({ [PATH]: calibration({ weeks, coverage: weeks ? 1 : null }, bins) });
-    renderApp("/forecast");
+    await renderApp("/forecast");
     const panel = within(await screen.findByRole("region", { name: "Reliability" }));
     expect(panel.getByText(text)).toBeVisible();
     expect(panel.queryAllByTestId("bin")).toHaveLength(weeks ? 5 : 0);
@@ -145,7 +145,7 @@ describe("KEV forecast", () => {
       corrections: [{ recorded_at: "2026-12-22T10:00:00Z", explanation: "A note." }],
     };
     stubApi({ [PATH]: { ...forecastOverview, earlier: [corrected, scored] } });
-    renderApp("/forecast");
+    await renderApp("/forecast");
     const table = within(await screen.findByRole("table"));
     const [, open, finished] = table.getAllByRole("row");
     expect(open).toHaveTextContent("Awaiting the result");
@@ -156,7 +156,7 @@ describe("KEV forecast", () => {
   it("says why a forecast was withheld", async () => {
     const withheld = { recorded_at: "2026-12-24T19:00:00Z", reason: "KEV is old." };
     stubApi({ [PATH]: { ...forecastOverview, next: null, withheld } });
-    renderApp("/forecast");
+    await renderApp("/forecast");
     expect(await screen.findByText(/KEV is old\./)).toBeVisible();
     expect(
       screen.getByRole("heading", { name: "No forecast for the week of 28 Dec 2026" }),

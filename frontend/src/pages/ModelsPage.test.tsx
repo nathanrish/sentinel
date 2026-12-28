@@ -37,7 +37,7 @@ const card = async (name: string) =>
 describe("forecasting models", () => {
   it("[L5-01.6] shows an analyst which model serves, and who decided it", async () => {
     stubApi({ ...as("analyst"), [PATH]: SECOND });
-    renderApp("/models");
+    await renderApp("/models");
     expect((await card("logistic/2")).getByText("Makes the next forecast")).toBeVisible();
     expect((await card("logistic/1")).queryByText("Makes the next forecast")).toBeNull();
     const history = within(screen.getByRole("region", { name: "Who decided" }));
@@ -51,14 +51,14 @@ describe("forecasting models", () => {
     ["viewer", 0],
   ])("[L5-01.6] links the models on the forecast page for a %s: %i", async (role, count) => {
     stubApi({ ...as(role), "/api/v1/forecasts/kev-weekly": forecastOverview });
-    renderApp("/forecast");
+    await renderApp("/forecast");
     await screen.findByRole("region", { name: "Next week" });
     expect(screen.queryAllByRole("link", { name: /^Models that forecast/ })).toHaveLength(count);
   });
 
   it("[L5-01.6] asks the server for nothing on behalf of a viewer", async () => {
     const requests = stubApi(as("viewer"));
-    renderApp("/models");
+    await renderApp("/models");
     expect(
       await screen.findByRole("heading", { name: "Only analysts can read the models" }),
     ).toBeVisible();
@@ -78,7 +78,7 @@ describe("forecasting models", () => {
         return { status: 201, body: after };
       },
     });
-    renderApp("/models");
+    await renderApp("/models");
     await userEvent.click((await card(name)).getByRole("button", { name: button }));
     const form = within(screen.getByRole("form"));
     await userEvent.click(form.getByRole("button", { name: "Let it serve" }));
@@ -98,7 +98,7 @@ describe("forecasting models", () => {
       [PATH]: () => answers.shift() ?? SECOND,
       [`${PATH}/promotions`]: failure(409, "logistic/2 serves by now."),
     });
-    renderApp("/models");
+    await renderApp("/models");
     const first = await card("logistic/2");
     await userEvent.click(first.getByRole("button", { name: "Let this model serve" }));
     await userEvent.type(screen.getByLabelText("Reason"), "It is better");

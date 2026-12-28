@@ -51,7 +51,7 @@ const list: ReadingList = {
 describe("reading list", () => {
   it("[O5-01.7] shows a day's CVEs in reading order, and those in KEV by now", async () => {
     stubApi({ ...as("analyst"), [PATH]: list });
-    renderApp("/reading-list");
+    await renderApp("/reading-list");
     const day = within(await screen.findByRole("region", { name: "Published on 26 Dec 2026" }));
     const items = day.getAllByRole("listitem");
     expect(day.getAllByRole("heading", { level: 3 }).map((item) => item.textContent)).toEqual([
@@ -65,7 +65,7 @@ describe("reading list", () => {
 
   it("[O5-01.7] opens another day, and says that another model made its list", async () => {
     stubApi({ ...as("analyst"), [PATH]: list });
-    renderApp("/reading-list");
+    await renderApp("/reading-list");
     await userEvent.click(await screen.findByRole("link", { name: /^24 Dec 2026/ }));
     const day = await screen.findByRole("region", { name: "Published on 24 Dec 2026" });
     expect(day).toHaveTextContent("CVE-2026-50004");
@@ -74,7 +74,7 @@ describe("reading list", () => {
 
   it("[O5-01.8] says what such lists held and missed, and gives no probability", async () => {
     stubApi({ ...as("analyst"), [PATH]: list });
-    renderApp("/reading-list");
+    await renderApp("/reading-list");
     const tested = await screen.findByRole("region", { name: "Test on past months" });
     expect(tested).toHaveTextContent("On such a list62 of 134 (46%)");
     expect(tested).toHaveTextContent("On an equally long list by EPSS41 of 134 (31%)");
@@ -86,13 +86,13 @@ describe("reading list", () => {
 
   it("[O5-01.8] says when nobody knows how good the lists are", async () => {
     stubApi({ ...as("analyst"), [PATH]: { ...list, tested: null } });
-    renderApp("/reading-list");
+    await renderApp("/reading-list");
     expect(await screen.findByText(/Nobody knows yet how good they are/)).toBeVisible();
   });
 
   it("[O5-01.9] names a day without a list and a CVE without its record", async () => {
     stubApi({ ...as("analyst"), [PATH]: list });
-    renderApp("/reading-list");
+    await renderApp("/reading-list");
     expect(
       await screen.findByText("No list for 25 Dec 2026: EPSS had not scored the day."),
     ).toBeVisible();
@@ -102,7 +102,7 @@ describe("reading list", () => {
 
   it("[O5-01.10] keeps the list from viewers, in the menu too", async () => {
     const requests = stubApi(as("viewer"));
-    renderApp("/reading-list");
+    await renderApp("/reading-list");
     expect(
       await screen.findByRole("heading", { name: "Only analysts can read this list" }),
     ).toBeVisible();
@@ -112,7 +112,7 @@ describe("reading list", () => {
 
   it("[O5-01.10] offers it to analysts in the menu", async () => {
     stubApi({ ...as("analyst"), [PATH]: list });
-    renderApp("/reading-list");
+    await renderApp("/reading-list");
     expect(await screen.findByRole("link", { name: "Reading list" })).toBeVisible();
   });
 });

@@ -9,7 +9,7 @@ const player = async () => within(await screen.findByRole("region", { name: "Pla
 describe("tabletop exercises", () => {
   it("[C4-01.3] labels an exercise a scenario with made-up numbers", async () => {
     stubApi();
-    renderApp("/exercises");
+    await renderApp("/exercises");
     await player();
     expect(screen.getByText("This is a scenario, not a forecast.")).toBeVisible();
     expect(screen.getByText(/numbers are made up and describe no real organisation/)).toBeVisible();
@@ -24,7 +24,7 @@ describe("tabletop exercises", () => {
 
   it("[C4-01.4] plays one run event by event", async () => {
     stubApi();
-    renderApp(`/exercises/${exercise.id}`);
+    await renderApp(`/exercises/${exercise.id}`);
     const play = await player();
     expect(play.getAllByTestId("event")).toHaveLength(1);
     const [first] = exercise.stages;
@@ -49,7 +49,7 @@ describe("tabletop exercises", () => {
 
   it("[C4-01.5] lists every assumption with the result at both ends of its range", async () => {
     stubApi();
-    renderApp("/exercises");
+    await renderApp("/exercises");
     await player();
     const rows = screen.getAllByTestId("assumption").map((row) => within(row));
     expect(rows).toHaveLength(exercise.assumptions.length);
@@ -67,7 +67,7 @@ describe("tabletop exercises", () => {
 
   it("[C4-01.6] keeps the course of events in the address", async () => {
     const requests = stubApi({ [EXERCISE_PATH]: { ...exerciseRun, seed: 7 } });
-    renderApp(`/exercises/${exercise.id}?course=7`);
+    await renderApp(`/exercises/${exercise.id}?course=7`);
     const play = await player();
     const seeds = () =>
       requests.filter(({ pathname }) => pathname === EXERCISE_PATH).map((url) => url.search);
@@ -79,7 +79,7 @@ describe("tabletop exercises", () => {
 
   it("ignores a course that does not exist", async () => {
     const requests = stubApi();
-    renderApp(`/exercises/${exercise.id}?course=-3`);
+    await renderApp(`/exercises/${exercise.id}?course=-3`);
     await player();
     expect(requests.find(({ pathname }) => pathname === EXERCISE_PATH)?.search).toBe("?seed=1");
   });

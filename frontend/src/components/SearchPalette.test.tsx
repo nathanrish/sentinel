@@ -11,7 +11,7 @@ const byKind = (url: URL) =>
 describe("search from anywhere", () => {
   it("[S7-04.1] lists CVEs, ATT&CK entries and pages apart", async () => {
     const requests = stubApi({ "/api/v1/attack/objects": byKind });
-    renderApp("/sources");
+    await renderApp("/sources");
     await userEvent.click(screen.getByRole("button", { name: /^Search/ }));
     await userEvent.type(screen.getByRole("combobox"), "ce");
     const cves = await screen.findByRole("group", { name: "CVEs" });
@@ -24,7 +24,7 @@ describe("search from anywhere", () => {
 
   it("[S7-04.2] opens the chosen result by keyboard and returns the focus on Escape", async () => {
     stubApi({ "/api/v1/attack/objects": byKind });
-    renderApp("/sources");
+    await renderApp("/sources");
     const button = screen.getByRole("button", { name: /^Search/ });
     button.focus();
     await userEvent.keyboard("{Control>}k{/Control}");

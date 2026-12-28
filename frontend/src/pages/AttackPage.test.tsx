@@ -19,7 +19,7 @@ const OBJECT = `/api/v1/attack/objects/technique/T1059.001`;
 describe("ATT&CK", () => {
   it.each(["/attack", PAGE])("[S5-01.3] shows version and copyright on %s", async (address) => {
     stubApi();
-    renderApp(address);
+    await renderApp(address);
     expect(await screen.findByText(/^ATT&CK for Enterprise 20\.2, released/)).toBeVisible();
     expect(
       screen.getByText(
@@ -31,7 +31,7 @@ describe("ATT&CK", () => {
 
   it("filters by kind, text and retired entries, and keeps the filters in the address", async () => {
     const requests = stubApi();
-    renderApp("/attack");
+    await renderApp("/attack");
     await userEvent.selectOptions(screen.getByLabelText("Show"), "Groups");
     await userEvent.click(screen.getByLabelText("Include retired"));
     await userEvent.type(screen.getByRole("searchbox"), "apt");
@@ -45,7 +45,7 @@ describe("ATT&CK", () => {
 
   it("[S5-01.2] keeps the chosen release while the reader follows links", async () => {
     const requests = stubApi();
-    renderApp("/attack");
+    await renderApp("/attack");
     await screen.findByRole("option", { name: "20.1" });
     await userEvent.selectOptions(screen.getByLabelText("Release"), "20.1");
     await userEvent.click(await screen.findByRole("link", { name: "T1059.001" }));
@@ -59,7 +59,7 @@ describe("ATT&CK", () => {
 
   it("[S7-03.2] shows techniques under their tactics, with counts and links", async () => {
     stubApi();
-    renderApp("/attack");
+    await renderApp("/attack");
     const matrix = within(await screen.findByRole("region", { name: "Matrix" }));
     expect(
       (await matrix.findAllByRole("heading", { level: 3 })).map((item) => item.textContent),
@@ -78,7 +78,7 @@ describe("ATT&CK", () => {
       "/api/v1/attack/objects": { ...attackPage, items: [{ ...item, revoked: true }] },
       [OBJECT]: { ...technique, revoked: true, replaced_by: technique.parent },
     });
-    renderApp("/attack");
+    await renderApp("/attack");
     expect(await screen.findByText("Revoked")).toBeVisible();
     await userEvent.click(screen.getByRole("link", { name: "T1059.001" }));
     expect(await screen.findByText(/MITRE revoked this entry\. It was replaced by/)).toBeVisible();
@@ -86,7 +86,7 @@ describe("ATT&CK", () => {
 
   it("says when nothing was collected", async () => {
     stubApi({ "/api/v1/attack/objects": { ...attackPage, release: null, items: [], total: 0 } });
-    renderApp("/attack");
+    await renderApp("/attack");
     expect(await screen.findByText("ATT&CK has not been collected yet")).toBeVisible();
   });
 });
@@ -94,7 +94,7 @@ describe("ATT&CK", () => {
 describe("ATT&CK entry", () => {
   it("[S5-02.1] shows who states a relationship and the evidence", async () => {
     const requests = stubApi();
-    renderApp(PAGE);
+    await renderApp(PAGE);
     const list = await screen.findByRole("list", { name: "Relationships" });
     const claim = within(list).getByRole("listitem");
     expect(claim).toHaveTextContent("APT28 uses PowerShell");
@@ -116,7 +116,7 @@ describe("ATT&CK entry", () => {
       [OBJECT]: { ...technique, related: [{ kind: "group", count: 60 }] },
       [`${OBJECT}/relationships`]: others,
     });
-    renderApp(PAGE);
+    await renderApp(PAGE);
     const map = within(await screen.findByRole("list", { name: "Map" }));
     expect(map.getAllByRole("link").map((link) => link.textContent)).toEqual([
       "APT28",
@@ -130,7 +130,7 @@ describe("ATT&CK entry", () => {
 
   it("[S5-02.2] claims no relationship when no source states one", async () => {
     stubApi({ [OBJECT]: { ...technique, related: [] } });
-    renderApp(PAGE);
+    await renderApp(PAGE);
     expect(
       await screen.findByText("No source states a relationship for this entry."),
     ).toBeVisible();
@@ -138,7 +138,7 @@ describe("ATT&CK entry", () => {
 
   it("turns MITRE's markup into links and code, without the citation marks", async () => {
     stubApi({ [OBJECT]: { ...technique, related: [] } });
-    renderApp(PAGE);
+    await renderApp(PAGE);
     expect(await screen.findByText("powershell.exe")).toHaveProperty("tagName", "CODE");
     expect(screen.getByRole("link", { name: "APT28" })).toHaveAttribute(
       "href",
@@ -151,14 +151,14 @@ describe("ATT&CK entry", () => {
     stubApi({
       [OBJECT]: failure(404, "SENTINEL has no ATT&CK technique T1059.001 in this release."),
     });
-    renderApp(`${PAGE}?version=${attackRelease.version}`);
+    await renderApp(`${PAGE}?version=${attackRelease.version}`);
     expect(await screen.findByRole("alert")).toHaveTextContent("in this release");
     expect(screen.getByLabelText("Release")).toBeVisible();
   });
 
-  it("shows a not-found page for an unknown kind", () => {
+  it("shows a not-found page for an unknown kind", async () => {
     stubApi();
-    renderApp("/attack/person/T1059");
+    await renderApp("/attack/person/T1059");
     expect(screen.getByRole("heading", { name: "Page not found" })).toBeVisible();
   });
 
@@ -171,7 +171,7 @@ describe("ATT&CK entry", () => {
         offset: 0,
       },
     });
-    renderApp(PAGE);
+    await renderApp(PAGE);
     const region = within(await screen.findByRole("region", { name: "Exploited CVEs" }));
     expect(await region.findByRole("link", { name: detail.cve_id })).toHaveAttribute(
       "href",
@@ -189,7 +189,7 @@ describe("ATT&CK entry", () => {
 
   it("says that no source links an exploited CVE to the technique", async () => {
     stubApi({ [`${OBJECT}/vulnerabilities`]: { items: [], total: 0, limit: 25, offset: 0 } });
-    renderApp(PAGE);
+    await renderApp(PAGE);
     expect(
       await screen.findByText(/No source that SENTINEL collects links an exploited CVE/),
     ).toBeVisible();
@@ -246,7 +246,7 @@ describe("ATT&CK entry", () => {
         [record],
       ),
     );
-    renderApp("/attack/group/G0138");
+    await renderApp("/attack/group/G0138");
     const table = within(
       await screen.findByRole("table", { name: "Names that sources use differently" }),
     );
@@ -273,7 +273,7 @@ describe("ATT&CK entry", () => {
 
   it("[G2-05.2] does not call an entry that shares a name the same group", async () => {
     stubApi(groupApi([{ name: "Andariel", claims: [byMitre] }], [record]));
-    renderApp("/attack/group/G0138");
+    await renderApp("/attack/group/G0138");
     const entries = within(await screen.findByRole("list", { name: "Entries that share a name" }));
     expect(screen.getByText("A shared name does not make them the same group.")).toBeVisible();
     const entry = within(entries.getAllByRole("listitem")[0] as HTMLElement);
@@ -291,7 +291,7 @@ describe("ATT&CK entry", () => {
 
   it("[G2-05.1] says when no source uses a name differently", async () => {
     stubApi(groupApi([{ name: "Andariel", claims: [byMitre] }], []));
-    renderApp("/attack/group/G0138");
+    await renderApp("/attack/group/G0138");
     expect(await screen.findByText(/uses one of these names for more than one/)).toBeVisible();
     expect(
       screen.queryByText("Entries of other sources that share a name"),

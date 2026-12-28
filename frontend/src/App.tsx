@@ -1,35 +1,49 @@
 import { Route, Routes } from "react-router";
 import { Layout } from "./components/Layout";
-import { AttackObjectPage } from "./pages/AttackObjectPage";
-import { AttackPage } from "./pages/AttackPage";
-import { BlogPage } from "./pages/BlogPage";
-import { BlogPostPage } from "./pages/BlogPostPage";
-import { CertificatesPage } from "./pages/CertificatesPage";
-import { EvidencePage } from "./pages/EvidencePage";
-import { ExercisesPage } from "./pages/ExercisesPage";
-import { ExperimentPage } from "./pages/ExperimentPage";
-import { ForecastPage } from "./pages/ForecastPage";
-import { GraphPage } from "./pages/GraphPage";
-import { GraphStartPage } from "./pages/GraphStartPage";
-import { InventoriesPage } from "./pages/InventoriesPage";
-import { InventoryPage } from "./pages/InventoryPage";
-import { LabPage } from "./pages/LabPage";
-import { ModelsPage } from "./pages/ModelsPage";
-import { NotFoundPage } from "./pages/NotFoundPage";
-import { OverviewPage } from "./pages/OverviewPage";
-import { QuantumPage } from "./pages/QuantumPage";
-import { ReadingListPage } from "./pages/ReadingListPage";
-import { ReplayPage } from "./pages/ReplayPage";
-import { ScenariosPage } from "./pages/ScenariosPage";
-import { SourcesPage } from "./pages/SourcesPage";
-import { VulnerabilitiesPage } from "./pages/VulnerabilitiesPage";
-import { VulnerabilityPage } from "./pages/VulnerabilityPage";
-import { WelcomePage } from "./pages/WelcomePage";
+import { PageCode } from "./components/PageCode";
+import { lazyPage } from "./lazyPage";
+
+// The build puts each of these in a file of its own.
+const AttackObjectPage = lazyPage("AttackObjectPage", () => import("./pages/AttackObjectPage"));
+const AttackPage = lazyPage("AttackPage", () => import("./pages/AttackPage"));
+const BlogPage = lazyPage("BlogPage", () => import("./pages/BlogPage"));
+const BlogPostPage = lazyPage("BlogPostPage", () => import("./pages/BlogPostPage"));
+const CertificatesPage = lazyPage("CertificatesPage", () => import("./pages/CertificatesPage"));
+const EvidencePage = lazyPage("EvidencePage", () => import("./pages/EvidencePage"));
+const ExercisesPage = lazyPage("ExercisesPage", () => import("./pages/ExercisesPage"));
+const ExperimentPage = lazyPage("ExperimentPage", () => import("./pages/ExperimentPage"));
+const ForecastPage = lazyPage("ForecastPage", () => import("./pages/ForecastPage"));
+const GraphPage = lazyPage("GraphPage", () => import("./pages/GraphPage"));
+const GraphStartPage = lazyPage("GraphStartPage", () => import("./pages/GraphStartPage"));
+const InventoriesPage = lazyPage("InventoriesPage", () => import("./pages/InventoriesPage"));
+const InventoryPage = lazyPage("InventoryPage", () => import("./pages/InventoryPage"));
+const LabPage = lazyPage("LabPage", () => import("./pages/LabPage"));
+const ModelsPage = lazyPage("ModelsPage", () => import("./pages/ModelsPage"));
+const NotFoundPage = lazyPage("NotFoundPage", () => import("./pages/NotFoundPage"));
+const OverviewPage = lazyPage("OverviewPage", () => import("./pages/OverviewPage"));
+const QuantumPage = lazyPage("QuantumPage", () => import("./pages/QuantumPage"));
+const ReadingListPage = lazyPage("ReadingListPage", () => import("./pages/ReadingListPage"));
+const ReplayPage = lazyPage("ReplayPage", () => import("./pages/ReplayPage"));
+const ScenariosPage = lazyPage("ScenariosPage", () => import("./pages/ScenariosPage"));
+const SourcesPage = lazyPage("SourcesPage", () => import("./pages/SourcesPage"));
+const VulnerabilitiesPage = lazyPage(
+  "VulnerabilitiesPage",
+  () => import("./pages/VulnerabilitiesPage"),
+);
+const VulnerabilityPage = lazyPage("VulnerabilityPage", () => import("./pages/VulnerabilityPage"));
+const WelcomePage = lazyPage("WelcomePage", () => import("./pages/WelcomePage"));
 
 export function App() {
   return (
     <Routes>
-      <Route index element={<WelcomePage />} />
+      <Route
+        index
+        element={
+          <PageCode>
+            <WelcomePage />
+          </PageCode>
+        }
+      />
       <Route element={<Layout />}>
         <Route path="command-center" element={<OverviewPage />} />
         <Route path="vulnerabilities" element={<VulnerabilitiesPage />} />
