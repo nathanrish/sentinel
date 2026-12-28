@@ -6,6 +6,7 @@ import {
   DatabaseZap,
   FileKey,
   Grid3x3,
+  ListOrdered,
   Radar,
   Scale,
   Search,
@@ -14,13 +15,15 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { isAnalyst, useSession } from "../api/session";
 import { Account } from "./Account";
 import { Logo } from "./Logo";
 import { SearchPalette } from "./SearchPalette";
 
-export const LINKS = [
+const LINKS = [
   { to: "/command-center", label: "Command center", icon: Radar },
   { to: "/vulnerabilities", label: "Vulnerabilities", icon: Crosshair },
+  { to: "/reading-list", label: "Reading list", icon: ListOrdered, forAnalysts: true },
   { to: "/attack", label: "ATT&CK", icon: Grid3x3 },
   { to: "/graph", label: "Graph", icon: Waypoints },
   { to: "/certificates", label: "Certificates", icon: FileKey },
@@ -32,7 +35,14 @@ export const LINKS = [
   { to: "/sources", label: "Sources", icon: DatabaseZap },
 ];
 
+/** The menu for whoever is signed in. */
+export function useLinks() {
+  const { data: session } = useSession();
+  return LINKS.filter(({ forAnalysts }) => !forAnalysts || isAnalyst(session));
+}
+
 export function Layout() {
+  const links = useLinks();
   const [searching, setSearching] = useState(false);
   const { pathname } = useLocation();
 
@@ -85,7 +95,7 @@ export function Layout() {
           aria-label="Main"
           className="flex gap-1 overflow-x-auto px-3 py-3 lg:mt-5 lg:flex-col lg:px-0"
         >
-          {LINKS.map(({ to, label, icon: Icon }) => (
+          {links.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}

@@ -3442,6 +3442,25 @@
         "title": "MigrationStep",
         "type": "object"
       },
+      "MissingReadingListDay": {
+        "properties": {
+          "published_on": {
+            "format": "date",
+            "title": "Published On",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "published_on",
+          "reason"
+        ],
+        "title": "MissingReadingListDay",
+        "type": "object"
+      },
       "ModelPromotion": {
         "properties": {
           "at": {
@@ -4250,6 +4269,159 @@
           "published_on"
         ],
         "title": "QuantumStandard",
+        "type": "object"
+      },
+      "ReadingList": {
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/ReadingListDay"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "live": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReadingListRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/MissingReadingListDay"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          },
+          "tested": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReadingListRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "share",
+          "model_version",
+          "tested",
+          "live",
+          "days",
+          "missing"
+        ],
+        "title": "ReadingList",
+        "type": "object"
+      },
+      "ReadingListDay": {
+        "properties": {
+          "issued_at": {
+            "format": "date-time",
+            "title": "Issued At",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReadingListItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "published": {
+            "title": "Published",
+            "type": "integer"
+          },
+          "published_on": {
+            "format": "date",
+            "title": "Published On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "published_on",
+          "model_version",
+          "issued_at",
+          "published",
+          "items"
+        ],
+        "title": "ReadingListDay",
+        "type": "object"
+      },
+      "ReadingListItem": {
+        "properties": {
+          "cve_id": {
+            "title": "Cve Id",
+            "type": "string"
+          },
+          "vulnerability": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VulnerabilitySummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "cve_id",
+          "vulnerability"
+        ],
+        "title": "ReadingListItem",
+        "type": "object"
+      },
+      "ReadingListRecord": {
+        "properties": {
+          "first_day": {
+            "format": "date",
+            "title": "First Day",
+            "type": "string"
+          },
+          "found": {
+            "title": "Found",
+            "type": "integer"
+          },
+          "found_by_epss": {
+            "title": "Found By Epss",
+            "type": "integer"
+          },
+          "last_day": {
+            "format": "date",
+            "title": "Last Day",
+            "type": "string"
+          },
+          "listed": {
+            "title": "Listed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "first_day",
+          "last_day",
+          "listed",
+          "found",
+          "found_by_epss"
+        ],
+        "title": "ReadingListRecord",
         "type": "object"
       },
       "RelatedCount": {
@@ -7765,6 +7937,72 @@
         "summary": "Get Standards",
         "tags": [
           "quantum"
+        ]
+      }
+    },
+    "/api/v1/reading-list": {
+      "get": {
+        "description": "The new CVEs of the last days that the forecasts put first. The probabilities are not shown.",
+        "operationId": "get_reading_list_api_v1_reading_list_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 30,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Reading List",
+        "tags": [
+          "forecasts"
         ]
       }
     },

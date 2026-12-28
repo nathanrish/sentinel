@@ -39,3 +39,4 @@ accepted. Later decisions are recorded here.
 | [042](042-research-agents.md) | Research agents can only write programs, within a budget | Accepted |
 | [043](043-model-registry.md) | A person promotes forecasting models, and rolls them back the same way | Accepted |
 | [044](044-replay.md) | A replay reads the record as of a moment, and evidence can be checked by anyone | Accepted |
+| [045](045-daily-reading-list.md) | Analysts see the order of new CVEs, not their probabilities | Accepted |

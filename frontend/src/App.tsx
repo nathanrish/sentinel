@@ -18,6 +18,7 @@ import { ModelsPage } from "./pages/ModelsPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { QuantumPage } from "./pages/QuantumPage";
+import { ReadingListPage } from "./pages/ReadingListPage";
 import { ReplayPage } from "./pages/ReplayPage";
 import { ScenariosPage } from "./pages/ScenariosPage";
 import { SourcesPage } from "./pages/SourcesPage";
@@ -40,6 +41,7 @@ export function App() {
         <Route path="certificates" element={<CertificatesPage />} />
         <Route path="forecast" element={<ForecastPage />} />
         <Route path="forecast/:forecastId/evidence" element={<EvidencePage />} />
+        <Route path="reading-list" element={<ReadingListPage />} />
         <Route path="replay" element={<ReplayPage />} />
         <Route path="lab" element={<LabPage />} />
         <Route path="lab/:experimentId" element={<ExperimentPage />} />

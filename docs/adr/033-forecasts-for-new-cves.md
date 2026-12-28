@@ -1,6 +1,6 @@
 # ADR-033: Forecasts for new CVEs, stored by day and not shown yet
 
-**Status:** Accepted, 27 December 2026
+**Status:** Accepted, 27 December 2026. [ADR-045](045-daily-reading-list.md) lets analysts see the order.
 
 ## Context
 A logistic regression won the [declared test](../research/kev-30-days-result.md) of which new CVEs enter KEV within 30 days.

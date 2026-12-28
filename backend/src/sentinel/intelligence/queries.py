@@ -136,6 +136,26 @@ def get_vulnerability(session: Session, cve_id: str) -> Vulnerability | None:
     return Vulnerability(kev, record) if kev or record else None
 
 
+def find_vulnerabilities(session: Session, cve_ids: Collection[str]) -> dict[str, Vulnerability]:
+    """What is known about each of these CVEs, by ID, without the long texts. An unknown one is left out."""
+    records = {
+        row.cve_id: row
+        for row in session.scalars(
+            select(CveRecordRow)
+            .where(CveRecordRow.cve_id.in_(cve_ids))
+            .options(defer(CveRecordRow.description), defer(CveRecordRow.details))
+        )
+    }
+    listed = {
+        row.cve_id: row for row in session.scalars(select(KevEntryRow).where(KevEntryRow.cve_id.in_(cve_ids)))
+    }
+    return {
+        cve_id: Vulnerability(listed.get(cve_id), records.get(cve_id))
+        for cve_id in cve_ids
+        if cve_id in listed or cve_id in records
+    }
+
+
 def get_nvd_analysis(session: Session, cve_id: str) -> NvdAnalysis | None:
     block = session.get(NvdBlockRow, cve_id[:-3])
     entry = block.entries.get(cve_id[-3:]) if block else None

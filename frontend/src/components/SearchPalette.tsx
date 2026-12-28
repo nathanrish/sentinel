@@ -4,7 +4,7 @@ import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { type AttackKind, api } from "../api/client";
 import { attackPath, KIND_LABELS } from "../attack";
-import { LINKS } from "./Layout";
+import { useLinks } from "./Layout";
 
 const DELAY_MS = 200;
 const SHOWN = 5;
@@ -52,6 +52,7 @@ async function findAttack(search: string, signal: AbortSignal): Promise<Result[]
 
 /** One search over CVEs, ATT&CK and pages. */
 export function SearchPalette({ onClose }: { onClose: () => void }) {
+  const links = useLinks();
   const [text, setText] = useState("");
   const [chosen, setChosen] = useState(0);
   const input = useRef<HTMLInputElement>(null);
@@ -85,9 +86,9 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
     };
   }, []);
 
-  const pages: Result[] = LINKS.filter(({ label }) =>
-    label.toLowerCase().includes(text.trim().toLowerCase()),
-  ).map(({ to, label }) => ({ to, title: label, detail: "Page" }));
+  const pages: Result[] = links
+    .filter(({ label }) => label.toLowerCase().includes(text.trim().toLowerCase()))
+    .map(({ to, label }) => ({ to, title: label, detail: "Page" }));
   const groups = [
     { name: "CVEs", results: enabled ? (cves.data ?? []) : [] },
     { name: "ATT&CK", results: enabled ? (attack.data ?? []) : [] },

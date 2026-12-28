@@ -21,7 +21,7 @@ them was right up to 2%.
 
 ## What it means
 - **Few warnings and useful ones exclude each other here.** Four a week would be right once in three months and miss 96% of the listings.
-- The forecasts are better at **ordering a reading list** than at raising an alarm: the 5% ranked highest hold 36% of the later
+- The forecasts are better at [**ordering a reading list**](kev-reading-list-result.md) than at raising an alarm: the 5% ranked highest hold 36% of the later
   listings, against 20% for raw EPSS. Fewer than 1 in 100 of those CVEs is listed.
 - Better warnings need a signal that this model lacks, such as reports of exploitation from others than CISA.
 

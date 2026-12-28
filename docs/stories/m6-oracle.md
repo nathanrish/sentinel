@@ -56,3 +56,21 @@ As a researcher, I want to replay a past date, so that I can prove a forecast wa
 | O4-01.6 | ui | Given a past moment, when it is replayed, then a forecast without a result by then says so and no later result is shown |
 | O4-01.7 | ui | Given a replay, when it is shown, then it says which sources it cannot show as they were |
 | O4-01.8 | ui | Given evidence that differs, is lost or comes from an earlier model, when it is shown, then the page says which |
+
+### O5-01 Daily reading list
+**Status:** Done
+
+As an analyst, I want the new CVEs of each day in the order in which they deserve my time, so that I read the likely ones first.
+
+| Case | Level | Given, when, then |
+| --- | --- | --- |
+| O5-01.1 | integration | Given a day's forecasts, when its list is made, then it holds the 5% with the highest ones, the highest first |
+| O5-01.2 | integration | Given a stranger or a viewer, when they ask for the list, then it is refused |
+| O5-01.3 | integration | Given a list, when shown, then what such lists found in the past stands beside it, and no probability does |
+| O5-01.4 | integration | Given days whose day 30 has passed, when the list is shown, then it says how many listed CVEs its own lists and EPSS held |
+| O5-01.5 | integration | Given a day without a forecast, when the list is shown, then the day is named with the reason |
+| O5-01.6 | unit | Given past forecasts, when the lists are tested, then the rule of the application is used, and EPSS gets lists of the same length |
+| O5-01.7 | ui | Given an analyst, when they open the list, then each day shows its CVEs in reading order, and those that KEV holds by now say so |
+| O5-01.8 | ui | Given the list, when it is shown, then how many later listings such lists held and missed stands above it, and no probability is on the page |
+| O5-01.9 | ui | Given a day without a list or a CVE without its record yet, when the page is shown, then it says so |
+| O5-01.10 | ui | Given a stranger or a viewer, when they open the page, then they learn who may read it, and the menu does not offer it |
