@@ -33,7 +33,7 @@ As a security team, I want few and useful alerts, so that they are acted on.
 | O3-01.2 | integration | Given a stale source or degraded model, when a threshold is crossed, then the alert says so or is held back |
 
 ### O4-01 Timeline replay
-**Status:** Planned
+**Status:** Done
 
 As a researcher, I want to replay a past date, so that I can prove a forecast was made in advance.
 
@@ -41,3 +41,9 @@ As a researcher, I want to replay a past date, so that I can prove a forecast wa
 | --- | --- | --- |
 | O4-01.1 | integration | Given a past date, when replayed, then only data retrieved by then is shown |
 | O4-01.2 | e2e | Given a scored forecast, when replayed, then the evidence it used can be opened |
+| O4-01.3 | integration | Given a forecast, when its evidence is asked for, then the kept file gives the same counts and the same forecast again |
+| O4-01.4 | integration | Given a forecast, when its evidence is downloaded, then the bytes have the recorded SHA-256 |
+| O4-01.5 | integration | Given a kept file that was changed or lost, when the evidence is asked for, then SENTINEL says so |
+| O4-01.6 | ui | Given a past moment, when it is replayed, then a forecast without a result by then says so and no later result is shown |
+| O4-01.7 | ui | Given a replay, when it is shown, then it says which sources it cannot show as they were |
+| O4-01.8 | ui | Given evidence that differs, is lost or comes from an earlier model, when it is shown, then the page says which |

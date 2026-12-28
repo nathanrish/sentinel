@@ -561,3 +561,4 @@ As a visitor, I want to see what SENTINEL is and how it works, so that I know wh
 | S7-06.4 | ui | Given moving pictures, when the visitor pauses them, then they stop, and with reduced motion they never start |
 | S7-06.5 | ui | Given an address of the command center from before, when it opens, then its filters still apply |
 | S7-06.6 | e2e | Given a visitor, when they scroll to the end and follow the link, then the command center opens |
+| S7-06.7 | ui | Given the front page, when a visitor looks for more to read, then it links to the blog |

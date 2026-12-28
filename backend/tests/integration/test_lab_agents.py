@@ -52,9 +52,10 @@ def work(
 
 @pytest.mark.case("L3-01.4")
 def test_an_agent_learns_from_its_results(laboratory: Laboratory, session_factory: SessionFactory) -> None:
-    model = Scripted([block(WEAK), "I need no program.", block(GOOD)])
+    model = Scripted([block(WEAK), "I need no program.", block(f"# Shares by signal\n{GOOD}")])
     report = work(model, laboratory, Budget(tokens=1_000_000, tries=3))
     assert [item.runs[0].verdict for item in report.experiments] == [Verdict.NOT_BETTER, Verdict.ACCEPTED]
+    assert [item.title for item in report.experiments] == ["Without a title, by scripted", "Shares by signal"]
     assert (report.stopped, report.tokens, report.unusable_answers) == (Stop.TRIES_USED, 3000, 1)
     assert "Result: not_better" in model.asked[1][-1].text
     assert "exactly one" in model.asked[2][-1].text

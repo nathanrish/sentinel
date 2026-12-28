@@ -70,6 +70,7 @@ def add_commands(parser: argparse.ArgumentParser) -> None:
     submit.add_argument("program", type=Path, help="a Python file that runs alone")
     submit.add_argument("protocol", type=Path, help="the declaration, as JSON")
     submit.add_argument("--author", required=True)
+    submit.add_argument("--title", required=True, help="a few words for the candidate")
     agent = commands.add_parser("agent", help="let a language model propose candidates within a budget")
     agent.add_argument("protocol", type=Path, help="the declaration, as JSON")
     agent.add_argument("--model", required=True, help="its name at the server")
@@ -108,6 +109,7 @@ def run_command(options: argparse.Namespace, settings: Settings | None = None) -
         if options.lab_command == "agent":
             return _let_agent_work(options, settings, laboratory, challenge, protocol)
         candidate = Candidate(
+            options.title,
             Author(name=options.author, kind=AuthorKind.PERSON),
             protocol,
             options.program.read_text(encoding="utf-8"),

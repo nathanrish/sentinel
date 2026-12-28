@@ -13,6 +13,7 @@ from sentinel.lab.sandbox import Sandbox
 from sentinel.platform.db import SessionFactory
 
 NOW = datetime(2026, 12, 27, 12, tzinfo=UTC)
+TITLE = "Shares by signal"
 AGENT = Author(name="proposer/1", kind=AuthorKind.AGENT, knows_until=date(2025, 6, 30))
 
 
@@ -22,7 +23,7 @@ def laboratory(sandbox: Sandbox, session_factory: SessionFactory) -> Laboratory:
 
 
 def candidate(program: str, **changes: Any) -> Candidate:
-    return Candidate(AGENT, Protocol.model_validate(protocol(**changes)), program)
+    return Candidate(TITLE, AGENT, Protocol.model_validate(protocol(**changes)), program)
 
 
 @pytest.mark.case("L2-01.3")
@@ -107,11 +108,15 @@ open("test.csv", "w")
 
 
 @pytest.mark.case("L2-01.1")
+@pytest.mark.case("L6-01.6")
 def test_an_unusable_submission_leaves_no_record(
     laboratory: Laboratory, session_factory: SessionFactory
 ) -> None:
     with pytest.raises(ExperimentError, match="characters"):
         laboratory.submit(candidate(" "), challenge(), NOW)
+    for title in (" ", "x" * 81):
+        with pytest.raises(ExperimentError, match="title"):
+            laboratory.submit(Candidate(title, AGENT, PROTOCOL, GOOD), challenge(), NOW)
     with pytest.raises(ChallengeError, match="not among the inputs"):
         laboratory.submit(candidate(GOOD, baseline={"kind": "input", "name": "epss"}), challenge(), NOW)
     with session_factory() as session:
@@ -120,7 +125,7 @@ def test_an_unusable_submission_leaves_no_record(
 
 @pytest.mark.case("L2-01.2")
 def test_a_record_cannot_be_edited(laboratory: Laboratory, session_factory: SessionFactory) -> None:
-    laboratory.submit(Candidate(AGENT, PROTOCOL, WEAK), challenge(), NOW)
+    laboratory.submit(Candidate(TITLE, AGENT, PROTOCOL, WEAK), challenge(), NOW)
     for change in (
         "UPDATE experiment_runs SET verdict = 'accepted'",
         "DELETE FROM experiment_runs",

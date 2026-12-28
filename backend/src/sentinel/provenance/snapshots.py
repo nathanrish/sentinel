@@ -12,6 +12,7 @@ from typing import Protocol
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
+from sentinel.platform.config import Settings
 from sentinel.platform.db import SessionFactory
 from sentinel.provenance.models import Snapshot
 
@@ -93,3 +94,9 @@ class DatabaseSnapshotStore:
         if compressed is None:
             raise FileNotFoundError(digest)
         return _unpack(compressed, digest)
+
+
+def build_snapshot_store(settings: Settings, sessions: SessionFactory) -> SnapshotStore:
+    if settings.snapshot_store == "database":
+        return DatabaseSnapshotStore(sessions)
+    return FileSnapshotStore(settings.snapshot_dir)

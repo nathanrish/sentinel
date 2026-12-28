@@ -2,7 +2,8 @@
 
 import hashlib
 import uuid
-from collections.abc import Sequence
+from collections import defaultdict
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from typing import Any
@@ -17,6 +18,7 @@ from sentinel.lab.sandbox import Limits, Run
 from sentinel.platform.db import Base, SessionFactory
 
 MAX_PROGRAM_CHARACTERS = 200_000
+MAX_TITLE_CHARACTERS = 80
 _KEPT_ERRORS = 10_000
 
 
@@ -29,10 +31,13 @@ class ExperimentRow(Base):
     __table_args__ = (
         CheckConstraint("attempt >= 1", name="attempt"),
         CheckConstraint("program ~ '\\S'", name="program"),
+        CheckConstraint("title ~ '\\S'", name="title"),
         UniqueConstraint("outcomes_sha256", "attempt"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    # What the author calls the candidate.
+    title: Mapped[str]
     author: Mapped[dict[str, Any]] = mapped_column(JSONB)
     protocol: Mapped[dict[str, Any]] = mapped_column(JSONB)
     program: Mapped[str]
@@ -78,6 +83,7 @@ class Recorded:
 @dataclass(frozen=True, slots=True)
 class Experiment:
     id: uuid.UUID
+    title: str
     author: Author
     protocol: Protocol
     program: str
@@ -89,9 +95,16 @@ class Experiment:
     at: datetime
     runs: tuple[Recorded, ...]
 
+    @property
+    def comparison_key(self) -> str:
+        """The same for experiments whose scores can be compared: one metric, on the same outcomes."""
+        return hashlib.sha256(f"{self.protocol.metric} {self.hashes.outcomes}".encode()).hexdigest()
+
 
 @dataclass(frozen=True, slots=True)
 class Candidate:
+    # A few words that tell it from other candidates.
+    title: str
     author: Author
     protocol: Protocol
     program: str
@@ -111,6 +124,8 @@ class Laboratory:
     def submit(self, candidate: Candidate, challenge: Challenge, now: datetime) -> Experiment:
         if not candidate.program.strip() or len(candidate.program) > MAX_PROGRAM_CHARACTERS:
             raise ExperimentError(f"A program needs 1 to {MAX_PROGRAM_CHARACTERS} characters.")
+        if not 0 < len(candidate.title.strip()) <= MAX_TITLE_CHARACTERS:
+            raise ExperimentError(f"A title needs 1 to {MAX_TITLE_CHARACTERS} characters.")
         # Before anything is recorded, because it says nothing about the candidate.
         for given in challenge.rounds():
             baseline_forecasts(given, candidate.protocol, given.test)
@@ -125,6 +140,7 @@ class Laboratory:
             session.add(
                 ExperimentRow(
                     id=experiment_id,
+                    title=candidate.title.strip(),
                     author=candidate.author.model_dump(mode="json"),
                     protocol=candidate.protocol.model_dump(mode="json"),
                     program=candidate.program,
@@ -185,15 +201,17 @@ class Laboratory:
         return experiment
 
 
-def list_all(session: Session) -> Sequence[Experiment]:
-    """Every experiment, newest first, also those that were rejected or never finished."""
-    rows = session.scalars(select(ExperimentRow).order_by(ExperimentRow.at.desc(), ExperimentRow.id))
-    return [_experiment(session, row) for row in rows]
+def list_all(session: Session, limit: int | None = None) -> Sequence[Experiment]:
+    """The newest experiments, or every one, also those that were rejected or never finished."""
+    newest = select(ExperimentRow).order_by(ExperimentRow.at.desc(), ExperimentRow.id).limit(limit)
+    rows = session.scalars(newest).all()
+    runs = _runs(session, [row.id for row in rows])
+    return [_experiment(row, runs[row.id]) for row in rows]
 
 
 def find(session: Session, experiment_id: uuid.UUID) -> Experiment | None:
     row = session.get(ExperimentRow, experiment_id)
-    return _experiment(session, row) if row else None
+    return _experiment(row, _runs(session, [row.id])[row.id]) if row else None
 
 
 def _kept(run: Run) -> dict[str, Any]:
@@ -206,14 +224,23 @@ def _kept(run: Run) -> dict[str, Any]:
     }
 
 
-def _experiment(session: Session, row: ExperimentRow) -> Experiment:
-    runs = session.scalars(
+def _runs(
+    session: Session, experiment_ids: Sequence[uuid.UUID]
+) -> Mapping[uuid.UUID, list[ExperimentRunRow]]:
+    found = defaultdict(list)
+    for run in session.scalars(
         select(ExperimentRunRow)
-        .where(ExperimentRunRow.experiment_id == row.id)
+        .where(ExperimentRunRow.experiment_id.in_(experiment_ids))
         .order_by(ExperimentRunRow.number)
-    )
+    ):
+        found[run.experiment_id].append(run)
+    return found
+
+
+def _experiment(row: ExperimentRow, runs: Sequence[ExperimentRunRow]) -> Experiment:
     return Experiment(
         id=row.id,
+        title=row.title,
         author=Author.model_validate(row.author),
         protocol=Protocol.model_validate(row.protocol),
         program=row.program,

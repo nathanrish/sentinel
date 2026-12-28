@@ -25,7 +25,7 @@ This is a check of the lab and no new finding about KEV: the test months were al
 ```bash
 make lab-image
 cd backend
-uv run sentinel-research lab submit src/sentinel/research/candidates/logistic.py \
+uv run sentinel-research lab submit --title "Logistic regression" src/sentinel/research/candidates/logistic.py \
   ../docs/research/lab/kev-30-days.json kev30.csv.gz --first 2025-07-01 --last 2026-11-24 --author "your name"
 ```
 The dataset comes from `sentinel-research download` and `build`. `SENTINEL_DATABASE_URL` names the database for the record.

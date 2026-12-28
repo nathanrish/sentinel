@@ -1,21 +1,28 @@
 import type { ReactNode } from "react";
 import { SIGN_IN_ADDRESS } from "../api/client";
-import { useSession } from "../api/session";
-import { QueryState } from "../components/QueryState";
+import { isAnalyst, useSession } from "../api/session";
+import { QueryState } from "./QueryState";
 
-/** Shows its content to analysts, and tells everyone else why they do not see it. */
-export function AnalystsOnly({ children }: { children: ReactNode }) {
+interface Props {
+  title: string;
+  /** Why not everyone may see it. */
+  reason: string;
+  children: ReactNode;
+}
+
+/** Shows its content to analysts and administrators, and tells everyone else why they do not see it. */
+export function AnalystsOnly({ title, reason, children }: Props) {
   const session = useSession();
   return (
     <QueryState query={session} loadingLabel="Checking who is signed in…">
       {({ member, sign_in }) =>
-        member && member.role !== "viewer" ? (
+        isAnalyst({ member, sign_in }) ? (
           children
         ) : (
           <div className="panel max-w-prose p-6">
-            <h2 className="text-lg font-semibold">Only analysts can read inventories</h2>
+            <h2 className="text-lg font-semibold">{title}</h2>
             <p className="mt-2">
-              An inventory shows where an organisation is weak, so it is not public.
+              {reason}
               {member &&
                 " You are signed in as a viewer. An administrator can make you an analyst."}
               {!member && !sign_in && " This server has no sign-in."}

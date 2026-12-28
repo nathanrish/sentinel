@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from sqlalchemy import Select, func, select
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from sentinel.provenance.domain import AlertCondition, RunStatus, alert_condition, freshness
@@ -85,6 +86,19 @@ def _latest_run(session: Session, source_id: str, statuses: tuple[RunStatus, ...
         .order_by(SourceRun.started_at.desc())
         .limit(1)
     )
+
+
+def successful_runs_as_of(session: Session, moment: datetime) -> list[tuple[Source, SourceRun]]:
+    """The newest successful collection of each source that had ended by then."""
+    latest = (
+        select(SourceRun)
+        .where(SourceRun.status == RunStatus.SUCCEEDED, SourceRun.finished_at <= moment)
+        .ext(distinct_on(SourceRun.source_id))
+        .order_by(SourceRun.source_id, SourceRun.started_at.desc())
+    )
+    runs = {run.source_id: run for run in session.scalars(latest)}
+    sources = session.scalars(select(Source).where(Source.id.in_(runs)).order_by(Source.name))
+    return [(source, runs[source.id]) for source in sources]
 
 
 def source_exists(session: Session, source_id: str) -> bool:

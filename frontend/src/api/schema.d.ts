@@ -275,6 +275,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/forecasts/{forecast_id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Forecast Evidence
+         * @description The file that a forecast was made from, and whether it still gives the same forecast.
+         */
+        get: operations["get_forecast_evidence_api_v1_forecasts__forecast_id__evidence_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/forecasts/{forecast_id}/evidence/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Forecast Evidence
+         * @description The file itself, byte for byte as it was fetched.
+         */
+        get: operations["download_forecast_evidence_api_v1_forecasts__forecast_id__evidence_file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/graph/reviews": {
         parameters: {
             query?: never;
@@ -327,6 +367,43 @@ export interface paths {
          * @description Say that the process is running. Does not use the database.
          */
         get: operations["get_health_api_v1_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lab/experiments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Experiments
+         * @description The newest experiments first, with the rejected and unfinished ones.
+         */
+        get: operations["list_experiments_api_v1_lab_experiments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lab/experiments/{experiment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Experiment */
+        get: operations["get_experiment_api_v1_lab_experiments__experiment_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -511,6 +588,26 @@ export interface paths {
          * @description Say whether the database is reachable and migrated.
          */
         get: operations["get_ready_api_v1_ready_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/replay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Replay
+         * @description Everything here was known to SENTINEL at the given moment, and nothing from later.
+         */
+        get: operations["get_replay_api_v1_replay_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1166,6 +1263,11 @@ export interface components {
             tactics: string[];
         };
         /**
+         * AuthorKind
+         * @enum {string}
+         */
+        AuthorKind: "person" | "agent";
+        /**
          * Authorisation
          * @description Who allowed the inventory of this system, and when.
          */
@@ -1181,6 +1283,17 @@ export interface components {
             scope: string;
             /** Valid Until */
             valid_until?: string | null;
+        };
+        /**
+         * BaseRate
+         * @description How often the outcome followed in the training cases.
+         */
+        BaseRate: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "base_rate";
         };
         /**
          * Calibration
@@ -1576,6 +1689,96 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** ExperimentAuthor */
+        ExperimentAuthor: {
+            kind: components["schemas"]["AuthorKind"];
+            /** Knows Until */
+            knows_until: string | null;
+            /** Name */
+            name: string;
+        };
+        /** ExperimentDetail */
+        ExperimentDetail: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Attempt */
+            attempt: number;
+            author: components["schemas"]["ExperimentAuthor"];
+            /** Challenge */
+            challenge: string;
+            /** Comparison Key */
+            comparison_key: string;
+            /** Foreknowledge */
+            foreknowledge: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Metric */
+            metric: string;
+            /** Program */
+            program: string;
+            protocol: components["schemas"]["Protocol"];
+            /** Question */
+            question: string;
+            /** Runs */
+            runs: components["schemas"]["ExperimentRun"][];
+            /** Title */
+            title: string;
+        };
+        /** ExperimentRun */
+        ExperimentRun: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Metrics */
+            metrics: {
+                [key: string]: number;
+            };
+            /** Number */
+            number: number;
+            /** Reason */
+            reason: string;
+            /** Reproduced */
+            reproduced: boolean | null;
+            verdict: components["schemas"]["sentinel__lab__evaluation__Verdict"];
+        };
+        /** ExperimentSummary */
+        ExperimentSummary: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Attempt */
+            attempt: number;
+            author: components["schemas"]["ExperimentAuthor"];
+            /** Challenge */
+            challenge: string;
+            /** Comparison Key */
+            comparison_key: string;
+            /** Foreknowledge */
+            foreknowledge: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Metric */
+            metric: string;
+            /** Question */
+            question: string;
+            /** Runs */
+            runs: components["schemas"]["ExperimentRun"][];
+            /** Title */
+            title: string;
+        };
         /**
          * ExploitedCve
          * @description An entry that CISA lists, with the separate signals of other sources.
@@ -1641,6 +1844,16 @@ export interface components {
          * @enum {string}
          */
         Exposure: "vulnerable" | "hybrid" | "resistant" | "unstandardised" | "symmetric" | "weak_today" | "unknown";
+        /**
+         * FailureCriterion
+         * @description The candidate fails unless the whole interval of its gain over the baseline lies above the minimum.
+         */
+        FailureCriterion: {
+            /** Confidence */
+            confidence: number;
+            /** Minimum Gain */
+            minimum_gain: number;
+        };
         /** Forecast */
         Forecast: {
             /** Corrections */
@@ -1683,6 +1896,27 @@ export interface components {
              * Format: date
              */
             week_start: string;
+        };
+        /** ForecastEvidence */
+        ForecastEvidence: {
+            /** Licence */
+            licence: string;
+            /** Retrieved At */
+            retrieved_at: string | null;
+            /** Same Data */
+            same_data: boolean;
+            /** Same Forecast */
+            same_forecast: boolean | null;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Snapshot Sha256 */
+            snapshot_sha256: string;
+            /** Source Name */
+            source_name: string;
+            /** Source Url */
+            source_url: string;
+            /** Source Version */
+            source_version: string | null;
         };
         /** ForecastOverview */
         ForecastOverview: {
@@ -1808,6 +2042,19 @@ export interface components {
              */
             status: "ok";
         };
+        /**
+         * InputValue
+         * @description An input that is a probability itself, such as an EPSS score.
+         */
+        InputValue: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "input";
+            /** Name */
+            name: string;
+        };
         /** Inventory */
         Inventory: {
             /** Assets */
@@ -1900,6 +2147,19 @@ export interface components {
             ransomware_use: "known" | "unknown";
             /** Vendor */
             vendor: string;
+        };
+        /** KnownSource */
+        KnownSource: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Retrieved At */
+            retrieved_at: string | null;
+            /** Snapshot Sha256 */
+            snapshot_sha256: string | null;
+            /** Source Version */
+            source_version: string | null;
         };
         /** LandscapeWeek */
         LandscapeWeek: {
@@ -1996,6 +2256,11 @@ export interface components {
          * @enum {string}
          */
         MergeMethod: "spelling" | "review";
+        /**
+         * Metric
+         * @enum {string}
+         */
+        Metric: "log_loss" | "brier";
         /** MigrationStep */
         MigrationStep: {
             /** After */
@@ -2225,6 +2490,22 @@ export interface components {
             replaces: string;
         };
         /**
+         * Protocol
+         * @description Fixed before the first run.
+         */
+        Protocol: {
+            /** Baseline */
+            baseline: components["schemas"]["BaseRate"] | components["schemas"]["InputValue"];
+            failure_criterion: components["schemas"]["FailureCriterion"];
+            metric: components["schemas"]["Metric"];
+            /** Question */
+            question: string;
+            /** Seed */
+            seed: number;
+            /** Tolerance */
+            tolerance: number;
+        };
+        /**
          * Purpose
          * @enum {string}
          */
@@ -2293,6 +2574,24 @@ export interface components {
          * @enum {string}
          */
         Relation: "affects" | "exploitation_technique" | "primary_impact" | "secondary_impact" | "uses" | "mitigates" | "attributed-to" | "made_by";
+        /** Replay */
+        Replay: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Forecasts */
+            forecasts: components["schemas"]["Forecast"][];
+            /** Kev Entries */
+            kev_entries: number;
+            /** Kev Weeks */
+            kev_weeks: components["schemas"]["WeeklyCount"][];
+            /** Sources */
+            sources: components["schemas"]["KnownSource"][];
+            /** Withheld */
+            withheld: components["schemas"]["WithheldWeek"][];
+        };
         /**
          * Role
          * @description Each role may do all that the ones before it may.
@@ -2710,6 +3009,16 @@ export interface components {
             /** Provider */
             provider: string;
         };
+        /** WeeklyCount */
+        WeeklyCount: {
+            /** Count */
+            count: number;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+        };
         /** Withheld */
         Withheld: {
             /** Reason */
@@ -2719,6 +3028,23 @@ export interface components {
              * Format: date-time
              */
             recorded_at: string;
+        };
+        /** WithheldWeek */
+        WithheldWeek: {
+            /** Model Version */
+            model_version: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
         };
         /**
          * YearMargin
@@ -2742,6 +3068,11 @@ export interface components {
          * @enum {string}
          */
         sentinel__intelligence__link_reviews__Verdict: "supported" | "disputed" | "withdrawn";
+        /**
+         * Verdict
+         * @enum {string}
+         */
+        sentinel__lab__evaluation__Verdict: "accepted" | "not_better" | "leakage" | "broken";
         /**
          * Verdict
          * @enum {string}
@@ -3304,6 +3635,104 @@ export interface operations {
             };
         };
     };
+    get_forecast_evidence_api_v1_forecasts__forecast_id__evidence_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                forecast_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForecastEvidence"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_forecast_evidence_api_v1_forecasts__forecast_id__evidence_file_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                forecast_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     review_link_api_v1_graph_reviews_post: {
         parameters: {
             query?: never;
@@ -3426,6 +3855,113 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    list_experiments_api_v1_lab_experiments_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentSummary"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_experiment_api_v1_lab_experiments__experiment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                experiment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -3834,6 +4370,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_replay_api_v1_replay_get: {
+        parameters: {
+            query: {
+                at: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Replay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

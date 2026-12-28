@@ -109,6 +109,12 @@ function Welcome() {
               <span className="max-sm:sr-only">{paused ? "Play motion" : "Pause motion"}</span>
             </button>
           )}
+          <Link
+            to="/blog"
+            className="text-muted underline-offset-4 hover:text-ink hover:underline max-sm:hidden"
+          >
+            Blog
+          </Link>
           <a
             href={REPOSITORY}
             className="text-muted underline-offset-4 hover:text-ink hover:underline max-sm:hidden"
@@ -367,8 +373,11 @@ function Enter() {
       <p className="mt-4 max-w-[34rem] text-lg text-muted">
         SENTINEL is free, open source and for defensive use only. You need no account to read it.
       </p>
-      <div className="mt-8">
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
         <EnterLink />
+        <Link to="/blog" className="text-link underline-offset-4 hover:underline">
+          Read the research blog
+        </Link>
       </div>
     </section>
   );

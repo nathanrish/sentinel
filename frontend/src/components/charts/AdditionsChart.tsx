@@ -13,6 +13,8 @@ interface Props {
   /** Weekly forecasts, drawn apart from what was observed. */
   forecasts?: Forecast[];
   height?: number;
+  /** Whether the counts are split by known ransomware use. */
+  split?: boolean;
 }
 
 export function niceCeiling(value: number): number {
@@ -21,7 +23,13 @@ export function niceCeiling(value: number): number {
 }
 
 /** Additions to KEV by week or month, and the range of each forecast. */
-export function AdditionsChart({ bins, monthly, forecasts = [], height = 230 }: Props) {
+export function AdditionsChart({
+  bins,
+  monthly,
+  forecasts = [],
+  height = 230,
+  split = true,
+}: Props) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hovered, setHovered] = useState<number>();
   const byWeek = new Map(forecasts.map((forecast) => [forecast.week_start, forecast]));
@@ -132,9 +140,11 @@ export function AdditionsChart({ bins, monthly, forecasts = [], height = 230 }: 
           {current.bin && (
             <>
               <strong className="block">{current.bin.known + current.bin.unknown} added</strong>
-              <span className="block text-muted">
-                {current.bin.known} with known ransomware use
-              </span>
+              {split && (
+                <span className="block text-muted">
+                  {current.bin.known} with known ransomware use
+                </span>
+              )}
             </>
           )}
           {current.forecast && (
@@ -181,11 +191,16 @@ function Range({ forecast, x, width, y }: RangeProps) {
   );
 }
 
-export function AdditionsLegend({ withForecast }: { withForecast: boolean }) {
+interface LegendProps {
+  withForecast: boolean;
+  split?: boolean;
+}
+
+export function AdditionsLegend({ withForecast, split = true }: LegendProps) {
   return (
     <ul className="mb-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
-      <Key className="bg-exploited">Known ransomware use</Key>
-      <Key className="bg-exploited/50">No known ransomware use</Key>
+      <Key className="bg-exploited">{split ? "Known ransomware use" : "Added to KEV"}</Key>
+      {split && <Key className="bg-exploited/50">No known ransomware use</Key>}
       {withForecast && (
         <Key className="border border-forecast bg-forecast/20">
           Forecast range and expected value

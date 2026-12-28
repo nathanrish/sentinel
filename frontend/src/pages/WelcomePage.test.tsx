@@ -93,6 +93,13 @@ describe("front page", () => {
     expect(field).toHaveAttribute("data-still", "true");
   });
 
+  it("[S7-06.7] leads to the blog", async () => {
+    stubApi();
+    renderApp("/");
+    await userEvent.click(screen.getByRole("link", { name: "Read the research blog" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Blog" })).toBeVisible();
+  });
+
   it("[S7-06.5] sends an old address of the command center on with its filters", async () => {
     stubApi();
     renderApp("/?period=90d&vendor=Globex");

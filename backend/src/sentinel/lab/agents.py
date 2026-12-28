@@ -9,7 +9,13 @@ from datetime import date, datetime
 from enum import StrEnum
 
 from sentinel.lab.domain import Author, AuthorKind, Challenge, Protocol
-from sentinel.lab.experiments import MAX_PROGRAM_CHARACTERS, Candidate, Experiment, Laboratory
+from sentinel.lab.experiments import (
+    MAX_PROGRAM_CHARACTERS,
+    MAX_TITLE_CHARACTERS,
+    Candidate,
+    Experiment,
+    Laboratory,
+)
 from sentinel.lab.providers import LanguageModel, Message, ProviderError
 
 logger = logging.getLogger(__name__)
@@ -17,11 +23,13 @@ logger = logging.getLogger(__name__)
 _EXAMPLE_ROWS = 5
 _MAX_NOTE_CHARACTERS = 4000
 _MAX_REASON_CHARACTERS = 1500
+# The first line of a program, if it is a comment.
+_TITLE = re.compile(r"#[ \t]*(\S.*)")
 _PROGRAM = re.compile(r"```(?:python|py)?[ \t]*\n(.*?)```", re.DOTALL)
 
 _TASK = """\
 You write Python programs that forecast whether an event follows. Answer with one complete program in
-a single ```python block.
+a single ```python block. Its first line is a comment that names your idea in a few words.
 
 The program runs alone, without network, in a directory with two files:
 - train.csv: the columns row, the inputs, and outcome (0 or 1)
@@ -122,7 +130,7 @@ class Agent:
         if len(found) != 1 or not found[0].strip() or len(found[0]) > MAX_PROGRAM_CHARACTERS:
             report.unusable_answers += 1
             return "Your answer must hold exactly one ```python block with the whole program."
-        proposed = Candidate(declared.author, declared.protocol, found[0])
+        proposed = Candidate(_title(found[0], declared.author), declared.author, declared.protocol, found[0])
         experiment = self.laboratory.submit(proposed, declared.challenge, now)
         report.experiments.append(experiment)
         result = experiment.runs[0]
@@ -131,6 +139,11 @@ class Agent:
             f"Result: {result.verdict}. {scores}\n{result.reason[-_MAX_REASON_CHARACTERS:]}\n"
             "Write a better program, or a different idea."
         )
+
+
+def _title(program: str, author: Author) -> str:
+    named = _TITLE.match(program.lstrip())
+    return (named[1] if named else f"Without a title, by {author.name}")[:MAX_TITLE_CHARACTERS]
 
 
 def _task(

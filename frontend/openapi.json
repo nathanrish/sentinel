@@ -814,6 +814,14 @@
         "title": "AttackSummary",
         "type": "object"
       },
+      "AuthorKind": {
+        "enum": [
+          "person",
+          "agent"
+        ],
+        "title": "AuthorKind",
+        "type": "string"
+      },
       "Authorisation": {
         "additionalProperties": false,
         "description": "Who allowed the inventory of this system, and when.",
@@ -854,6 +862,20 @@
           "given_on"
         ],
         "title": "Authorisation",
+        "type": "object"
+      },
+      "BaseRate": {
+        "additionalProperties": false,
+        "description": "How often the outcome followed in the training cases.",
+        "properties": {
+          "kind": {
+            "const": "base_rate",
+            "default": "base_rate",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "title": "BaseRate",
         "type": "object"
       },
       "Calibration": {
@@ -1876,6 +1898,227 @@
         "title": "ExerciseSummary",
         "type": "object"
       },
+      "ExperimentAuthor": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/AuthorKind"
+          },
+          "knows_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knows Until"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "knows_until"
+        ],
+        "title": "ExperimentAuthor",
+        "type": "object"
+      },
+      "ExperimentDetail": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "author": {
+            "$ref": "#/components/schemas/ExperimentAuthor"
+          },
+          "challenge": {
+            "title": "Challenge",
+            "type": "string"
+          },
+          "comparison_key": {
+            "title": "Comparison Key",
+            "type": "string"
+          },
+          "foreknowledge": {
+            "title": "Foreknowledge",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "program": {
+            "title": "Program",
+            "type": "string"
+          },
+          "protocol": {
+            "$ref": "#/components/schemas/Protocol"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/ExperimentRun"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "author",
+          "question",
+          "metric",
+          "challenge",
+          "comparison_key",
+          "attempt",
+          "foreknowledge",
+          "at",
+          "runs",
+          "protocol",
+          "program"
+        ],
+        "title": "ExperimentDetail",
+        "type": "object"
+      },
+      "ExperimentRun": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Metrics",
+            "type": "object"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "reproduced": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reproduced"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/sentinel__lab__evaluation__Verdict"
+          }
+        },
+        "required": [
+          "number",
+          "verdict",
+          "reason",
+          "metrics",
+          "reproduced",
+          "at"
+        ],
+        "title": "ExperimentRun",
+        "type": "object"
+      },
+      "ExperimentSummary": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "author": {
+            "$ref": "#/components/schemas/ExperimentAuthor"
+          },
+          "challenge": {
+            "title": "Challenge",
+            "type": "string"
+          },
+          "comparison_key": {
+            "title": "Comparison Key",
+            "type": "string"
+          },
+          "foreknowledge": {
+            "title": "Foreknowledge",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/ExperimentRun"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "author",
+          "question",
+          "metric",
+          "challenge",
+          "comparison_key",
+          "attempt",
+          "foreknowledge",
+          "at",
+          "runs"
+        ],
+        "title": "ExperimentSummary",
+        "type": "object"
+      },
       "ExploitedCve": {
         "description": "An entry that CISA lists, with the separate signals of other sources.",
         "properties": {
@@ -2068,6 +2311,29 @@
         "title": "Exposure",
         "type": "string"
       },
+      "FailureCriterion": {
+        "additionalProperties": false,
+        "description": "The candidate fails unless the whole interval of its gain over the baseline lies above the minimum.",
+        "properties": {
+          "confidence": {
+            "exclusiveMaximum": 1.0,
+            "minimum": 0.8,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "minimum_gain": {
+            "minimum": 0.0,
+            "title": "Minimum Gain",
+            "type": "number"
+          }
+        },
+        "required": [
+          "minimum_gain",
+          "confidence"
+        ],
+        "title": "FailureCriterion",
+        "type": "object"
+      },
       "Forecast": {
         "properties": {
           "corrections": {
@@ -2156,6 +2422,81 @@
           "corrections"
         ],
         "title": "Forecast",
+        "type": "object"
+      },
+      "ForecastEvidence": {
+        "properties": {
+          "licence": {
+            "title": "Licence",
+            "type": "string"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At"
+          },
+          "same_data": {
+            "title": "Same Data",
+            "type": "boolean"
+          },
+          "same_forecast": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Same Forecast"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "snapshot_sha256": {
+            "title": "Snapshot Sha256",
+            "type": "string"
+          },
+          "source_name": {
+            "title": "Source Name",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "source_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Version"
+          }
+        },
+        "required": [
+          "source_name",
+          "source_url",
+          "licence",
+          "retrieved_at",
+          "source_version",
+          "snapshot_sha256",
+          "size_bytes",
+          "same_data",
+          "same_forecast"
+        ],
+        "title": "ForecastEvidence",
         "type": "object"
       },
       "ForecastOverview": {
@@ -2479,6 +2820,29 @@
         "title": "Health",
         "type": "object"
       },
+      "InputValue": {
+        "additionalProperties": false,
+        "description": "An input that is a probability itself, such as an EPSS score.",
+        "properties": {
+          "kind": {
+            "const": "input",
+            "default": "input",
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "InputValue",
+        "type": "object"
+      },
       "Inventory": {
         "properties": {
           "assets": {
@@ -2719,6 +3083,61 @@
           "listed"
         ],
         "title": "KevSummary",
+        "type": "object"
+      },
+      "KnownSource": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At"
+          },
+          "snapshot_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Sha256"
+          },
+          "source_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Version"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "retrieved_at",
+          "source_version",
+          "snapshot_sha256"
+        ],
+        "title": "KnownSource",
         "type": "object"
       },
       "LandscapeWeek": {
@@ -2964,6 +3383,14 @@
           "review"
         ],
         "title": "MergeMethod",
+        "type": "string"
+      },
+      "Metric": {
+        "enum": [
+          "log_loss",
+          "brier"
+        ],
+        "title": "Metric",
         "type": "string"
       },
       "MigrationStep": {
@@ -3604,6 +4031,61 @@
         "title": "PromotionRequest",
         "type": "object"
       },
+      "Protocol": {
+        "additionalProperties": false,
+        "description": "Fixed before the first run.",
+        "properties": {
+          "baseline": {
+            "discriminator": {
+              "mapping": {
+                "base_rate": "#/components/schemas/BaseRate",
+                "input": "#/components/schemas/InputValue"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BaseRate"
+              },
+              {
+                "$ref": "#/components/schemas/InputValue"
+              }
+            ],
+            "title": "Baseline"
+          },
+          "failure_criterion": {
+            "$ref": "#/components/schemas/FailureCriterion"
+          },
+          "metric": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "question": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "tolerance": {
+            "minimum": 0.0,
+            "title": "Tolerance",
+            "type": "number"
+          }
+        },
+        "required": [
+          "question",
+          "metric",
+          "baseline",
+          "failure_criterion",
+          "tolerance",
+          "seed"
+        ],
+        "title": "Protocol",
+        "type": "object"
+      },
       "Purpose": {
         "enum": [
           "key_establishment",
@@ -3800,6 +4282,57 @@
         ],
         "title": "Relation",
         "type": "string"
+      },
+      "Replay": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "forecasts": {
+            "items": {
+              "$ref": "#/components/schemas/Forecast"
+            },
+            "title": "Forecasts",
+            "type": "array"
+          },
+          "kev_entries": {
+            "title": "Kev Entries",
+            "type": "integer"
+          },
+          "kev_weeks": {
+            "items": {
+              "$ref": "#/components/schemas/WeeklyCount"
+            },
+            "title": "Kev Weeks",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/KnownSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "withheld": {
+            "items": {
+              "$ref": "#/components/schemas/WithheldWeek"
+            },
+            "title": "Withheld",
+            "type": "array"
+          }
+        },
+        "required": [
+          "at",
+          "sources",
+          "kev_entries",
+          "kev_weeks",
+          "forecasts",
+          "withheld"
+        ],
+        "title": "Replay",
+        "type": "object"
       },
       "Role": {
         "description": "Each role may do all that the ones before it may.",
@@ -5164,6 +5697,25 @@
         "title": "WeaknessClaim",
         "type": "object"
       },
+      "WeeklyCount": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week_start",
+          "count"
+        ],
+        "title": "WeeklyCount",
+        "type": "object"
+      },
       "Withheld": {
         "properties": {
           "reason": {
@@ -5181,6 +5733,36 @@
           "reason"
         ],
         "title": "Withheld",
+        "type": "object"
+      },
+      "WithheldWeek": {
+        "properties": {
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week_start",
+          "model_version",
+          "recorded_at",
+          "reason"
+        ],
+        "title": "WithheldWeek",
         "type": "object"
       },
       "YearMargin": {
@@ -5230,6 +5812,16 @@
           "supported",
           "disputed",
           "withdrawn"
+        ],
+        "title": "Verdict",
+        "type": "string"
+      },
+      "sentinel__lab__evaluation__Verdict": {
+        "enum": [
+          "accepted",
+          "not_better",
+          "leakage",
+          "broken"
         ],
         "title": "Verdict",
         "type": "string"
@@ -6244,6 +6836,130 @@
         ]
       }
     },
+    "/api/v1/forecasts/{forecast_id}/evidence": {
+      "get": {
+        "description": "The file that a forecast was made from, and whether it still gives the same forecast.",
+        "operationId": "get_forecast_evidence_api_v1_forecasts__forecast_id__evidence_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "forecast_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Forecast Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastEvidence"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Forecast Evidence",
+        "tags": [
+          "forecasts"
+        ]
+      }
+    },
+    "/api/v1/forecasts/{forecast_id}/evidence/file": {
+      "get": {
+        "description": "The file itself, byte for byte as it was fetched.",
+        "operationId": "download_forecast_evidence_api_v1_forecasts__forecast_id__evidence_file_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "forecast_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Forecast Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {}
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Forecast Evidence",
+        "tags": [
+          "forecasts"
+        ]
+      }
+    },
     "/api/v1/graph/reviews": {
       "post": {
         "description": "Say whether a link holds. This replaces your last verdict on the link, which stays on record.",
@@ -6430,6 +7146,149 @@
         "summary": "Get Health",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/lab/experiments": {
+      "get": {
+        "description": "The newest experiments first, with the rejected and unfinished ones.",
+        "operationId": "list_experiments_api_v1_lab_experiments_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExperimentSummary"
+                  },
+                  "title": "Response List Experiments Api V1 Lab Experiments Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Experiments",
+        "tags": [
+          "lab"
+        ]
+      }
+    },
+    "/api/v1/lab/experiments/{experiment_id}": {
+      "get": {
+        "operationId": "get_experiment_api_v1_lab_experiments__experiment_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "experiment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Experiment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Experiment",
+        "tags": [
+          "lab"
         ]
       }
     },
@@ -6938,6 +7797,50 @@
         "summary": "Get Ready",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/replay": {
+      "get": {
+        "description": "Everything here was known to SENTINEL at the given moment, and nothing from later.",
+        "operationId": "get_replay_api_v1_replay_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "at",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "At",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Replay"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Replay",
+        "tags": [
+          "replay"
         ]
       }
     },

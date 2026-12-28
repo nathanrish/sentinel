@@ -4,9 +4,9 @@ import { Link, useParams } from "react-router";
 import { api, type CryptoInventory, type PlanningAssumptions } from "../api/client";
 import { QueryState } from "../components/QueryState";
 import { formatDate, formatQuantity, formatShare } from "../format";
-import { AnalystsOnly } from "../quantum/AnalystsOnly";
 import { AssumptionsForm } from "../quantum/AssumptionsForm";
 import { MEANINGS } from "../quantum/Exposures";
+import { InventoryReaders } from "../quantum/InventoryReaders";
 import { Plan } from "../quantum/Plan";
 import { ScenarioNote } from "../scenarios/ScenarioNote";
 
@@ -21,9 +21,9 @@ export function InventoryPage() {
       </p>
       <h1 className="text-3xl font-semibold">Migration plan</h1>
       <div className="mt-6">
-        <AnalystsOnly>
+        <InventoryReaders>
           <Inventory key={inventoryId} id={inventoryId} />
-        </AnalystsOnly>
+        </InventoryReaders>
       </div>
     </>
   );
