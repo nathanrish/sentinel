@@ -129,11 +129,11 @@ only:
 
 | Variable | Value |
 | --- | --- |
-| `SENTINEL_DATABASE_URL` | Supabase's session pooler, port 5432, with `?sslmode=require`. The transaction pooler breaks the collection lock |
+| `SENTINEL_DATABASE_URL` | The address that Neon shows, with `?sslmode=require`. SENTINEL avoids Neon's pooler by itself, because it breaks the collection lock |
 | `SENTINEL_SNAPSHOT_STORE` | `database` |
-| `SENTINEL_KEEP_CONNECTIONS` | `false`. The session pooler allows 15 connections, and idle API instances would hold them all |
+| `SENTINEL_KEEP_CONNECTIONS` | `false`. Idle API instances would otherwise hold connections open |
 | `SENTINEL_CVE_DETAIL_DAYS` | `90`, as [ADR-018](../adr/018-cve-list-storage.md) explains |
-| `SENTINEL_CVE_DATABASE_LIMIT_MB` | `450`. Supabase makes a free database read-only at 500 MB |
+| `SENTINEL_CVE_DATABASE_LIMIT_MB` | `900`. Neon's free plan allows 1 GB |
 | `SENTINEL_EPSS_BACKFILL_DAYS` | `200`, which includes the model change of June 2026 |
 
 Sign-in also needs the four settings above. Keep Vercel Authentication set to "All Deployments": reading needs no

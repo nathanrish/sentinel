@@ -1,7 +1,6 @@
 # ADR-046: The hosted database moves to Neon, with one command
 
-**Status:** Accepted for the preparation, 28 December 2026. The live site moves only after the product owner agrees.
-Then this replaces the Supabase part of [ADR-017](017-free-hosting.md).
+**Status:** Accepted, 28 December 2026. Replaces the Supabase part of [ADR-017](017-free-hosting.md).
 
 ## Context
 Supabase's free 500 MB are full around the end of February 2027 at today's growth of about 15 MB a month. Neon's free

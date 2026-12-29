@@ -1,6 +1,7 @@
 # ADR-017: Free hosting on Vercel and Supabase
 
-**Status:** Accepted, 24 December 2026
+**Status:** Accepted, 24 December 2026. The database moved to Neon on 28 December 2026
+([ADR-046](046-move-to-neon.md)), so what this says about Supabase is history.
 
 ## Context
 The product owner asked for Vercel, or another free option where Vercel has constraints. Vercel runs request
