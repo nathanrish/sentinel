@@ -97,6 +97,11 @@ A database of 414 MB with the data of every source, in its own schema as on Supa
 same computer in 33 seconds. All 42 tables had the same rows and hashes. A try that was killed after half of the
 tables left the new database empty. A second run after the copy changed nothing. `sentinel verify` passed.
 
+### Move of 28 December 2026
+
+The hosted database went from Supabase to Neon in 35 seconds, while the site stayed up. All 42 tables matched. The next
+collection updated all eight sources, and the backup of the following morning was stored.
+
 ## Limit the API to reading
 
 The API opens read-only transactions only. With `SENTINEL_API_USES_READER_ROLE=true` it also takes on the role

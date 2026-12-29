@@ -11,7 +11,7 @@ accepted. Later decisions are recorded here.
 | [014](014-open-source-stack.md) | Open-source dependencies only | Accepted |
 | [015](015-first-forecast.md) | Weekly KEV additions as the first forecast | Assumed, awaiting the product owner |
 | [016](016-m0-access.md) | Read-only API without accounts in M0 | Assumed, awaiting the product owner |
-| [017](017-free-hosting.md) | Free hosting on Vercel and Supabase | Accepted |
+| [017](017-free-hosting.md) | Free hosting on Vercel and Supabase | Accepted. The database is replaced by 046 |
 | [018](018-cve-list-storage.md) | CVE records as a projection, within a storage limit | Accepted |
 | [019](019-epss-storage.md) | EPSS as current scores and a list of changes | Accepted |
 | [020](020-attack-releases.md) | ATT&CK as states that hold for a range of releases | Accepted |
@@ -40,5 +40,5 @@ accepted. Later decisions are recorded here.
 | [043](043-model-registry.md) | A person promotes forecasting models, and rolls them back the same way | Accepted |
 | [044](044-replay.md) | A replay reads the record as of a moment, and evidence can be checked by anyone | Accepted |
 | [045](045-daily-reading-list.md) | Analysts see the order of new CVEs, not their probabilities | Accepted |
-| [046](046-move-to-neon.md) | The hosted database moves to Neon, with one command | Accepted for the preparation |
+| [046](046-move-to-neon.md) | The hosted database moves to Neon, with one command | Accepted |
 | [047](047-shared-cache.md) | Public answers may be kept by the CDN for minutes | Accepted |
